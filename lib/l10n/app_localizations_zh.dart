@@ -3880,6 +3880,10 @@ class AppLocalizationsZh extends AppLocalizations {
       'Firefox 扩展如果同时支持 Chromium，就能在这里运行。应用会在下载后检查，不支持时会告诉你。';
 
   @override
+  String get extensionsRunPageScriptsHere =>
+      '在此设备上，扩展会运行它添加到网页中的脚本和样式，并保存自己的设置。它的工具栏弹出窗口、后台任务和网络拦截需要桌面浏览器引擎，Windows 应用中具备该引擎。';
+
+  @override
   String get more3 => ' 等';
 
   @override
@@ -4739,6 +4743,27 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get startOver => '从头开始';
+
+  @override
+  String get playNext => '接下来播放';
+
+  @override
+  String get playNextQueued => '已添加到队列最前面';
+
+  @override
+  String get exploreSpireMuseum => '游玩 Spire Museum';
+
+  @override
+  String get spireMuseumDescription => '在多人 3D 博物馆中参观 Lukas Bohez 的作品。';
+
+  @override
+  String get viewPortfolio => '查看作品集';
+
+  @override
+  String get shareApp => '复制应用下载链接';
+
+  @override
+  String get checkExtensionUpdates => '检查扩展程序更新';
 
   @override
   String get supportCardTitle => '由一个人免费制作';

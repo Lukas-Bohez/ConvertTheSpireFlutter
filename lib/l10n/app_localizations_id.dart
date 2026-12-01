@@ -4045,6 +4045,10 @@ class AppLocalizationsId extends AppLocalizations {
       'Ekstensi Firefox berjalan di sini jika juga mendukung Chromium. Aplikasi memeriksanya setelah mengunduh dan memberi tahu jika tidak.';
 
   @override
+  String get extensionsRunPageScriptsHere =>
+      'Di perangkat ini, ekstensi menjalankan skrip dan gaya yang ditambahkannya ke halaman web, dan menyimpan pengaturannya. Pop-up bilah alat, pekerjaan latar belakang, dan pemblokiran jaringan memerlukan mesin browser desktop, yang ada di aplikasi Windows.';
+
+  @override
   String get more3 => ' dan lainnya';
 
   @override
@@ -4931,6 +4935,28 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get startOver => 'Mulai dari awal';
+
+  @override
+  String get playNext => 'Putar berikutnya';
+
+  @override
+  String get playNextQueued => 'Ditambahkan ke awal antrean';
+
+  @override
+  String get exploreSpireMuseum => 'Mainkan Spire Museum';
+
+  @override
+  String get spireMuseumDescription =>
+      'Jelajahi proyek Lukas Bohez di museum 3D multipemain.';
+
+  @override
+  String get viewPortfolio => 'Lihat portofolio';
+
+  @override
+  String get shareApp => 'Salin tautan unduhan aplikasi';
+
+  @override
+  String get checkExtensionUpdates => 'Periksa pembaruan ekstensi';
 
   @override
   String get supportCardTitle => 'Dibuat oleh satu orang, gratis';

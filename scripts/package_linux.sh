@@ -38,6 +38,14 @@ STAGE="$OUT/$NAME"
 rm -rf "$STAGE"
 cp -a "$BUNDLE" "$STAGE"
 
+# The browser's Chromium (CEF, lib/libcef.so) comes with its debug information:
+# 1.4 GB, of which the program uses none.
+if [ -f "$STAGE/lib/libcef.so" ]; then
+  command -v strip >/dev/null || { echo "strip (binutils) is needed" >&2; exit 1; }
+  chmod u+w "$STAGE/lib/libcef.so"
+  strip --strip-unneeded "$STAGE/lib/libcef.so"
+fi
+
 # --- Libraries -------------------------------------------------------------
 #
 # Every library the program and its libraries load comes along, except:
@@ -49,12 +57,14 @@ cp -a "$BUNDLE" "$STAGE"
 #    drivers' libraries, X11 and the like. libjack is taken along after all:
 #    libmpv needs it, and many desktops do not have it.
 # 3. Libraries that talk to a part of the system and must match it (sound
-#    servers, GStreamer and its plugins, TLS, the SVG library the icon
-#    loaders use). Desktops all have them.
+#    servers, GStreamer and its plugins, the SVG library the icon loaders
+#    use). Keep the older XML and Nettle SONAMEs used by bundled media
+#    libraries, even when the host uses newer SONAMEs.
 #
-# The tray library, libsecret, libva, the X11 extensions mpv uses and the
-# like do come along: not every desktop has them, and nothing of the system's
-# loads them in their place. scripts/smoke_test_linux.sh checks the result on
+# The tray library, libsecret, libva, the Vulkan loader (it finds the
+# system's drivers itself), the X11 extensions mpv uses and the like do come
+# along: not every desktop has them, and nothing of the system's loads them
+# in their place. scripts/smoke_test_linux.sh checks the result on
 # clean Ubuntu releases that have only GTK, sound and graphics.
 
 # From https://github.com/AppImageCommunity/pkg2appimage/blob/19e30b276ffedf4d3b4b56bc6320f463625a74f8/excludelist
@@ -73,7 +83,7 @@ libuuid.so.1 libz.so.1 libpipewire-0.3.so.0 libxcb-dri3.so.0
 libxcb-dri2.so.0 libfribidi.so.0 libgmp.so.10
 '
 EXCLUDE_PATTERNS='
-^libvulkan\.so ^libpulse\.so ^libpulse-simple\.so ^libpulsecommon-
+^libpulse\.so ^libpulse-simple\.so ^libpulsecommon-
 ^libgst[a-z]*-1\.0\.so ^liborc-0\.4\.so ^libssl\.so ^libcrypto\.so
 ^libgnutls\.so ^libnettle\.so ^libhogweed\.so ^libtasn1\.so ^libp11-kit\.so
 ^libidn2\.so ^libunistring\.so ^libxml2\.so ^librsvg-2\.so ^libdbus-1\.so
@@ -82,8 +92,17 @@ EXCLUDE_PATTERNS='
 '
 GTK_LIBS=$(ldd "$STAGE/lib/libflutter_linux_gtk.so" | awk '/=> \// { print $1 }' | tr '\n' ' ')
 
+# Rename these dependencies before shipping them. Some distros use the same
+# SONAME with newer symbols (e.g. Ubuntu 24.04's Nettle), while CachyOS can
+# lack the old SONAME altogether. System libraries must load their own copy.
+COMPAT_LIBS=(libxml2.so.2 libnettle.so.8 libhogweed.so.6 libbsd.so.0 libmd.so.0)
+
 excluded() {
   local name="$1"
+  local compat
+  for compat in "${COMPAT_LIBS[@]}"; do
+    [[ "$name" == "$compat" ]] && return 1
+  done
   case " $(echo $EXCLUDE_LIST) $GTK_LIBS " in *" $name "*) return 0 ;; esac
   local pattern
   for pattern in $EXCLUDE_PATTERNS; do
@@ -102,24 +121,67 @@ needed() {
   } | awk '/=> \// { print $1, $3 }' | sort -u
 }
 
+take_needed() {
+  local added=0
+  while read -r soname path; do
+    [ -e "$STAGE/lib/$soname" ] && continue
+    excluded "$soname" && continue
+    cp -L "$path" "$STAGE/lib/$soname"
+    echo "   $soname"
+    added=$((added + 1))
+  done < <(needed)
+  echo "   $added libraries"
+}
+
 echo "== Taking libraries along"
-added=0
-while read -r soname path; do
-  [ -e "$STAGE/lib/$soname" ] && continue
-  excluded "$soname" && continue
-  cp -L "$path" "$STAGE/lib/$soname"
-  echo "   $soname"
-  added=$((added + 1))
-done < <(needed)
-echo "   $added libraries"
+take_needed
+
+# Chromium reaches NSS's crypto modules by name, from NSS's own folder: they
+# are not in ldd's list, so they are taken along with libnss3.
+if [ -f "$STAGE/lib/libnss3.so" ]; then
+  for module in libsoftokn3.so libfreebl3.so libfreeblpriv3.so libnssckbi.so libnssdbm3.so; do
+    [ -e "$STAGE/lib/$module" ] && continue
+    found=$(find /usr/lib /lib -name "$module" -print -quit 2>/dev/null || true)
+    if [ -n "$found" ]; then
+      cp -L "$found" "$STAGE/lib/$module"
+      echo "   $module (NSS)"
+    fi
+  done
+  # What those modules load in turn (libsqlite3 for the key database).
+  take_needed
+fi
+
+# Retarget only bundled ELF files. Leave system GTK, GnuTLS and their
+# dependency chains to resolve against the host libraries.
+for soname in "${COMPAT_LIBS[@]}"; do
+  [ -f "$STAGE/lib/$soname" ] || continue
+  private_name="libcts_${soname#lib}"
+  mv "$STAGE/lib/$soname" "$STAGE/lib/$private_name"
+  chmod u+w "$STAGE/lib/$private_name"
+  patchelf --set-soname "$private_name" "$STAGE/lib/$private_name"
+done
+
+retarget_compat() {
+  local elf="$1" soname private_name
+  local needed
+  needed=$(patchelf --print-needed "$elf")
+  for soname in "${COMPAT_LIBS[@]}"; do
+    private_name="libcts_${soname#lib}"
+    if [ -f "$STAGE/lib/$private_name" ] && grep -Fxq "$soname" <<< "$needed"; then
+      patchelf --replace-needed "$soname" "$private_name" "$elf"
+    fi
+  done
+}
 
 # The program finds them in lib/, and each library its own in the same
 # folder. libapp.so is the compiled Dart code: no dependencies, left as it is.
+retarget_compat "$STAGE/$APP"
 patchelf --set-rpath '$ORIGIN/lib' "$STAGE/$APP"
 find "$STAGE/lib" -maxdepth 1 -name '*.so*' -type f ! -name libapp.so -print0 \
   | while IFS= read -r -d '' so; do
       if [[ "$(file -b "$so")" == ELF* ]]; then
         chmod u+w "$so"
+        retarget_compat "$so"
         patchelf --set-rpath '$ORIGIN' "$so"
       fi
     done

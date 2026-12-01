@@ -3932,6 +3932,10 @@ class AppLocalizationsKo extends AppLocalizations {
       'Firefox 확장 프로그램은 Chromium도 지원하면 여기서 작동합니다. 앱이 다운로드 후 확인하고, 지원하지 않으면 알려 줍니다.';
 
   @override
+  String get extensionsRunPageScriptsHere =>
+      '이 기기에서는 확장 프로그램이 웹페이지에 추가하는 스크립트와 스타일이 실행되고 설정도 저장됩니다. 툴바 팝업, 백그라운드 작업, 네트워크 차단에는 데스크톱 브라우저 엔진이 필요하며, Windows 앱에 들어 있습니다.';
+
+  @override
   String get more3 => ' 등';
 
   @override
@@ -4795,6 +4799,28 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get startOver => '처음부터';
+
+  @override
+  String get playNext => '다음에 재생';
+
+  @override
+  String get playNextQueued => '재생 대기열 맨 앞에 추가됨';
+
+  @override
+  String get exploreSpireMuseum => 'Spire Museum 플레이';
+
+  @override
+  String get spireMuseumDescription =>
+      '멀티플레이 3D 박물관에서 Lukas Bohez의 프로젝트를 둘러보세요.';
+
+  @override
+  String get viewPortfolio => '포트폴리오 보기';
+
+  @override
+  String get shareApp => '앱 다운로드 링크 복사';
+
+  @override
+  String get checkExtensionUpdates => '확장 프로그램 업데이트 확인';
 
   @override
   String get supportCardTitle => '한 사람이 무료로 만들었습니다';

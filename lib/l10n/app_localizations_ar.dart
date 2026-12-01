@@ -4013,6 +4013,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعمل إضافات Firefox هنا إذا كانت تدعم Chromium أيضًا. يتحقق التطبيق من ذلك بعد التنزيل ويخبرك إن لم تكن كذلك.';
 
   @override
+  String get extensionsRunPageScriptsHere =>
+      'على هذا الجهاز تشغّل الإضافة السكربتات والأنماط التي تضيفها إلى صفحات الويب وتحتفظ بإعداداتها. أما نافذتها المنبثقة في شريط الأدوات وعملها في الخلفية وحظر الشبكة فتحتاج إلى محرك متصفح لسطح المكتب، وهو متوفر في تطبيق Windows.';
+
+  @override
   String get more3 => ' والمزيد';
 
   @override
@@ -4889,6 +4893,28 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get startOver => 'من البداية';
+
+  @override
+  String get playNext => 'التشغيل التالي';
+
+  @override
+  String get playNextQueued => 'أُضيف إلى بداية قائمة الانتظار';
+
+  @override
+  String get exploreSpireMuseum => 'العب في متحف Spire';
+
+  @override
+  String get spireMuseumDescription =>
+      'تجوّل بين مشاريع لوكاس بوهيز في متحف ثلاثي الأبعاد متعدد اللاعبين.';
+
+  @override
+  String get viewPortfolio => 'عرض معرض الأعمال';
+
+  @override
+  String get shareApp => 'نسخ رابط تنزيل التطبيق';
+
+  @override
+  String get checkExtensionUpdates => 'التحقق من تحديثات الإضافات';
 
   @override
   String get supportCardTitle => 'صنعه شخص واحد، مجانًا';

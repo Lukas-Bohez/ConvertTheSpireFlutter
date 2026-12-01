@@ -4066,6 +4066,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Firefox-Erweiterungen laufen hier, wenn sie auch Chromium unterstützen. Die App prüft das nach dem Download und sagt dir Bescheid, falls nicht.';
 
   @override
+  String get extensionsRunPageScriptsHere =>
+      'Auf diesem Gerät führt eine Erweiterung die Skripte und Stile aus, die sie Webseiten hinzufügt, und behält ihre Einstellungen. Ihr Symbolleisten-Pop-up, Hintergrundaufgaben und Netzwerkblockierung brauchen eine Desktop-Browser-Engine, die die Windows-App hat.';
+
+  @override
   String get more3 => ' und mehr';
 
   @override
@@ -4950,6 +4954,28 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get startOver => 'Von vorn';
+
+  @override
+  String get playNext => 'Als Nächstes abspielen';
+
+  @override
+  String get playNextQueued => 'An den Anfang der Warteschlange verschoben';
+
+  @override
+  String get exploreSpireMuseum => 'Spire Museum spielen';
+
+  @override
+  String get spireMuseumDescription =>
+      'Entdecke die Projekte von Lukas Bohez in einem 3D-Mehrspielermuseum.';
+
+  @override
+  String get viewPortfolio => 'Portfolio ansehen';
+
+  @override
+  String get shareApp => 'Downloadlink der App kopieren';
+
+  @override
+  String get checkExtensionUpdates => 'Nach Erweiterungsupdates suchen';
 
   @override
   String get supportCardTitle => 'Von einer Person gemacht, kostenlos';

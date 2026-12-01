@@ -3932,6 +3932,10 @@ class AppLocalizationsJa extends AppLocalizations {
       'Firefox の拡張機能は、Chromium にも対応していればここで動作します。ダウンロード後にアプリが確認し、対応していなければお知らせします。';
 
   @override
+  String get extensionsRunPageScriptsHere =>
+      'このデバイスでは、拡張機能がウェブページに追加するスクリプトとスタイルが動作し、設定も保存されます。ツールバーのポップアップ、バックグラウンド処理、ネットワークのブロックにはデスクトップ用ブラウザエンジンが必要で、Windows アプリにはそれがあります。';
+
+  @override
   String get more3 => ' など';
 
   @override
@@ -4796,6 +4800,28 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get startOver => '最初から';
+
+  @override
+  String get playNext => '次に再生';
+
+  @override
+  String get playNextQueued => 'キューの先頭に追加しました';
+
+  @override
+  String get exploreSpireMuseum => 'Spire Museum で遊ぶ';
+
+  @override
+  String get spireMuseumDescription =>
+      'マルチプレイヤー対応の 3D ミュージアムで Lukas Bohez の作品を見て回れます。';
+
+  @override
+  String get viewPortfolio => 'ポートフォリオを見る';
+
+  @override
+  String get shareApp => 'アプリのダウンロードリンクをコピー';
+
+  @override
+  String get checkExtensionUpdates => '拡張機能の更新を確認';
 
   @override
   String get supportCardTitle => '一人で、無料で作っています';

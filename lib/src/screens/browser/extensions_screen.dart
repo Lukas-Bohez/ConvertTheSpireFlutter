@@ -1,12 +1,13 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../browser/extensions/amo_catalog.dart';
+import '../../browser/extensions/content_script_extension_host.dart';
 import '../../browser/extensions/extension_package.dart';
 import '../../browser/extensions/web_extension_host.dart';
 import '../../browser/extensions/webview2_extension_host.dart';
@@ -42,6 +43,7 @@ class _ExtensionsScreenState extends State<ExtensionsScreen> {
   final Set<String> _busy = {};
   bool _loading = true;
   bool _installing = false;
+  bool _checkingUpdates = false;
   String? _problem;
 
   WebExtensionHost get _host => widget.host;
@@ -101,20 +103,34 @@ class _ExtensionsScreenState extends State<ExtensionsScreen> {
     }
   }
 
-  /// Looks each addons.mozilla.org extension up once per visit.
   Future<void> _checkUpdates() async {
-    for (final extension in _installed) {
-      final guid = extension.amoGuid;
-      if (guid == null) continue;
-      try {
-        final latest = await _catalog.details(guid);
-        if (latest.version.isNotEmpty && latest.version != extension.version) {
+    if (!mounted || _checkingUpdates) return;
+    setState(() => _checkingUpdates = true);
+    try {
+      for (final extension in _installed) {
+        final guid = extension.amoGuid;
+        if (guid == null) continue;
+        try {
+          final latest = await _catalog.details(guid);
           if (!mounted) return;
-          setState(() => _updates[extension.id] = latest);
+          if (!_installed.any((entry) =>
+              entry.id == extension.id && entry.version == extension.version)) {
+            continue;
+          }
+          setState(() {
+            if (latest.version.isNotEmpty &&
+                latest.version != extension.version) {
+              _updates[extension.id] = latest;
+            } else {
+              _updates.remove(extension.id);
+            }
+          });
+        } catch (_) {
+          // Preserve the last result when the catalog is unreachable.
         }
-      } catch (_) {
-        // Offline or delisted: no update badge, nothing to report.
       }
+    } finally {
+      if (mounted) setState(() => _checkingUpdates = false);
     }
   }
 
@@ -155,6 +171,9 @@ class _ExtensionsScreenState extends State<ExtensionsScreen> {
       final problem =
           _host.runsChromiumPackages ? chromiumIncompatibility(manifest) : null;
       if (problem != null) throw ExtensionPackageException(problem);
+      if (_host is ContentScriptExtensionHost) {
+        ContentScriptExtensionHost.preflight(manifest);
+      }
     } catch (e) {
       _showError(e);
       return;
@@ -164,6 +183,7 @@ class _ExtensionsScreenState extends State<ExtensionsScreen> {
       name: manifest.nameIsLocalised ? context.l10n.extensionLabel : manifest.name,
       permissions: manifest.permissions,
       hostPermissions: manifest.hostPermissions,
+      note: _engineNote(fromCatalog: false),
     );
     if (allowed != true) return;
     await _runInstall(FileExtensionSource(path));
@@ -188,9 +208,7 @@ class _ExtensionsScreenState extends State<ExtensionsScreen> {
       name: addon.name,
       permissions: addon.permissions,
       hostPermissions: addon.hostPermissions,
-      note: _host.runsChromiumPackages
-          ? context.l10n.firefoxExtensionsRunHereWhen
-          : null,
+      note: _engineNote(fromCatalog: true),
     );
     if (allowed != true) return;
     await _runInstall(AmoExtensionSource(
@@ -200,6 +218,17 @@ class _ExtensionsScreenState extends State<ExtensionsScreen> {
       version: addon.version,
       sha256: addon.fileSha256,
     ));
+  }
+
+  /// What the install dialog says about how this platform runs extensions.
+  String? _engineNote({required bool fromCatalog}) {
+    if (_host is ContentScriptExtensionHost) {
+      return context.l10n.extensionsRunPageScriptsHere;
+    }
+    if (_host.runsChromiumPackages && fromCatalog) {
+      return context.l10n.firefoxExtensionsRunHereWhen;
+    }
+    return null;
   }
 
   Future<void> _runInstall(ExtensionSource source) async {
@@ -371,6 +400,15 @@ class _ExtensionsScreenState extends State<ExtensionsScreen> {
           actions: [
             if (supported) ...[
               IconButton(
+                tooltip: context.l10n.checkExtensionUpdates,
+                icon: const Icon(Icons.update),
+                onPressed: _checkingUpdates ||
+                        _installing ||
+                        !_installed.any((extension) => extension.amoGuid != null)
+                    ? null
+                    : _checkUpdates,
+              ),
+              IconButton(
                 tooltip: context.l10n.installFromFileCrxZip,
                 icon: const Icon(Icons.upload_file),
                 onPressed: _installing ? null : _installFromFile,
@@ -391,7 +429,8 @@ class _ExtensionsScreenState extends State<ExtensionsScreen> {
         ),
         body: Column(
           children: [
-            if (_installing) const LinearProgressIndicator(minHeight: 2),
+            if (_installing || _checkingUpdates)
+              const LinearProgressIndicator(minHeight: 2),
             Expanded(
               child: !supported
                   ? _Message(
@@ -401,7 +440,10 @@ class _ExtensionsScreenState extends State<ExtensionsScreen> {
                       _buildInstalled(),
                       _CatalogTab(
                         catalog: _catalog,
-                        forAndroid: !_host.runsChromiumPackages,
+                        // Android-listed add-ons on Android; the larger
+                        // desktop catalog on Linux and macOS.
+                        forAndroid: !_host.runsChromiumPackages &&
+                            defaultTargetPlatform == TargetPlatform.android,
                         isInstalled: _isInstalledFromAmo,
                         onInstall: _installing ? null : _installFromCatalog,
                       ),

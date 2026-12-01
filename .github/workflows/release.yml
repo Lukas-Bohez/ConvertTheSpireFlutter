@@ -47,6 +47,10 @@ on:
         description: 'Mark as pre-release?'
         type: boolean
         default: false
+      publish_release:
+        description: 'Publish publicly after building (disable for local release candidates)'
+        type: boolean
+        default: true
 
 env:
   FLUTTER_VERSION: '3.41.2'
@@ -176,6 +180,19 @@ jobs:
 
       - name: Build Windows release
         run: flutter build windows --release --no-tree-shake-icons --dart-define=PLAY_STORE_BUILD=false --dart-define=GITHUB_RELEASE=true
+
+      # The guard against Flutter's accessibility crash finds the engine's
+      # code by its bytes (windows/runner/accessibility_guard.h); a Flutter
+      # upgrade can move it. Exit code 0: the guard still catches the crash.
+      - name: Check the accessibility crash guard
+        shell: pwsh
+        run: |
+          $exe = "build\windows\x64\runner\Release\${{ env.APP_NAME }}.exe"
+          $p = Start-Process -FilePath $exe -ArgumentList '--self-test-accessibility-guard' -Wait -PassThru
+          if ($p.ExitCode -ne 0) {
+            Write-Error "The accessibility crash guard self-test failed (exit $($p.ExitCode)); see windows/runner/accessibility_guard.h"
+            exit 1
+          }
 
       # Code signing by the SignPath Foundation, off until the repository
       # variable SIGNPATH_ORGANIZATION_ID is set (docs/signing/signpath.md).
@@ -412,7 +429,7 @@ jobs:
   # Built on the oldest Ubuntu the release supports: the packages carry
   # libmpv and its libraries from the build machine (scripts/package_linux.sh)
   # and run on that Ubuntu and later. Both are started on clean Ubuntu 22.04
-  # and 24.04 before they are published.
+  # and 24.04 and on CachyOS before they are published.
   build-linux:
     name: Build Linux
     needs: test-and-analyze
@@ -429,6 +446,13 @@ jobs:
           channel: stable
           cache: false
 
+      # The Linux build downloads Chromium (CEF, about 660 MB) on its first run.
+      - name: Cache Chromium (CEF)
+        uses: actions/cache@v4
+        with:
+          path: third_party/webview_cef/third/cef
+          key: cef-${{ hashFiles('third_party/webview_cef/third/download.cmake') }}
+
       - name: Install dependencies
         run: flutter pub get
 
@@ -443,6 +467,9 @@ jobs:
 
       - name: Start it on a clean Ubuntu 24.04
         run: bash scripts/smoke_test_linux.sh ubuntu:24.04 dist
+
+      - name: Start it on CachyOS
+        run: bash scripts/smoke_test_linux.sh cachyos/distrobox:latest dist
 
       - uses: actions/upload-artifact@v7
         with:
@@ -590,6 +617,7 @@ jobs:
   # =========================================================================
   release:
     name: Publish Release
+    if: ${{ inputs.publish_release }}
     needs: [build-windows, build-macos, build-linux, build-android]
     runs-on: ubuntu-latest
     permissions:
@@ -633,8 +661,9 @@ jobs:
           find . -type f \
             ! -name "*.sha256" \
             ! -path "*/coverage-report/*" \
+            ! -path "*/android-aab-play/*" \
           | sort | xargs sha256sum \
-          | sed -E 's#  (\./)?([^ ]*/)?([^/]+)$#  \3#' > ../SHA256SUMS.txt
+          | sed -E 's# [ *](\./)?([^ ]*/)?([^/]+)$#  \3#' > ../SHA256SUMS.txt
           cat ../SHA256SUMS.txt
 
       # Screenshots go at the TOP of the release body so they are the first
@@ -671,6 +700,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           tag_name: ${{ inputs.release_tag }}
+          target_commitish: ${{ github.sha }}
           name: ${{ inputs.release_name }}
           body_path: release_body.md
           prerelease: ${{ inputs.is_prerelease }}

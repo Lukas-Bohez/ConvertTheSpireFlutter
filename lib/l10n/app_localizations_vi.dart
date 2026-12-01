@@ -4034,6 +4034,10 @@ class AppLocalizationsVi extends AppLocalizations {
       'Tiện ích Firefox chạy được ở đây nếu cũng hỗ trợ Chromium. Ứng dụng sẽ kiểm tra sau khi tải và báo cho bạn nếu không.';
 
   @override
+  String get extensionsRunPageScriptsHere =>
+      'Trên thiết bị này, tiện ích chạy các tập lệnh và kiểu mà nó thêm vào trang web, và giữ cài đặt của nó. Cửa sổ bật lên trên thanh công cụ, công việc nền và chặn mạng cần một bộ máy trình duyệt máy tính, có trong ứng dụng Windows.';
+
+  @override
   String get more3 => ' và thêm nữa';
 
   @override
@@ -4914,6 +4918,28 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get startOver => 'Phát lại từ đầu';
+
+  @override
+  String get playNext => 'Phát tiếp theo';
+
+  @override
+  String get playNextQueued => 'Đã thêm vào đầu hàng đợi';
+
+  @override
+  String get exploreSpireMuseum => 'Chơi Spire Museum';
+
+  @override
+  String get spireMuseumDescription =>
+      'Khám phá các dự án của Lukas Bohez trong bảo tàng 3D nhiều người chơi.';
+
+  @override
+  String get viewPortfolio => 'Xem hồ sơ dự án';
+
+  @override
+  String get shareApp => 'Sao chép liên kết tải ứng dụng';
+
+  @override
+  String get checkExtensionUpdates => 'Kiểm tra bản cập nhật tiện ích';
 
   @override
   String get supportCardTitle => 'Do một người làm, miễn phí';

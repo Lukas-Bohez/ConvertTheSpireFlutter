@@ -4053,6 +4053,10 @@ class AppLocalizationsPl extends AppLocalizations {
       'Rozszerzenia Firefox działają tutaj, jeśli obsługują też Chromium. Aplikacja sprawdza to po pobraniu i poinformuje cię, jeśli nie.';
 
   @override
+  String get extensionsRunPageScriptsHere =>
+      'Na tym urządzeniu rozszerzenie uruchamia skrypty i style, które dodaje do stron, i zachowuje swoje ustawienia. Okienko na pasku narzędzi, praca w tle i blokowanie sieci wymagają silnika przeglądarki na komputer, który ma aplikacja dla Windows.';
+
+  @override
   String get more3 => ' i nie tylko';
 
   @override
@@ -4936,6 +4940,28 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get startOver => 'Od początku';
+
+  @override
+  String get playNext => 'Odtwórz jako następne';
+
+  @override
+  String get playNextQueued => 'Dodano na początek kolejki';
+
+  @override
+  String get exploreSpireMuseum => 'Zagraj w Spire Museum';
+
+  @override
+  String get spireMuseumDescription =>
+      'Zobacz projekty Lukasa Boheza w wieloosobowym muzeum 3D.';
+
+  @override
+  String get viewPortfolio => 'Zobacz portfolio';
+
+  @override
+  String get shareApp => 'Skopiuj link do pobrania aplikacji';
+
+  @override
+  String get checkExtensionUpdates => 'Sprawdź aktualizacje rozszerzeń';
 
   @override
   String get supportCardTitle => 'Zrobione przez jedną osobę, za darmo';

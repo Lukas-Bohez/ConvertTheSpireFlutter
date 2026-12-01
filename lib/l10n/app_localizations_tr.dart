@@ -4048,6 +4048,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Firefox uzantıları Chromium\'u da destekliyorsa burada çalışır. Uygulama indirdikten sonra bunu denetler ve desteklemiyorsa haber verir.';
 
   @override
+  String get extensionsRunPageScriptsHere =>
+      'Bu cihazda bir uzantı, web sayfalarına eklediği betikleri ve stilleri çalıştırır ve ayarlarını saklar. Araç çubuğu açılır penceresi, arka plan işleri ve ağ engelleme, Windows uygulamasında bulunan bir masaüstü tarayıcı motoru gerektirir.';
+
+  @override
   String get more3 => ' ve daha fazlası';
 
   @override
@@ -4932,6 +4936,28 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get startOver => 'Baştan başla';
+
+  @override
+  String get playNext => 'Sırada çal';
+
+  @override
+  String get playNextQueued => 'Kuyruğun başına eklendi';
+
+  @override
+  String get exploreSpireMuseum => 'Spire Museum’u oyna';
+
+  @override
+  String get spireMuseumDescription =>
+      'Çok oyunculu bir 3D müzede Lukas Bohez’in projelerini keşfet.';
+
+  @override
+  String get viewPortfolio => 'Portföyü görüntüle';
+
+  @override
+  String get shareApp => 'Uygulama indirme bağlantısını kopyala';
+
+  @override
+  String get checkExtensionUpdates => 'Uzantı güncellemelerini denetle';
 
   @override
   String get supportCardTitle => 'Tek bir kişi tarafından, ücretsiz yapıldı';

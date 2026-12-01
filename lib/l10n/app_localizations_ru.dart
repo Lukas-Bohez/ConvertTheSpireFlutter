@@ -4038,6 +4038,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Расширения Firefox работают здесь, если поддерживают и Chromium. Приложение проверит это после загрузки и сообщит, если нет.';
 
   @override
+  String get extensionsRunPageScriptsHere =>
+      'На этом устройстве расширение выполняет скрипты и стили, которые оно добавляет на веб-страницы, и сохраняет свои настройки. Всплывающему окну на панели, фоновой работе и блокировке сетевых запросов нужен движок настольного браузера — он есть в приложении для Windows.';
+
+  @override
   String get more3 => ' и другие';
 
   @override
@@ -4920,6 +4924,28 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get startOver => 'Сначала';
+
+  @override
+  String get playNext => 'Воспроизвести следующим';
+
+  @override
+  String get playNextQueued => 'Добавлено в начало очереди';
+
+  @override
+  String get exploreSpireMuseum => 'Играть в Spire Museum';
+
+  @override
+  String get spireMuseumDescription =>
+      'Познакомьтесь с проектами Лукаса Бохеза в многопользовательском 3D-музее.';
+
+  @override
+  String get viewPortfolio => 'Посмотреть портфолио';
+
+  @override
+  String get shareApp => 'Скопировать ссылку на скачивание приложения';
+
+  @override
+  String get checkExtensionUpdates => 'Проверить обновления расширений';
 
   @override
   String get supportCardTitle => 'Сделано одним человеком, бесплатно';
