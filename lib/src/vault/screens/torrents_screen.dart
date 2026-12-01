@@ -608,7 +608,6 @@ class _TorrentsScreenState extends State<TorrentsScreen>
         title: const Text('Add torrent'),
         content: TextField(
           controller: ctrl,
-          autofocus: true,
           minLines: 1,
           maxLines: 5,
           decoration: const InputDecoration(
@@ -821,7 +820,6 @@ class _TorrentsScreenState extends State<TorrentsScreen>
       title: _showSearch
           ? TextField(
               controller: _searchController,
-              autofocus: true,
               decoration: InputDecoration(
                 hintText: 'Search torrents…',
                 border: InputBorder.none,

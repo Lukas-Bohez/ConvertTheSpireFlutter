@@ -5,7 +5,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart' show kDebugMode, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
-import '../widgets/cursor_overlay.dart';
+import '../widgets/global_cursor_overlay.dart';
 import '../utils/screenshot_helper.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:share_plus/share_plus.dart';
@@ -64,7 +64,6 @@ class _BrowserScreenState extends State<BrowserScreen>
   VideoDetectorService _videoDetector = VideoDetectorService();
 
   InAppWebViewController? _webViewController;
-  bool _cursorActive = false;
   FindInteractionController? _findInteractionController;
   final TextEditingController _addressController = TextEditingController();
   final TextEditingController _findController = TextEditingController();
@@ -183,6 +182,7 @@ class _BrowserScreenState extends State<BrowserScreen>
 
   @override
   void dispose() {
+    GlobalCursorOverlay.registerWebViewCallbacks();
     _playbackScreenshotTimer?.cancel();
     _castBadgeController.dispose();
     _videoDetector.removeListener(_onVideoDetectorChanged);
@@ -197,7 +197,6 @@ class _BrowserScreenState extends State<BrowserScreen>
 
   @override
   void deactivate() {
-    _pauseCursor();
     super.deactivate();
   }
 
@@ -308,6 +307,10 @@ class _BrowserScreenState extends State<BrowserScreen>
   void _onWebViewCreated(InAppWebViewController controller) {
     debugPrint('[BROWSER] onWebViewCreated - controller ready');
     _webViewController = controller;
+    GlobalCursorOverlay.registerWebViewCallbacks(
+      onTap: _injectTap,
+      onScroll: _injectScroll,
+    );
     Future.delayed(const Duration(milliseconds: 300), () {
       if (!mounted) return;
       _webviewInputChannel.invokeMethod('registerWebView');
@@ -450,11 +453,6 @@ class _BrowserScreenState extends State<BrowserScreen>
     try {
       await _injectInputFocusListeners();
     } catch (_) {}
-
-    // Enable cursor mode for this screen once page has finished loading.
-    if (mounted && !_cursorActive) {
-      setState(() => _cursorActive = true);
-    }
 
     // Inject popup blocker when ad-block is on.
     if (_adBlock.adBlockEnabled) {
@@ -602,21 +600,9 @@ class _BrowserScreenState extends State<BrowserScreen>
     """);
   }
 
-  void _pauseCursor() {
-    if (!mounted) return;
-    if (_cursorActive) {
-      setState(() => _cursorActive = false);
-    }
-    // Cursor is now always active (global mode); no need to toggle
-  }
+  void _pauseCursor() {}
 
-  void _resumeCursor() {
-    if (!mounted || _webViewController == null) return;
-    if (!_cursorActive) {
-      setState(() => _cursorActive = true);
-    }
-    // Cursor is now always active (global mode); no need to toggle
-  }
+  void _resumeCursor() {}
 
   Future<void> _injectTap(Offset position) async {
     try {
@@ -722,7 +708,6 @@ class _BrowserScreenState extends State<BrowserScreen>
         backgroundColor: Colors.black87,
         content: TextField(
           controller: controller,
-          autofocus: true,
           style: const TextStyle(color: Colors.white),
           decoration: const InputDecoration(
             hintText: 'Type here...',
@@ -998,49 +983,44 @@ class _BrowserScreenState extends State<BrowserScreen>
   }
 
   void _findPrevious() {
-    _findInteractionController?.findNext(forward: false);
-    if (_findMatchCount > 0) {
-      setState(() {
-        _findActiveIndex =
-            (_findActiveIndex - 1 + _findMatchCount) % _findMatchCount;
-      });
-    }
-  }
-
-  // -- Build --
-
-  @override
-  Widget build(BuildContext context) {
-    super.build(context);
-    final isIncognito = _tabManager.activeTab?.isIncognito ?? false;
-    final viewPadding = MediaQuery.of(context).viewPadding;
-
-    return PopScope(
-      canPop: true,
-      onPopInvokedWithResult: (didPop, result) {
-        if (!didPop) {
-          _handleBackPressed();
+    return InAppWebView(
+      key: const ValueKey('browser_webview'),
+      initialSettings: _buildSettings(),
+      findInteractionController: _findInteractionController,
+      onWebViewCreated: _onWebViewCreated,
+      onLoadStart: _onLoadStart,
+      onLoadStop: _onLoadStop,
+      onProgressChanged: _onProgressChanged,
+      shouldOverrideUrlLoading: _shouldOverrideUrlLoading,
+      shouldInterceptRequest: _shouldInterceptRequest,
+      onConsoleMessage: _onConsoleMessage,
+      onReceivedError: _onReceivedError,
+      onScrollChanged: _onScrollChanged,
+      onUpdateVisitedHistory: (controller, url, androidIsReload) {
+        final urlStr = url?.toString() ?? '';
+        if (urlStr.isEmpty || urlStr == 'about:blank') return;
+        setState(() {
+          _addressController.text = urlStr;
+          _isSecure = urlStr.startsWith('https://');
+        });
+        final activeTab = _tabManager.activeTab;
+        if (activeTab != null) {
+          _tabManager.updateTab(activeTab.id, url: urlStr);
         }
+        controller.canGoBack().then((v) {
+          if (!mounted) return;
+          setState(() => _canGoBack = v);
+        });
+        controller.canGoForward().then((v) {
+          if (!mounted) return;
+          setState(() => _canGoForward = v);
+        });
       },
-      child: Scaffold(
-        resizeToAvoidBottomInset: false,
-        body: SafeArea(
-        top: false,
-        bottom: false,
-        child: Stack(
-          children: [
-            Column(
-              children: [
-                // -- Top toolbar --
-                BrowserToolbar(
-                  addressController: _addressController,
-                  isLoading: _isLoading,
-                  isSecure: _isSecure,
-                  isIncognito: isIncognito,
-                  canGoBack: _canGoBack,
-                  canGoForward: _canGoForward,
-                  hasVideos: _videoDetector.hasVideos,
-                  castBadgeAnimation: _castBadgeController,
+      onDownloadStartRequest: _onDownloadStartRequest,
+      onPermissionRequest: _onPermissionRequest,
+      onCreateWindow: _onCreateWindow,
+      onCloseWindow: _onCloseWindow,
+    );
                   desktopMode: _desktopMode,
                   adBlockEnabled: _adBlock.adBlockEnabled,
                   pageTitle: _pageTitle,
@@ -1254,7 +1234,6 @@ class _BrowserScreenState extends State<BrowserScreen>
             Expanded(
               child: TextField(
                 controller: _findController,
-                autofocus: true,
                 style: const TextStyle(fontSize: 14),
                 decoration: InputDecoration(
                   isDense: true,
