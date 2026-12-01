@@ -16,11 +16,24 @@ set(CMAKE_CXX_STANDARD 20)
 # The app's runner carries those few lines itself - see
 # linux/runner/main.cc and my_application.cc - so nothing is rewritten.)
 
-# Setup CEF
-include(${CMAKE_CURRENT_SOURCE_DIR}/../third/download.cmake)
-prepare_prebuilt_files(${CMAKE_CURRENT_SOURCE_DIR}/../third/cef)
+# Flutter's Linux build can supply a staged CEF distribution through the environment.
+if(NOT DEFINED CEF_ROOT AND DEFINED ENV{CEF_ROOT})
+  set(CEF_ROOT "$ENV{CEF_ROOT}")
+endif()
+if(DEFINED CEF_ROOT)
+  if(NOT IS_ABSOLUTE "${CEF_ROOT}" OR NOT EXISTS "${CEF_ROOT}/cmake/FindCEF.cmake")
+    message(FATAL_ERROR "CEF_ROOT must point to the absolute path of an unpacked CEF distribution: '${CEF_ROOT}'")
+  endif()
+  # The downloaded layout patches this spelling in CEF's CMake files.
+  if(NOT DEFINED PROJECT_ARCH AND CMAKE_SYSTEM_PROCESSOR STREQUAL "aarch64")
+    set(PROJECT_ARCH "arm64")
+  endif()
+else()
+  set(CEF_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../third/cef")
+  include("${CMAKE_CURRENT_SOURCE_DIR}/../third/download.cmake")
+  prepare_prebuilt_files("${CEF_ROOT}")
+endif()
 
-set(CEF_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../third/cef")
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CEF_ROOT}/cmake")
 find_package(CEF REQUIRED)
 
