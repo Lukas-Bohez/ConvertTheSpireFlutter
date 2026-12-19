@@ -5,6 +5,9 @@ class SettingsService {
   static final ValueNotifier<bool> persistentSidebarListenable =
       ValueNotifier<bool>(false);
 
+  static final _torrentEngineChanges = ValueNotifier<int>(0);
+  static Listenable get torrentEngineChanges => _torrentEngineChanges;
+
   static const _kUseSystemTray = 'use_system_tray';
   static const _kMinimizeToTrayOnClose = 'minimize_to_tray_on_close';
   static const _kLaunchOnStartup = 'launch_on_startup';
@@ -149,6 +152,7 @@ class SettingsService {
 
   Future<void> setDownloadDestination(String destination) async {
     downloadDestination = destination;
+    _torrentEngineChanges.value++;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_kDownloadDestination, destination);
   }
@@ -203,8 +207,6 @@ class SettingsService {
     await prefs.setStringList(_kBrowserHistory, trimmed);
   }
 
-
-
   Future<void> setAutoStartOnAdd(bool value) async {
     autoStartOnAdd = value;
     final prefs = await SharedPreferences.getInstance();
@@ -213,6 +215,7 @@ class SettingsService {
 
   Future<void> setUseDht(bool value) async {
     useDht = value;
+    _torrentEngineChanges.value++;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_kUseDht, value);
   }
@@ -267,17 +270,17 @@ class SettingsService {
 
   Future<void> setAllowSeedingAfterComplete(bool value) async {
     allowSeedingAfterComplete = value;
+    _torrentEngineChanges.value++;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_kAllowSeedingAfterComplete, value);
   }
 
   Future<void> setMaxSeedingRatio(double value) async {
     maxSeedingRatio = value <= 0 ? 0 : value;
+    _torrentEngineChanges.value++;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setDouble(_kMaxSeedingRatio, maxSeedingRatio);
   }
-
-
 
   Future<void> setCompactTorrentRows(bool value) async {
     compactTorrentRows = value;
