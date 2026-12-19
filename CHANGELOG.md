@@ -1,5 +1,12 @@
 # Changelog
 
+## 16.4.2+1312 — The app stays responsive during torrent downloads
+
+### Fixed
+
+- Torrent downloads run in the background so you can keep using the app while they transfer and verify files, including on slower computers and Android devices.
+- Starting a torrent file no longer waits for tracker retries before showing progress. Stopping a magnet also cancels its pending metadata lookup.
+
 ## 16.4.1+1311 — The mouse wheel and the arrow keys work in the browser, and a new icon
 
 ### Fixed

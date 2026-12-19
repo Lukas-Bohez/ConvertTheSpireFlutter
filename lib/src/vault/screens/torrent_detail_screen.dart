@@ -325,8 +325,8 @@ class _TorrentDetailScreenState extends State<TorrentDetailScreen> {
                       icon: const Icon(Icons.content_copy, size: 16),
                       label: Text(context.l10n.copyLogs),
                       onPressed: () async {
-                        final logs =
-                            TorrentEngineService.instance.getLogs(torrent.id);
+                        final logs = await TorrentEngineService.instance
+                            .getLogs(torrent.id);
                         await Clipboard.setData(
                             ClipboardData(text: logs.join('\n')));
                         if (!mounted) return;

@@ -707,7 +707,8 @@ class TorrentService {
       }
 
       try {
-        final knownPaths = TorrentEngineService.instance.getKnownRelativePaths(
+        final knownPaths =
+            await TorrentEngineService.instance.getKnownRelativePaths(
           torrent.id,
         );
 
@@ -930,6 +931,8 @@ class TorrentService {
         await TorrentEngineService.instance.startTorrent(torrent.id);
         await updateTorrentStatus(torrent.id, 'downloading');
         _resetMetadataRetry(torrent.id);
+      } on TorrentStartCancelled {
+        _resetMetadataRetry(torrent.id);
       } on TimeoutException {
         await updateTorrentStatus(torrent.id, 'pending_metadata');
         _scheduleNextMetadataRetry(torrent.id);
@@ -951,6 +954,8 @@ class TorrentService {
     final done = () async {
       try {
         await TorrentEngineService.instance.startTorrent(torrentId);
+        _resetMetadataRetry(torrentId);
+      } on TorrentStartCancelled {
         _resetMetadataRetry(torrentId);
       } catch (e) {
         debugPrint('Background start failed for $torrentId: $e');
