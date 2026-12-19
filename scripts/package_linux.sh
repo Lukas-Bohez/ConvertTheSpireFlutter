@@ -121,12 +121,16 @@ needed() {
   } | awk '/=> \// { print $1, $3 }' | sort -u
 }
 
+nss_dir=
 take_needed() {
   local added=0
   while read -r soname path; do
     [ -e "$STAGE/lib/$soname" ] && continue
     excluded "$soname" && continue
     cp -L "$path" "$STAGE/lib/$soname"
+    if [ "$soname" = libnss3.so ]; then
+      nss_dir=$(dirname "$(readlink -f "$path")")
+    fi
     echo "   $soname"
     added=$((added + 1))
   done < <(needed)
@@ -136,16 +140,17 @@ take_needed() {
 echo "== Taking libraries along"
 take_needed
 
-# Chromium reaches NSS's crypto modules by name, from NSS's own folder: they
-# are not in ldd's list, so they are taken along with libnss3.
-if [ -f "$STAGE/lib/libnss3.so" ]; then
+# NSS loads these modules by name. Use the directory the linker resolved for
+# libnss3 so the modules and their libraries come from the same installation.
+if [ -n "$nss_dir" ]; then
   for module in libsoftokn3.so libfreebl3.so libfreeblpriv3.so libnssckbi.so libnssdbm3.so; do
     [ -e "$STAGE/lib/$module" ] && continue
-    found=$(find /usr/lib /lib -name "$module" -print -quit 2>/dev/null || true)
-    if [ -n "$found" ]; then
-      cp -L "$found" "$STAGE/lib/$module"
+    for path in "$nss_dir/$module" "$nss_dir/nss/$module"; do
+      [ -f "$path" ] || continue
+      cp -L "$path" "$STAGE/lib/$module"
       echo "   $module (NSS)"
-    fi
+      break
+    done
   done
   # What those modules load in turn (libsqlite3 for the key database).
   take_needed
