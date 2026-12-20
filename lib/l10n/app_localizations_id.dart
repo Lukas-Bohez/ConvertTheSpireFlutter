@@ -5114,4 +5114,13 @@ class AppLocalizationsId extends AppLocalizations {
   String podcastAddNew(int count) {
     return 'Tambahkan $count episode baru';
   }
+
+  @override
+  String get actionStop => 'Berhenti';
+
+  @override
+  String get viewAsList => 'Tampilkan sebagai daftar';
+
+  @override
+  String get viewAsGrid => 'Tampilkan sebagai kisi';
 }

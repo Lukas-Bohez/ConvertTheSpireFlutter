@@ -639,6 +639,7 @@ class _DownloadPreviewSheetState extends State<_DownloadPreviewSheet> {
                 ),
               ),
               IconButton(
+                tooltip: context.l10n.actionClose,
                 icon: const Icon(Icons.close),
                 onPressed: () => Navigator.pop(context),
               ),

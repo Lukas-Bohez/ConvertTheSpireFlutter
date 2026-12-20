@@ -5097,4 +5097,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String podcastAddNew(int count) {
     return '$count नए एपिसोड जोड़ें';
   }
+
+  @override
+  String get actionStop => 'रोकें';
+
+  @override
+  String get viewAsList => 'सूची के रूप में दिखाएँ';
+
+  @override
+  String get viewAsGrid => 'ग्रिड के रूप में दिखाएँ';
 }

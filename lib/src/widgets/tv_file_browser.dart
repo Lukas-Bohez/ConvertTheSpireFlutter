@@ -592,6 +592,7 @@ class _TvFileBrowserState extends State<TvFileBrowser> {
           title:
               Text(widget.title, overflow: TextOverflow.ellipsis, maxLines: 1),
           leading: IconButton(
+            tooltip: context.l10n.back,
             icon: const Icon(Icons.arrow_back),
             onPressed: () async {
               if (!await _goBack()) {

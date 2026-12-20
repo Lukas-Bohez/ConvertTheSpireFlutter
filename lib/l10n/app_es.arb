@@ -1479,5 +1479,8 @@
   "podcastNoEpisodes": "No se encontraron episodios con audio en este feed",
   "podcastCouldNotLoad": "No se pudo cargar este feed",
   "podcastAddAll": "Añadir todo a la cola",
-  "podcastAddNew": "Añadir {count} episodios nuevos"
+  "podcastAddNew": "Añadir {count} episodios nuevos",
+  "actionStop": "Detener",
+  "viewAsList": "Ver como lista",
+  "viewAsGrid": "Ver como cuadrícula"
 }

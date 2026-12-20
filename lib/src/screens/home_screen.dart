@@ -2207,6 +2207,7 @@ class HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                             border: const OutlineInputBorder(),
                             prefixIcon: const Icon(Icons.folder),
                             suffixIcon: IconButton(
+                              tooltip: context.l10n.chooseFolder,
                               icon: const Icon(Icons.folder_open),
                               onPressed: () => _pickFormatDownloadFolder(
                                   settings, 'torrent'),
@@ -2639,6 +2640,7 @@ class HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                         border: const OutlineInputBorder(),
                         prefixIcon: const Icon(Icons.folder),
                         suffixIcon: IconButton(
+                          tooltip: context.l10n.chooseFolder,
                           icon: const Icon(Icons.folder_open),
                           onPressed: () =>
                               _pickFormatDownloadFolder(settings, 'mp3'),
@@ -2654,6 +2656,7 @@ class HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                         border: const OutlineInputBorder(),
                         prefixIcon: const Icon(Icons.folder),
                         suffixIcon: IconButton(
+                          tooltip: context.l10n.chooseFolder,
                           icon: const Icon(Icons.folder_open),
                           onPressed: () =>
                               _pickFormatDownloadFolder(settings, 'm4a'),
@@ -2669,6 +2672,7 @@ class HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                         border: const OutlineInputBorder(),
                         prefixIcon: const Icon(Icons.folder),
                         suffixIcon: IconButton(
+                          tooltip: context.l10n.chooseFolder,
                           icon: const Icon(Icons.folder_open),
                           onPressed: () =>
                               _pickFormatDownloadFolder(settings, 'mp4'),
@@ -2684,6 +2688,7 @@ class HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                         border: const OutlineInputBorder(),
                         prefixIcon: const Icon(Icons.folder),
                         suffixIcon: IconButton(
+                          tooltip: context.l10n.chooseFolder,
                           icon: const Icon(Icons.folder_open),
                           onPressed: () =>
                               _pickFormatDownloadFolder(settings, 'torrent'),

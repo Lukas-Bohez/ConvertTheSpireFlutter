@@ -1479,5 +1479,8 @@
   "podcastNoEpisodes": "Aucun épisode audio trouvé dans ce flux",
   "podcastCouldNotLoad": "Impossible de charger ce flux",
   "podcastAddAll": "Tout ajouter à la file",
-  "podcastAddNew": "Ajouter {count} nouveaux épisodes"
+  "podcastAddNew": "Ajouter {count} nouveaux épisodes",
+  "actionStop": "Arrêter",
+  "viewAsList": "Afficher en liste",
+  "viewAsGrid": "Afficher en grille"
 }

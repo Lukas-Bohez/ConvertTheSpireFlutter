@@ -1479,5 +1479,8 @@
   "podcastNoEpisodes": "Nie znaleziono odcinków z dźwiękiem w tym kanale",
   "podcastCouldNotLoad": "Nie udało się wczytać tego kanału",
   "podcastAddAll": "Dodaj wszystko do kolejki",
-  "podcastAddNew": "Dodaj nowe odcinki: {count}"
+  "podcastAddNew": "Dodaj nowe odcinki: {count}",
+  "actionStop": "Zatrzymaj",
+  "viewAsList": "Pokaż jako listę",
+  "viewAsGrid": "Pokaż jako siatkę"
 }

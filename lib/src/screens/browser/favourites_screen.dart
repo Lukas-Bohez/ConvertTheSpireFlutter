@@ -73,6 +73,7 @@ class _FavouritesScreenState extends State<FavouritesScreen> {
           title: Text(context.l10n.playerFavourites),
           actions: [
             IconButton(
+              tooltip: _gridView ? context.l10n.viewAsList : context.l10n.viewAsGrid,
               icon: Icon(_gridView ? Icons.list : Icons.grid_view),
               onPressed: () => setState(() => _gridView = !_gridView),
             ),

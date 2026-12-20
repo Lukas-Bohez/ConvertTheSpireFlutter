@@ -5155,4 +5155,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String podcastAddNew(int count) {
     return 'Ajouter $count nouveaux épisodes';
   }
+
+  @override
+  String get actionStop => 'Arrêter';
+
+  @override
+  String get viewAsList => 'Afficher en liste';
+
+  @override
+  String get viewAsGrid => 'Afficher en grille';
 }

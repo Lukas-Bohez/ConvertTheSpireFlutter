@@ -1838,18 +1838,21 @@ class _BrowserScreenState extends State<BrowserScreen>
                 ),
               ),
             IconButton(
+              tooltip: context.l10n.previous,
               icon: const Icon(Icons.keyboard_arrow_up, size: 20),
               onPressed: _findPrevious,
               padding: EdgeInsets.zero,
               visualDensity: VisualDensity.compact,
             ),
             IconButton(
+              tooltip: context.l10n.next,
               icon: const Icon(Icons.keyboard_arrow_down, size: 20),
               onPressed: _findNext,
               padding: EdgeInsets.zero,
               visualDensity: VisualDensity.compact,
             ),
             IconButton(
+              tooltip: context.l10n.actionClose,
               icon: const Icon(Icons.close, size: 20),
               onPressed: _closeFindInPage,
               padding: EdgeInsets.zero,
@@ -2203,10 +2206,12 @@ class _TabSwitcherSheetState extends State<_TabSwitcherSheet> {
                           style: Theme.of(context).textTheme.titleMedium),
                       const Spacer(),
                       IconButton(
+                        tooltip: context.l10n.newTab,
                         icon: const Icon(Icons.add),
                         onPressed: widget.onNewTab,
                       ),
                       IconButton(
+                        tooltip: context.l10n.actionClose,
                         icon: const Icon(Icons.close),
                         onPressed: () => Navigator.pop(context),
                       ),
@@ -2413,6 +2418,7 @@ class _TypingDialogState extends State<_TypingDialog> {
           hintText: context.l10n.typeHere,
           hintStyle: const TextStyle(color: Colors.white54),
           suffixIcon: IconButton(
+            tooltip: context.l10n.go,
             icon: const Icon(Icons.arrow_forward, size: 18),
             onPressed: () => widget.onSubmit(_controller.text),
           ),

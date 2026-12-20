@@ -5304,6 +5304,7 @@ class _VideoStageState extends State<_VideoStage> {
           Row(
             children: [
               IconButton(
+                tooltip: context.l10n.previous,
                 icon: const Icon(Icons.skip_previous_rounded),
                 onPressed: () => state.previous(only: state.activeTabFilter),
               ),
@@ -5315,6 +5316,7 @@ class _VideoStageState extends State<_VideoStage> {
                 },
               ),
               IconButton(
+                tooltip: context.l10n.next,
                 icon: const Icon(Icons.skip_next_rounded),
                 onPressed: () => state.next(only: state.activeTabFilter),
               ),
@@ -6832,6 +6834,7 @@ class _PlayerScreenState extends State<PlayerScreen>
           children: [
             if (_searchQuery.isNotEmpty)
               IconButton(
+                tooltip: context.l10n.actionClear,
                 icon: const Icon(Icons.clear, size: 18),
                 onPressed: () {
                   _searchController.clear();

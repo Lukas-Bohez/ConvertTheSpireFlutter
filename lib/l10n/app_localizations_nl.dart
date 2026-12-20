@@ -5124,4 +5124,13 @@ class AppLocalizationsNl extends AppLocalizations {
   String podcastAddNew(int count) {
     return '$count nieuwe afleveringen toevoegen';
   }
+
+  @override
+  String get actionStop => 'Stoppen';
+
+  @override
+  String get viewAsList => 'Als lijst tonen';
+
+  @override
+  String get viewAsGrid => 'Als raster tonen';
 }

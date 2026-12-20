@@ -1479,5 +1479,8 @@
   "podcastNoEpisodes": "In diesem Feed wurden keine Folgen mit Audio gefunden",
   "podcastCouldNotLoad": "Dieser Feed konnte nicht geladen werden",
   "podcastAddAll": "Alle zur Warteschlange hinzufügen",
-  "podcastAddNew": "{count} neue Folgen hinzufügen"
+  "podcastAddNew": "{count} neue Folgen hinzufügen",
+  "actionStop": "Stopp",
+  "viewAsList": "Als Liste anzeigen",
+  "viewAsGrid": "Als Raster anzeigen"
 }

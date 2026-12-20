@@ -9,6 +9,7 @@ import '../services/dlna_control_service.dart';
 import '../services/dlna_discovery_service.dart';
 import '../services/local_media_server.dart';
 import '../services/platform_dirs.dart';
+import '../utils/l10n.dart';
 import '../utils/snack.dart';
 
 /// A dialog that discovers DLNA devices on the network and allows the user
@@ -254,6 +255,7 @@ class _CastDialogState extends State<CastDialog> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   IconButton(
+                    tooltip: context.l10n.actionPause,
                     icon: const Icon(Icons.pause_circle, size: 40),
                     onPressed: () async {
                       try {
@@ -268,6 +270,7 @@ class _CastDialogState extends State<CastDialog> {
                   ),
                   const SizedBox(width: 16),
                   IconButton(
+                    tooltip: context.l10n.actionPlay,
                     icon: const Icon(Icons.play_circle, size: 40),
                     onPressed: () async {
                       try {
@@ -282,6 +285,7 @@ class _CastDialogState extends State<CastDialog> {
                   ),
                   const SizedBox(width: 16),
                   IconButton(
+                    tooltip: context.l10n.actionStop,
                     icon: const Icon(Icons.stop_circle, size: 40),
                     onPressed: () async {
                       try {

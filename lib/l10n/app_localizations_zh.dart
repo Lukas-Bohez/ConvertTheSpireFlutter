@@ -4914,4 +4914,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String podcastAddNew(int count) {
     return '添加 $count 个新节目';
   }
+
+  @override
+  String get actionStop => '停止';
+
+  @override
+  String get viewAsList => '以列表显示';
+
+  @override
+  String get viewAsGrid => '以网格显示';
 }

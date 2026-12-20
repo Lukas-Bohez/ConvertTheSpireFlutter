@@ -417,6 +417,7 @@ class _TabsButton extends StatelessWidget {
         alignment: Alignment.center,
         children: [
           IconButton(
+            tooltip: context.l10n.tabs,
             icon: Icon(Icons.tab_rounded, size: compact ? 18 : 20),
             onPressed: onPressed,
             style: IconButton.styleFrom(

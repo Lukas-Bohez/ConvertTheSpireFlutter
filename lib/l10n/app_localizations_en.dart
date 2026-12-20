@@ -5095,4 +5095,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String podcastAddNew(int count) {
     return 'Add $count new episodes';
   }
+
+  @override
+  String get actionStop => 'Stop';
+
+  @override
+  String get viewAsList => 'Show as list';
+
+  @override
+  String get viewAsGrid => 'Show as grid';
 }
