@@ -1478,5 +1478,6 @@
   "podcastLoadEpisodes": "एपिसोड लोड करें",
   "podcastNoEpisodes": "इस फ़ीड में ऑडियो वाला कोई एपिसोड नहीं मिला",
   "podcastCouldNotLoad": "यह फ़ीड लोड नहीं हो सकी",
-  "podcastAddAll": "सभी को कतार में जोड़ें"
+  "podcastAddAll": "सभी को कतार में जोड़ें",
+  "podcastAddNew": "{count} नए एपिसोड जोड़ें"
 }

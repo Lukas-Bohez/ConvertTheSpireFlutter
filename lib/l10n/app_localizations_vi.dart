@@ -5092,4 +5092,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get podcastAddAll => 'Thêm tất cả vào hàng đợi';
+
+  @override
+  String podcastAddNew(int count) {
+    return 'Thêm $count tập mới';
+  }
 }

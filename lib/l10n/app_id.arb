@@ -1478,5 +1478,6 @@
   "podcastLoadEpisodes": "Muat episode",
   "podcastNoEpisodes": "Tidak ada episode beraudio di feed ini",
   "podcastCouldNotLoad": "Feed ini tidak dapat dimuat",
-  "podcastAddAll": "Tambahkan semua ke antrean"
+  "podcastAddAll": "Tambahkan semua ke antrean",
+  "podcastAddNew": "Tambahkan {count} episode baru"
 }

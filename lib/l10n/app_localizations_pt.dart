@@ -5130,4 +5130,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get podcastAddAll => 'Adicionar tudo à fila';
+
+  @override
+  String podcastAddNew(int count) {
+    return 'Adicionar $count episódios novos';
+  }
 }

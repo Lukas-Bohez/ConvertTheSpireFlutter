@@ -9006,6 +9006,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add all to queue'**
   String get podcastAddAll;
+
+  /// No description provided for @podcastAddNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {count} new episodes'**
+  String podcastAddNew(int count);
 }
 
 class _AppLocalizationsDelegate

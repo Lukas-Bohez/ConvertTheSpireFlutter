@@ -5114,4 +5114,9 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get podcastAddAll => 'Dodaj wszystko do kolejki';
+
+  @override
+  String podcastAddNew(int count) {
+    return 'Dodaj nowe odcinki: $count';
+  }
 }

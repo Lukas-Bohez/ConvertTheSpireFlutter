@@ -5129,4 +5129,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get podcastAddAll => 'Alle zur Warteschlange hinzufügen';
+
+  @override
+  String podcastAddNew(int count) {
+    return '$count neue Folgen hinzufügen';
+  }
 }

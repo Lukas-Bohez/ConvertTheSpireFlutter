@@ -5097,4 +5097,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get podcastAddAll => 'Добавить всё в очередь';
+
+  @override
+  String podcastAddNew(int count) {
+    return 'Добавить новые выпуски: $count';
+  }
 }

@@ -5129,4 +5129,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get podcastAddAll => 'Aggiungi tutto alla coda';
+
+  @override
+  String podcastAddNew(int count) {
+    return 'Aggiungi $count nuovi episodi';
+  }
 }

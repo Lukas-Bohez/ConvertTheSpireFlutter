@@ -1478,5 +1478,6 @@
   "podcastLoadEpisodes": "تحميل الحلقات",
   "podcastNoEpisodes": "لم يتم العثور على حلقات صوتية في هذا الموجز",
   "podcastCouldNotLoad": "تعذّر تحميل هذا الموجز",
-  "podcastAddAll": "إضافة الكل إلى قائمة الانتظار"
+  "podcastAddAll": "إضافة الكل إلى قائمة الانتظار",
+  "podcastAddNew": "إضافة {count} حلقات جديدة"
 }

@@ -5150,4 +5150,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get podcastAddAll => 'Tout ajouter à la file';
+
+  @override
+  String podcastAddNew(int count) {
+    return 'Ajouter $count nouveaux épisodes';
+  }
 }

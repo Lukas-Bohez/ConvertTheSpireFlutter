@@ -26,6 +26,7 @@ import '../services/ipfs_service.dart';
 import '../services/linux_updater.dart';
 import '../services/open_request_service.dart';
 import '../services/pip_service.dart';
+import '../services/podcast_library.dart';
 import '../services/review_service.dart';
 import '../services/session_log_service.dart';
 import '../services/shortcut_service.dart';
@@ -2044,6 +2045,7 @@ class HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       builder: (routeContext) => Scaffold(
         appBar: AppBar(title: Text(routeContext.l10n.podcastFeed)),
         body: PodcastFeedScreen(
+          library: PodcastLibrary(),
           onAdd: (episodes) async {
             final before = widget.controller.queue.length;
             for (final e in episodes) {

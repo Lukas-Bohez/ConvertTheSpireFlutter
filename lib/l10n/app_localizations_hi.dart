@@ -5092,4 +5092,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get podcastAddAll => 'सभी को कतार में जोड़ें';
+
+  @override
+  String podcastAddNew(int count) {
+    return '$count नए एपिसोड जोड़ें';
+  }
 }

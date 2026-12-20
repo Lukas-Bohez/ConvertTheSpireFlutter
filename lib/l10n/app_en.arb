@@ -3166,5 +3166,13 @@
   "podcastLoadEpisodes": "Load episodes",
   "podcastNoEpisodes": "No episodes with audio found in this feed",
   "podcastCouldNotLoad": "Could not load this feed",
-  "podcastAddAll": "Add all to queue"
+  "podcastAddAll": "Add all to queue",
+  "podcastAddNew": "Add {count} new episodes",
+  "@podcastAddNew": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

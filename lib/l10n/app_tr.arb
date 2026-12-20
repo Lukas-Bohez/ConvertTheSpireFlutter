@@ -1478,5 +1478,6 @@
   "podcastLoadEpisodes": "Bölümleri yükle",
   "podcastNoEpisodes": "Bu akışta sesli bölüm bulunamadı",
   "podcastCouldNotLoad": "Bu akış yüklenemedi",
-  "podcastAddAll": "Tümünü kuyruğa ekle"
+  "podcastAddAll": "Tümünü kuyruğa ekle",
+  "podcastAddNew": "{count} yeni bölümü ekle"
 }

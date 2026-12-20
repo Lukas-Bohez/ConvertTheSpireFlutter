@@ -1478,5 +1478,6 @@
   "podcastLoadEpisodes": "Загрузить выпуски",
   "podcastNoEpisodes": "В этой ленте не найдено выпусков со звуком",
   "podcastCouldNotLoad": "Не удалось загрузить эту ленту",
-  "podcastAddAll": "Добавить всё в очередь"
+  "podcastAddAll": "Добавить всё в очередь",
+  "podcastAddNew": "Добавить новые выпуски: {count}"
 }

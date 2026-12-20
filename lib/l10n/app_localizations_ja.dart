@@ -4969,4 +4969,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get podcastAddAll => 'すべてキューに追加';
+
+  @override
+  String podcastAddNew(int count) {
+    return '新しい $count 件のエピソードを追加';
+  }
 }
