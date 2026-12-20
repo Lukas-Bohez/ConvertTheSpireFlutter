@@ -35,6 +35,7 @@ import '../state/app_controller.dart';
 import '../theme/app_colors.dart';
 import '../utils/folder_label.dart';
 import '../utils/l10n.dart';
+import '../utils/open_link.dart';
 import '../utils/share_file.dart';
 import '../utils/snack.dart';
 import '../vault/screens/torrents_screen.dart';
@@ -160,6 +161,7 @@ class HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
+    registerInAppLinkHandler(openBrowserWith);
     _playlistTabController = TabController(length: 2, vsync: this);
 
     _onboarding.init().then((_) {
@@ -408,6 +410,7 @@ class HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
 
   @override
   void dispose() {
+    unregisterInAppLinkHandler(openBrowserWith);
     _openRequestSub?.cancel();
     _trayService?.destroy();
     _playlistTabController.dispose();
@@ -3134,7 +3137,7 @@ class HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                           statusText = context.l10n.ytDlpUpDate(versionText);
                         } else if (!_ytDlpVersionCheckFailed &&
                             _ytDlpIsUpToDate == false) {
-                          dotColor = Colors.orange;
+                          dotColor = context.warning;
                           statusText = context.l10n.ytDlpUpdateAvailable(
                               versionText,
                               _ytDlpLatestVersion ?? context.l10n.unknown);
@@ -3575,11 +3578,8 @@ class HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                         icon: const Icon(Icons.code),
                         label: Text(context.l10n.github),
                         onPressed: () async {
-                          final launched = await launchUrl(
-                            Uri.parse(
-                                'https://github.com/Lukas-Bohez/ConvertTheSpireFlutter'),
-                            mode: LaunchMode.externalApplication,
-                          );
+                          final launched = await openLink(Uri.parse(
+                              'https://github.com/Lukas-Bohez/ConvertTheSpireFlutter'));
                           if (!launched && mounted) {
                             Snack.show(
                                 context, context.l10n.couldNotOpenGithubLink,
@@ -3759,8 +3759,7 @@ class HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   }
 
   Future<void> _openWebsite() async {
-    final launched =
-        await launchUrl(_websiteUri, mode: LaunchMode.externalApplication);
+    final launched = await openLink(_websiteUri);
     if (!launched && mounted) {
       Snack.show(context, context.l10n.couldNotOpenWebsite,
           level: SnackLevel.error);

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:convert_the_spire_reborn/src/utils/l10n.dart';
+import 'package:convert_the_spire_reborn/src/utils/open_link.dart';
 import 'package:convert_the_spire_reborn/src/vault/models/torrent.dart';
 import 'package:convert_the_spire_reborn/src/vault/platform/drag_drop.dart';
 import 'package:convert_the_spire_reborn/src/vault/screens/create_torrent_screen.dart';
@@ -1052,12 +1053,7 @@ class _TorrentsScreenState extends State<TorrentsScreen>
                   label: Text(context.l10n.createTorrent),
                 ),
                 OutlinedButton.icon(
-                  onPressed: () {
-                    launchUrl(
-                      Uri.parse('https://quizthespire.com/'),
-                      mode: LaunchMode.externalApplication,
-                    );
-                  },
+                  onPressed: () => openLink(Uri.parse('https://quizthespire.com/')),
                   icon: const Icon(Icons.open_in_new, size: 18),
                   label: Text(context.l10n.visitQuizSpire),
                 ),

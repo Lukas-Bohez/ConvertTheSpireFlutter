@@ -95,7 +95,21 @@ GTK_LIBS=$(ldd "$STAGE/lib/libflutter_linux_gtk.so" | awk '/=> \// { print $1 }'
 # Rename these dependencies before shipping them. Some distros use the same
 # SONAME with newer symbols (e.g. Ubuntu 24.04's Nettle), while CachyOS can
 # lack the old SONAME altogether. System libraries must load their own copy.
-COMPAT_LIBS=(libxml2.so.2 libnettle.so.8 libhogweed.so.6 libbsd.so.0 libmd.so.0)
+#
+# libjpeg.so.8 is one of the second kind: Debian and Ubuntu build libjpeg-turbo
+# with the version 8 ABI, Fedora and openSUSE ship it as libjpeg.so.62. libmpv
+# needs it, and GTK's own chain (gdk-pixbuf) does too, which is why it was
+# left out as "the system's" -- and the app did not start on Fedora (#55).
+# Taken along under its own name, libmpv gets this copy and GTK keeps the
+# system's.
+# libwebp.so.7 hit the same wall: the libavcodec/libwebpmux that ship with the
+# app need it, and the guard below caught it.
+#
+# libssl.so.3 / libcrypto.so.3: Fedora 45 moved to OpenSSL 4 (libssl.so.4) and
+# has no .3 at all, so the bundled FFmpeg that asks for it could not load.
+# They stay in the exclude patterns for everything else; as COMPAT_LIBS they
+# are shipped under a private name that only our own libraries ask for.
+COMPAT_LIBS=(libxml2.so.2 libnettle.so.8 libhogweed.so.6 libbsd.so.0 libmd.so.0 libjpeg.so.8 libwebp.so.7 libssl.so.3 libcrypto.so.3)
 
 excluded() {
   local name="$1"
@@ -197,6 +211,20 @@ missing=$(cd "$STAGE" && { ldd "./$APP"; find lib -maxdepth 1 -name '*.so*' -typ
 if [ -n "$missing" ]; then
   echo "Missing libraries:" >&2
   echo "$missing" >&2
+  exit 1
+fi
+
+# A library whose SONAME differs between distributions must never be left to
+# the system when something we ship asks for it by that name (#55: libjpeg.so.8).
+fragile=$(cd "$STAGE" && for f in "$APP" lib/*.so*; do
+    [ -f "$f" ] && [ "$f" != lib/libapp.so ] && patchelf --print-needed "$f" 2>/dev/null \
+      | grep -E '^(libjpeg\.so\.8|libtiff\.so\.[0-9]+|libwebp\.so\.[0-9]+|libssl\.so\.[0-9]+|libcrypto\.so\.[0-9]+)$' \
+      | sed "s|^|$f needs |"
+  done || true)
+if [ -n "$fragile" ]; then
+  echo "Libraries that are named differently on other distributions are left to the system:" >&2
+  echo "$fragile" >&2
+  echo "Add them to COMPAT_LIBS." >&2
   exit 1
 fi
 

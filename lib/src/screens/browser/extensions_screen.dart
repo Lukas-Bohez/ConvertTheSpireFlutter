@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../browser/extensions/amo_catalog.dart';
 import '../../browser/extensions/content_script_extension_host.dart';
@@ -13,6 +12,7 @@ import '../../browser/extensions/web_extension_host.dart';
 import '../../browser/extensions/webview2_extension_host.dart';
 import '../../browser/platform/webview2_environment.dart';
 import '../../utils/l10n.dart';
+import '../../utils/open_link.dart';
 import '../../utils/snack.dart';
 import 'extension_page_dialog.dart';
 
@@ -657,11 +657,8 @@ class _InstalledTile extends StatelessWidget {
                   ),
                 if (extension.amoSlug != null)
                   TextButton.icon(
-                    onPressed: () => launchUrl(
-                      Uri.https('addons.mozilla.org',
-                          '/firefox/addon/${extension.amoSlug}/'),
-                      mode: LaunchMode.externalApplication,
-                    ),
+                    onPressed: () => openLink(Uri.https('addons.mozilla.org',
+                        '/firefox/addon/${extension.amoSlug}/')),
                     icon: const Icon(Icons.info_outline, size: 18),
                     label: Text(context.l10n.details),
                   ),
