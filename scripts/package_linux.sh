@@ -95,7 +95,14 @@ GTK_LIBS=$(ldd "$STAGE/lib/libflutter_linux_gtk.so" | awk '/=> \// { print $1 }'
 # Rename these dependencies before shipping them. Some distros use the same
 # SONAME with newer symbols (e.g. Ubuntu 24.04's Nettle), while CachyOS can
 # lack the old SONAME altogether. System libraries must load their own copy.
-COMPAT_LIBS=(libxml2.so.2 libnettle.so.8 libhogweed.so.6 libbsd.so.0 libmd.so.0)
+#
+# libjpeg.so.8 is one of the second kind: Debian and Ubuntu build libjpeg-turbo
+# with the version 8 ABI, Fedora and openSUSE ship it as libjpeg.so.62. libmpv
+# needs it, and GTK's own chain (gdk-pixbuf) does too, which is why it was
+# left out as "the system's" -- and the app did not start on Fedora (#55).
+# Taken along under its own name, libmpv gets this copy and GTK keeps the
+# system's.
+COMPAT_LIBS=(libxml2.so.2 libnettle.so.8 libhogweed.so.6 libbsd.so.0 libmd.so.0 libjpeg.so.8)
 
 excluded() {
   local name="$1"
@@ -197,6 +204,20 @@ missing=$(cd "$STAGE" && { ldd "./$APP"; find lib -maxdepth 1 -name '*.so*' -typ
 if [ -n "$missing" ]; then
   echo "Missing libraries:" >&2
   echo "$missing" >&2
+  exit 1
+fi
+
+# A library whose SONAME differs between distributions must never be left to
+# the system when something we ship asks for it by that name (#55: libjpeg.so.8).
+fragile=$(cd "$STAGE" && for f in "$APP" lib/*.so*; do
+    [ -f "$f" ] && [ "$f" != lib/libapp.so ] && patchelf --print-needed "$f" 2>/dev/null \
+      | grep -E '^(libjpeg\.so\.8|libtiff\.so\.[0-9]+|libwebp\.so\.[0-9]+)$' \
+      | sed "s|^|$f needs |"
+  done || true)
+if [ -n "$fragile" ]; then
+  echo "Libraries that are named differently on other distributions are left to the system:" >&2
+  echo "$fragile" >&2
+  echo "Add them to COMPAT_LIBS." >&2
   exit 1
 fi
 

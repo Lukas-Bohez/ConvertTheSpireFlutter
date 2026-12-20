@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Starts the packaged Linux app on a clean Ubuntu or CachyOS container and checks it is
+# Starts the packaged Linux app on a clean Ubuntu, Fedora or CachyOS container and checks it is
 # still running after half a minute.
 #
 # The container gets the part of a desktop install the packages count on
@@ -10,6 +10,7 @@
 #
 # Usage: scripts/smoke_test_linux.sh <docker-image> <dist-dir>
 #   e.g. scripts/smoke_test_linux.sh ubuntu:24.04 dist
+#        scripts/smoke_test_linux.sh fedora:latest dist
 set -euo pipefail
 
 IMAGE="${1:?container image, e.g. ubuntu:22.04 or cachyos/distrobox:latest}"
@@ -28,6 +29,13 @@ if command -v pacman >/dev/null; then
   pacman -Syu --needed --noconfirm gtk3 gst-plugins-base-libs alsa-lib \
     libpulse pipewire librsvg libusb mesa dbus ttf-dejavu xorg-server-xvfb xorg-xauth \
     ca-certificates >/dev/null
+elif command -v dnf >/dev/null; then
+  # Fedora: libjpeg is libjpeg.so.62 here, not the .8 of Debian and Ubuntu.
+  dnf install -y -q --setopt=install_weak_deps=False gtk3 gstreamer1 \
+    gstreamer1-plugins-base alsa-lib pulseaudio-libs pipewire-libs librsvg2 \
+    libusb1 mesa-libGL mesa-libEGL mesa-libGLES mesa-dri-drivers dbus-daemon \
+    dbus-tools dejavu-sans-fonts xorg-x11-server-Xvfb xauth ca-certificates \
+    util-linux which >/dev/null
 else
   apt-get update -qq
   # Ubuntu 24.04 renamed some of these (libasound2t64, libgtk-3-0t64).
