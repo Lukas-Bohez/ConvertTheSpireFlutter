@@ -5157,7 +5157,7 @@ class _VideoStageState extends State<_VideoStage> {
                 data: dark,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: const Color(0xB8000000),
+                    color: dark.colorScheme.scrim.withValues(alpha: 0.72),
                     borderRadius: BorderRadius.circular(24),
                   ),
                   child: Row(
@@ -5256,7 +5256,7 @@ class _VideoStageState extends State<_VideoStage> {
     return Container(
       padding: EdgeInsets.fromLTRB(
           mq.padding.left + 4, mq.padding.top + 4, mq.padding.right + 16, 4),
-      color: const Color(0xCC000000),
+      color: Theme.of(context).colorScheme.scrim.withValues(alpha: 0.8),
       child: Row(
         children: [
           IconButton(
@@ -5290,7 +5290,7 @@ class _VideoStageState extends State<_VideoStage> {
     return Container(
       padding: EdgeInsets.fromLTRB(
           mq.padding.left + 4, 8, mq.padding.right + 4, mq.padding.bottom + 4),
-      color: const Color(0xCC000000),
+      color: Theme.of(context).colorScheme.scrim.withValues(alpha: 0.8),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
