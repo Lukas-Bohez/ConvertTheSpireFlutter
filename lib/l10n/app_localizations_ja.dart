@@ -4951,4 +4951,22 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get storageLargestFiles => '大きいファイル';
+
+  @override
+  String get podcastFeed => 'ポッドキャストフィード';
+
+  @override
+  String get podcastFeedUrlHint => 'ポッドキャストのフィードのアドレス (RSS)';
+
+  @override
+  String get podcastLoadEpisodes => 'エピソードを読み込む';
+
+  @override
+  String get podcastNoEpisodes => 'このフィードに音声付きのエピソードが見つかりません';
+
+  @override
+  String get podcastCouldNotLoad => 'このフィードを読み込めませんでした';
+
+  @override
+  String get podcastAddAll => 'すべてキューに追加';
 }

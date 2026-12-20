@@ -5073,4 +5073,23 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get storageLargestFiles => 'Các tệp lớn nhất';
+
+  @override
+  String get podcastFeed => 'Nguồn cấp podcast';
+
+  @override
+  String get podcastFeedUrlHint => 'Địa chỉ nguồn cấp podcast (RSS)';
+
+  @override
+  String get podcastLoadEpisodes => 'Tải các tập';
+
+  @override
+  String get podcastNoEpisodes =>
+      'Không tìm thấy tập có âm thanh nào trong nguồn cấp này';
+
+  @override
+  String get podcastCouldNotLoad => 'Không thể tải nguồn cấp này';
+
+  @override
+  String get podcastAddAll => 'Thêm tất cả vào hàng đợi';
 }

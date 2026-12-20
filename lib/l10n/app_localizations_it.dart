@@ -5110,4 +5110,23 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get storageLargestFiles => 'File più grandi';
+
+  @override
+  String get podcastFeed => 'Feed del podcast';
+
+  @override
+  String get podcastFeedUrlHint => 'Indirizzo del feed del podcast (RSS)';
+
+  @override
+  String get podcastLoadEpisodes => 'Carica gli episodi';
+
+  @override
+  String get podcastNoEpisodes =>
+      'Nessun episodio con audio trovato in questo feed';
+
+  @override
+  String get podcastCouldNotLoad => 'Impossibile caricare questo feed';
+
+  @override
+  String get podcastAddAll => 'Aggiungi tutto alla coda';
 }

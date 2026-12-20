@@ -5048,4 +5048,22 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get storageLargestFiles => 'أكبر الملفات';
+
+  @override
+  String get podcastFeed => 'موجز البودكاست';
+
+  @override
+  String get podcastFeedUrlHint => 'عنوان موجز البودكاست (RSS)';
+
+  @override
+  String get podcastLoadEpisodes => 'تحميل الحلقات';
+
+  @override
+  String get podcastNoEpisodes => 'لم يتم العثور على حلقات صوتية في هذا الموجز';
+
+  @override
+  String get podcastCouldNotLoad => 'تعذّر تحميل هذا الموجز';
+
+  @override
+  String get podcastAddAll => 'إضافة الكل إلى قائمة الانتظار';
 }

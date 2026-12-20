@@ -1472,5 +1472,11 @@
   "loopAroundHere": "この前後をループ",
   "storageUsed": "使用中のストレージ",
   "storageFilesCount": "{count} 個のファイル",
-  "storageLargestFiles": "大きいファイル"
+  "storageLargestFiles": "大きいファイル",
+  "podcastFeed": "ポッドキャストフィード",
+  "podcastFeedUrlHint": "ポッドキャストのフィードのアドレス (RSS)",
+  "podcastLoadEpisodes": "エピソードを読み込む",
+  "podcastNoEpisodes": "このフィードに音声付きのエピソードが見つかりません",
+  "podcastCouldNotLoad": "このフィードを読み込めませんでした",
+  "podcastAddAll": "すべてキューに追加"
 }

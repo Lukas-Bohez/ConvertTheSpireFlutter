@@ -1472,5 +1472,11 @@
   "loopAroundHere": "Повторять вокруг этого места",
   "storageUsed": "Занято места",
   "storageFilesCount": "Файлов: {count}",
-  "storageLargestFiles": "Самые большие файлы"
+  "storageLargestFiles": "Самые большие файлы",
+  "podcastFeed": "Лента подкаста",
+  "podcastFeedUrlHint": "Адрес ленты подкаста (RSS)",
+  "podcastLoadEpisodes": "Загрузить выпуски",
+  "podcastNoEpisodes": "В этой ленте не найдено выпусков со звуком",
+  "podcastCouldNotLoad": "Не удалось загрузить эту ленту",
+  "podcastAddAll": "Добавить всё в очередь"
 }

@@ -5079,4 +5079,22 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get storageLargestFiles => 'Самые большие файлы';
+
+  @override
+  String get podcastFeed => 'Лента подкаста';
+
+  @override
+  String get podcastFeedUrlHint => 'Адрес ленты подкаста (RSS)';
+
+  @override
+  String get podcastLoadEpisodes => 'Загрузить выпуски';
+
+  @override
+  String get podcastNoEpisodes => 'В этой ленте не найдено выпусков со звуком';
+
+  @override
+  String get podcastCouldNotLoad => 'Не удалось загрузить эту ленту';
+
+  @override
+  String get podcastAddAll => 'Добавить всё в очередь';
 }

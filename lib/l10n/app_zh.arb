@@ -1472,5 +1472,11 @@
   "loopAroundHere": "循环此处前后",
   "storageUsed": "已用存储空间",
   "storageFilesCount": "{count} 个文件",
-  "storageLargestFiles": "最大的文件"
+  "storageLargestFiles": "最大的文件",
+  "podcastFeed": "播客订阅源",
+  "podcastFeedUrlHint": "播客订阅源地址 (RSS)",
+  "podcastLoadEpisodes": "加载节目",
+  "podcastNoEpisodes": "在此订阅源中没有找到带音频的节目",
+  "podcastCouldNotLoad": "无法加载此订阅源",
+  "podcastAddAll": "全部加入队列"
 }

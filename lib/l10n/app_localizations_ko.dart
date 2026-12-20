@@ -4950,4 +4950,22 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get storageLargestFiles => '가장 큰 파일';
+
+  @override
+  String get podcastFeed => '팟캐스트 피드';
+
+  @override
+  String get podcastFeedUrlHint => '팟캐스트 피드 주소 (RSS)';
+
+  @override
+  String get podcastLoadEpisodes => '에피소드 불러오기';
+
+  @override
+  String get podcastNoEpisodes => '이 피드에서 오디오가 있는 에피소드를 찾지 못했습니다';
+
+  @override
+  String get podcastCouldNotLoad => '이 피드를 불러오지 못했습니다';
+
+  @override
+  String get podcastAddAll => '모두 대기열에 추가';
 }

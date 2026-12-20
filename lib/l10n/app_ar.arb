@@ -1472,5 +1472,11 @@
   "loopAroundHere": "كرّر ما حول هذه النقطة",
   "storageUsed": "المساحة المستخدمة",
   "storageFilesCount": "{count} ملفات",
-  "storageLargestFiles": "أكبر الملفات"
+  "storageLargestFiles": "أكبر الملفات",
+  "podcastFeed": "موجز البودكاست",
+  "podcastFeedUrlHint": "عنوان موجز البودكاست (RSS)",
+  "podcastLoadEpisodes": "تحميل الحلقات",
+  "podcastNoEpisodes": "لم يتم العثور على حلقات صوتية في هذا الموجز",
+  "podcastCouldNotLoad": "تعذّر تحميل هذا الموجز",
+  "podcastAddAll": "إضافة الكل إلى قائمة الانتظار"
 }

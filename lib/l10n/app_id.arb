@@ -1472,5 +1472,11 @@
   "loopAroundHere": "Ulangi sekitar sini",
   "storageUsed": "Penyimpanan terpakai",
   "storageFilesCount": "{count} berkas",
-  "storageLargestFiles": "Berkas terbesar"
+  "storageLargestFiles": "Berkas terbesar",
+  "podcastFeed": "Feed podcast",
+  "podcastFeedUrlHint": "Alamat feed podcast (RSS)",
+  "podcastLoadEpisodes": "Muat episode",
+  "podcastNoEpisodes": "Tidak ada episode beraudio di feed ini",
+  "podcastCouldNotLoad": "Feed ini tidak dapat dimuat",
+  "podcastAddAll": "Tambahkan semua ke antrean"
 }

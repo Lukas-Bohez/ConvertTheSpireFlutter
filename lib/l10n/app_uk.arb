@@ -1472,5 +1472,11 @@
   "loopAroundHere": "Повторювати навколо цього місця",
   "storageUsed": "Зайнято місця",
   "storageFilesCount": "Файлів: {count}",
-  "storageLargestFiles": "Найбільші файли"
+  "storageLargestFiles": "Найбільші файли",
+  "podcastFeed": "Стрічка подкасту",
+  "podcastFeedUrlHint": "Адреса стрічки подкасту (RSS)",
+  "podcastLoadEpisodes": "Завантажити випуски",
+  "podcastNoEpisodes": "У цій стрічці не знайдено випусків зі звуком",
+  "podcastCouldNotLoad": "Не вдалося завантажити цю стрічку",
+  "podcastAddAll": "Додати все до черги"
 }

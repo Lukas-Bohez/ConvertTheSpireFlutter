@@ -1472,5 +1472,11 @@
   "loopAroundHere": "Buranın çevresini döngüye al",
   "storageUsed": "Kullanılan depolama",
   "storageFilesCount": "{count} dosya",
-  "storageLargestFiles": "En büyük dosyalar"
+  "storageLargestFiles": "En büyük dosyalar",
+  "podcastFeed": "Podcast akışı",
+  "podcastFeedUrlHint": "Podcast akışının adresi (RSS)",
+  "podcastLoadEpisodes": "Bölümleri yükle",
+  "podcastNoEpisodes": "Bu akışta sesli bölüm bulunamadı",
+  "podcastCouldNotLoad": "Bu akış yüklenemedi",
+  "podcastAddAll": "Tümünü kuyruğa ekle"
 }

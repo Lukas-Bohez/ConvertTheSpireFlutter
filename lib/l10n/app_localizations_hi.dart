@@ -5074,4 +5074,22 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get storageLargestFiles => 'सबसे बड़ी फ़ाइलें';
+
+  @override
+  String get podcastFeed => 'पॉडकास्ट फ़ीड';
+
+  @override
+  String get podcastFeedUrlHint => 'पॉडकास्ट फ़ीड का पता (RSS)';
+
+  @override
+  String get podcastLoadEpisodes => 'एपिसोड लोड करें';
+
+  @override
+  String get podcastNoEpisodes => 'इस फ़ीड में ऑडियो वाला कोई एपिसोड नहीं मिला';
+
+  @override
+  String get podcastCouldNotLoad => 'यह फ़ीड लोड नहीं हो सकी';
+
+  @override
+  String get podcastAddAll => 'सभी को कतार में जोड़ें';
 }

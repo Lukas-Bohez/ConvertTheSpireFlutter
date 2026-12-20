@@ -5091,4 +5091,22 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get storageLargestFiles => 'Berkas terbesar';
+
+  @override
+  String get podcastFeed => 'Feed podcast';
+
+  @override
+  String get podcastFeedUrlHint => 'Alamat feed podcast (RSS)';
+
+  @override
+  String get podcastLoadEpisodes => 'Muat episode';
+
+  @override
+  String get podcastNoEpisodes => 'Tidak ada episode beraudio di feed ini';
+
+  @override
+  String get podcastCouldNotLoad => 'Feed ini tidak dapat dimuat';
+
+  @override
+  String get podcastAddAll => 'Tambahkan semua ke antrean';
 }
