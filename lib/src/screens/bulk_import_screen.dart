@@ -139,7 +139,8 @@ class _BulkImportScreenState extends State<BulkImportScreen>
             ],
             if (_error != null) ...[
               const SizedBox(height: 12),
-              Text(_error!, style: const TextStyle(color: Colors.red)),
+              Text(_error!,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error)),
             ],
             if (_parsedQueries != null && !_processing) ...[
               const SizedBox(height: 16),
