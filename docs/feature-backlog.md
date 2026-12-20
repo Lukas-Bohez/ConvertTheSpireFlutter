@@ -51,12 +51,11 @@
 
 ## Player UX — newer ideas, not yet scoped
 
-Confirmed **not** in the codebase (equalizer, sleep timer, and lyrics already exist, so they're off this list):
+Confirmed **not** in the codebase (equalizer, sleep timer, lyrics, playback speed, looping a part of a track and the yt-dlp `cookies.txt` / cookies-from-browser setting already exist, so they're off this list):
 
 - Crossfade / gapless playback between tracks
-- Playback speed control and A-B loop, especially for video
 - Podcast/RSS subscriptions, separate from one-off downloads
-- Cookie import (yt-dlp `cookies.txt`) for gated/private/age-restricted content
+- Cleaning up orphaned files from the download folders (the Statistics tab now shows the space the downloads take, but does not delete anything)
 
 ---
 
