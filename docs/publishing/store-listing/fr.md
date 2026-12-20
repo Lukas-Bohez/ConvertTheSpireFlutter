@@ -56,7 +56,7 @@ Disponible en 18 langues. Ne téléchargez que des contenus que vous avez le dro
 ## What's new in this version
 
 ```text
-Corrigé : les morceaux de même titre ne se remplacent ni ne s'effacent plus. La recherche multiple fonctionne de nouveau. Les morceaux téléchargés dans le navigateur gardent titre et artiste. PDF vers JPEG et PNG fonctionne. Les torrents terminés n'affichent plus « Bloqué ». La vérification de yt-dlp n'échoue plus sur les PC lents. Nouveau : appui long ou clic droit sur la barre de lecture pour boucler un passage.
+Nouveau : fondu entre les titres, pour enchaîner les morceaux (menu du lecteur). Fichiers orphelins dans Statistiques : téléchargements inachevés et restes sont listés, et rien n'est supprimé sans que vous cochiez et confirmiez. Les flux de podcasts sont mémorisés et peuvent télécharger eux-mêmes leurs nouveaux épisodes tant que l'app est ouverte. Les statistiques montrent la place qu'occupent vos téléchargements. Plus lisible, et chaque bouton d'icône a un nom pour les lecteurs d'écran.
 ```
 
 ## Product features

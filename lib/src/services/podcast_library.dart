@@ -74,7 +74,66 @@ class PodcastLibrary {
     ];
     final queued = data['queued'];
     if (queued is Map) queued.remove(url);
+    for (final key in ['baseline', 'auto']) {
+      final v = data[key];
+      if (v is Map) v.remove(url);
+    }
     await _write(data);
+  }
+
+  /// Whether new episodes of [feedUrl] are downloaded without asking.
+  Future<bool> isAuto(String feedUrl) async {
+    final auto = (await _read())['auto'];
+    return auto is Map && auto[feedUrl] == true;
+  }
+
+  /// Feeds whose new episodes are downloaded without asking.
+  Future<List<SavedPodcast>> autoFeeds() async {
+    final auto = (await _read())['auto'];
+    if (auto is! Map) return [];
+    return [
+      for (final f in await feeds())
+        if (auto[f.url] == true) f,
+    ];
+  }
+
+  /// Switches automatic download for [feedUrl] on or off. Switching on takes
+  /// [currentEpisodes] as the starting point: the episodes there now are not
+  /// downloaded, only the ones that come after, so a feed with hundreds of
+  /// old episodes does not fill the disk.
+  Future<void> setAuto(
+    String feedUrl,
+    bool on, {
+    Iterable<String> currentEpisodes = const [],
+  }) async {
+    final data = await _read();
+    final auto = data['auto'] is Map
+        ? Map<String, dynamic>.from(data['auto'] as Map)
+        : <String, dynamic>{};
+    if (on) {
+      auto[feedUrl] = true;
+      final baseline = data['baseline'] is Map
+          ? Map<String, dynamic>.from(data['baseline'] as Map)
+          : <String, dynamic>{};
+      final before = baseline[feedUrl];
+      baseline[feedUrl] = <String>{
+        if (before is List) ...before.whereType<String>(),
+        ...currentEpisodes,
+      }.toList();
+      data['baseline'] = baseline;
+    } else {
+      auto.remove(feedUrl);
+    }
+    data['auto'] = auto;
+    await _write(data);
+  }
+
+  /// Episodes of [feedUrl] that were there when automatic download was
+  /// switched on.
+  Future<Set<String>> baseline(String feedUrl) async {
+    final baseline = (await _read())['baseline'];
+    final list = baseline is Map ? baseline[feedUrl] : null;
+    return list is List ? list.whereType<String>().toSet() : <String>{};
   }
 
   /// Episode links of [feedUrl] that were already put in the queue.

@@ -56,5 +56,5 @@ Lütfen yalnızca kullanma hakkına sahip olduğun içerikleri oynat, paylaş ve
 ## Release notes (What's new)
 
 ```text
-Düzeltildi: oynatıcıda dosya silme telefonlarda çalışıyor. Küçük resim içinde resim penceresi artık yalnızca bir video oynarken görünüyor ve sadece videoyu gösteriyor. PDF'den JPEG ve PNG'ye dönüştürme çalışıyor; dönüştürme başarısız olursa yanlış dosya vermek yerine bunu söylüyor. “Şuradan devam edildi” mesajı kendiliğinden kayboluyor. Yeni: bir bölümü döngüye almak için ilerleme çubuğuna uzun basın.
+Yeni: parçalar arasında geçiş, şarkılar birbirine aksın diye (oynatıcı menüsü). İstatistikler'de artık dosyalar: tamamlanmamış indirmeler ve kalıntılar listelenir, siz işaretleyip onaylamadıkça hiçbir şey silinmez. Podcast akışları hatırlanır ve uygulama açıkken yeni bölümlerini kendisi indirebilir. İstatistikler, indirmelerinizin ne kadar yer kapladığını gösterir. Okunması daha kolay ve her simge düğmesinin ekran okuyucular için bir adı var.
 ```

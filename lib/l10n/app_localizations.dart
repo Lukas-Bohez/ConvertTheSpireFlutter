@@ -9030,6 +9030,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show as grid'**
   String get viewAsGrid;
+
+  /// No description provided for @fadeBetweenTracks.
+  ///
+  /// In en, this message translates to:
+  /// **'Fade between tracks'**
+  String get fadeBetweenTracks;
+
+  /// No description provided for @fadeSecondsShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} s'**
+  String fadeSecondsShort(int seconds);
+
+  /// No description provided for @looseFilesFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Find loose files'**
+  String get looseFilesFind;
+
+  /// No description provided for @looseFilesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Loose files'**
+  String get looseFilesTitle;
+
+  /// No description provided for @looseFilesNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No loose files found. Your folders are tidy.'**
+  String get looseFilesNone;
+
+  /// No description provided for @looseFilesIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Leftovers from downloads that did not finish. Nothing is deleted unless you tick files and confirm.'**
+  String get looseFilesIntro;
+
+  /// No description provided for @looseFilesSelectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get looseFilesSelectAll;
+
+  /// No description provided for @looseFilesSelectNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Select none'**
+  String get looseFilesSelectNone;
+
+  /// No description provided for @looseFilesDeleteSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {count} selected ({size})'**
+  String looseFilesDeleteSelected(int count, String size);
+
+  /// No description provided for @looseFilesConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {count} files ({size}) for good? This cannot be undone.'**
+  String looseFilesConfirm(int count, String size);
+
+  /// No description provided for @looseFilesDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} files deleted'**
+  String looseFilesDeleted(int count);
+
+  /// No description provided for @looseFilesReasonUnfinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Unfinished download'**
+  String get looseFilesReasonUnfinished;
+
+  /// No description provided for @looseFilesReasonFragment.
+  ///
+  /// In en, this message translates to:
+  /// **'Part of a download that was not merged'**
+  String get looseFilesReasonFragment;
+
+  /// No description provided for @looseFilesReasonInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Info file'**
+  String get looseFilesReasonInfo;
+
+  /// No description provided for @looseFilesReasonCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Loose cover image'**
+  String get looseFilesReasonCover;
+
+  /// No description provided for @looseFilesReasonEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty file'**
+  String get looseFilesReasonEmpty;
+
+  /// No description provided for @podcastAutoDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download new episodes automatically'**
+  String get podcastAutoDownload;
+
+  /// No description provided for @podcastAutoDownloadHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked every 4 hours while the app is open, also when it is minimized. The episodes in the feed now are not downloaded, only the ones that come after.'**
+  String get podcastAutoDownloadHint;
 }
 
 class _AppLocalizationsDelegate

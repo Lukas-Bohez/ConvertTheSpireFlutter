@@ -56,5 +56,5 @@ Reproduce, comparte y descarga solo contenido que tengas derecho a usar.
 ## Release notes (What's new)
 
 ```text
-Corregido: borrar archivos en el reproductor funciona en el móvil. La pequeña ventana de imagen en imagen solo aparece mientras se reproduce un vídeo y muestra solo el vídeo. PDF a JPEG y PNG funciona, y si una conversión falla lo dice en lugar de dar un archivo equivocado. El aviso «Continuado en» desaparece solo. Novedad: mantén pulsada la barra de progreso para repetir una parte.
+Novedad: fundido entre canciones, para que los temas fluyan uno en otro (menú del reproductor). Archivos sueltos en Estadísticas: se listan las descargas sin terminar y otros restos, y no se borra nada sin que lo marques y confirmes. Los feeds de podcasts se recuerdan y pueden descargar solos sus episodios nuevos mientras la app está abierta. Estadísticas muestra cuánto espacio ocupan tus descargas. Más fácil de leer, y cada botón de icono tiene un nombre para lectores de pantalla.
 ```

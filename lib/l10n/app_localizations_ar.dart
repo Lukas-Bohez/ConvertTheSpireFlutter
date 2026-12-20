@@ -5080,4 +5080,68 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get viewAsGrid => 'عرض كشبكة';
+
+  @override
+  String get fadeBetweenTracks => 'تلاشٍ بين المقاطع';
+
+  @override
+  String fadeSecondsShort(int seconds) {
+    return '$seconds ث';
+  }
+
+  @override
+  String get looseFilesFind => 'البحث عن الملفات المتبقية';
+
+  @override
+  String get looseFilesTitle => 'الملفات المتبقية';
+
+  @override
+  String get looseFilesNone => 'لم يتم العثور على ملفات متبقية. مجلداتك مرتبة.';
+
+  @override
+  String get looseFilesIntro =>
+      'بقايا تنزيلات لم تكتمل. لن يُحذف شيء ما لم تحدد الملفات وتؤكد.';
+
+  @override
+  String get looseFilesSelectAll => 'تحديد الكل';
+
+  @override
+  String get looseFilesSelectNone => 'إلغاء التحديد';
+
+  @override
+  String looseFilesDeleteSelected(int count, String size) {
+    return 'حذف $count ملفات محددة ($size)';
+  }
+
+  @override
+  String looseFilesConfirm(int count, String size) {
+    return 'حذف $count ملفات ($size) نهائيًا؟ لا يمكن التراجع عن ذلك.';
+  }
+
+  @override
+  String looseFilesDeleted(int count) {
+    return 'تم حذف $count ملفات';
+  }
+
+  @override
+  String get looseFilesReasonUnfinished => 'تنزيل غير مكتمل';
+
+  @override
+  String get looseFilesReasonFragment => 'جزء من تنزيل لم يتم دمجه';
+
+  @override
+  String get looseFilesReasonInfo => 'ملف معلومات';
+
+  @override
+  String get looseFilesReasonCover => 'غلاف منفصل';
+
+  @override
+  String get looseFilesReasonEmpty => 'ملف فارغ';
+
+  @override
+  String get podcastAutoDownload => 'تنزيل الحلقات الجديدة تلقائيًا';
+
+  @override
+  String get podcastAutoDownloadHint =>
+      'يتم الفحص كل 4 ساعات طالما التطبيق مفتوح، حتى لو كان مصغّرًا. الحلقات الموجودة الآن في الخلاصة لا تُنزَّل، فقط ما يأتي بعدها.';
 }

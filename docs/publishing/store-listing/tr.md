@@ -56,7 +56,7 @@ GİZLİLİK ODAKLI
 ## What's new in this version
 
 ```text
-Düzeltildi: aynı başlığa sahip şarkılar artık birbirinin yerine yazılmıyor ve silinmiyor. Çoklu arama yeniden çalışıyor. Tarayıcıda indirilen şarkılar başlık ve sanatçıyı koruyor. PDF'den JPEG ve PNG'ye dönüştürme çalışıyor. Biten torrent'ler artık “Takıldı” göstermiyor. yt-dlp denetimi daha yavaş bilgisayarlarda artık başarısız olmuyor. Yeni: bir bölümü döngüye almak için ilerleme çubuğuna uzun basın veya sağ tıklayın.
+Yeni: parçalar arasında geçiş, şarkılar birbirine aksın diye (oynatıcı menüsü). İstatistikler'de artık dosyalar: tamamlanmamış indirmeler ve kalıntılar listelenir, siz işaretleyip onaylamadıkça hiçbir şey silinmez. Podcast akışları hatırlanır ve uygulama açıkken yeni bölümlerini kendisi indirebilir. İstatistikler, indirmelerinizin ne kadar yer kapladığını gösterir. Okunması daha kolay ve her simge düğmesinin ekran okuyucular için bir adı var.
 ```
 
 ## Product features

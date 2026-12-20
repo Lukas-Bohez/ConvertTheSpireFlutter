@@ -5149,4 +5149,70 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get viewAsGrid => 'Ver como cuadrícula';
+
+  @override
+  String get fadeBetweenTracks => 'Fundido entre canciones';
+
+  @override
+  String fadeSecondsShort(int seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String get looseFilesFind => 'Buscar archivos sueltos';
+
+  @override
+  String get looseFilesTitle => 'Archivos sueltos';
+
+  @override
+  String get looseFilesNone =>
+      'No se encontraron archivos sueltos. Tus carpetas están en orden.';
+
+  @override
+  String get looseFilesIntro =>
+      'Restos de descargas que no terminaron. No se borra nada a menos que marques archivos y confirmes.';
+
+  @override
+  String get looseFilesSelectAll => 'Seleccionar todo';
+
+  @override
+  String get looseFilesSelectNone => 'No seleccionar nada';
+
+  @override
+  String looseFilesDeleteSelected(int count, String size) {
+    return 'Eliminar $count seleccionados ($size)';
+  }
+
+  @override
+  String looseFilesConfirm(int count, String size) {
+    return '¿Eliminar $count archivos ($size) definitivamente? No se puede deshacer.';
+  }
+
+  @override
+  String looseFilesDeleted(int count) {
+    return '$count archivos eliminados';
+  }
+
+  @override
+  String get looseFilesReasonUnfinished => 'Descarga sin terminar';
+
+  @override
+  String get looseFilesReasonFragment => 'Parte de una descarga que no se unió';
+
+  @override
+  String get looseFilesReasonInfo => 'Archivo de información';
+
+  @override
+  String get looseFilesReasonCover => 'Carátula suelta';
+
+  @override
+  String get looseFilesReasonEmpty => 'Archivo vacío';
+
+  @override
+  String get podcastAutoDownload =>
+      'Descargar los episodios nuevos automáticamente';
+
+  @override
+  String get podcastAutoDownloadHint =>
+      'Se comprueba cada 4 horas mientras la app está abierta, también minimizada. Los episodios que ya están en el feed no se descargan, solo los que lleguen después.';
 }

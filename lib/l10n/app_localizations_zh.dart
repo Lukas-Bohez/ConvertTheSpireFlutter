@@ -4923,4 +4923,67 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get viewAsGrid => '以网格显示';
+
+  @override
+  String get fadeBetweenTracks => '曲目之间淡入淡出';
+
+  @override
+  String fadeSecondsShort(int seconds) {
+    return '$seconds 秒';
+  }
+
+  @override
+  String get looseFilesFind => '查找多余文件';
+
+  @override
+  String get looseFilesTitle => '多余文件';
+
+  @override
+  String get looseFilesNone => '没有找到多余文件。你的文件夹很整洁。';
+
+  @override
+  String get looseFilesIntro => '未完成下载留下的残余文件。除非你勾选文件并确认，否则不会删除任何内容。';
+
+  @override
+  String get looseFilesSelectAll => '全选';
+
+  @override
+  String get looseFilesSelectNone => '取消全选';
+
+  @override
+  String looseFilesDeleteSelected(int count, String size) {
+    return '删除已选的 $count 个（$size）';
+  }
+
+  @override
+  String looseFilesConfirm(int count, String size) {
+    return '永久删除 $count 个文件（$size）？此操作无法撤销。';
+  }
+
+  @override
+  String looseFilesDeleted(int count) {
+    return '已删除 $count 个文件';
+  }
+
+  @override
+  String get looseFilesReasonUnfinished => '未完成的下载';
+
+  @override
+  String get looseFilesReasonFragment => '未合并的下载片段';
+
+  @override
+  String get looseFilesReasonInfo => '信息文件';
+
+  @override
+  String get looseFilesReasonCover => '多余的封面图片';
+
+  @override
+  String get looseFilesReasonEmpty => '空文件';
+
+  @override
+  String get podcastAutoDownload => '自动下载新一集';
+
+  @override
+  String get podcastAutoDownloadHint =>
+      '应用打开期间（包括最小化时）每 4 小时检查一次。订阅源中现有的节目不会下载，只下载之后发布的。';
 }

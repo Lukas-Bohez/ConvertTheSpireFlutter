@@ -3177,5 +3177,57 @@
   },
   "actionStop": "Stop",
   "viewAsList": "Show as list",
-  "viewAsGrid": "Show as grid"
+  "viewAsGrid": "Show as grid",
+  "fadeBetweenTracks": "Fade between tracks",
+  "fadeSecondsShort": "{seconds} s",
+  "@fadeSecondsShort": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "looseFilesFind": "Find loose files",
+  "looseFilesTitle": "Loose files",
+  "looseFilesNone": "No loose files found. Your folders are tidy.",
+  "looseFilesIntro": "Leftovers from downloads that did not finish. Nothing is deleted unless you tick files and confirm.",
+  "looseFilesSelectAll": "Select all",
+  "looseFilesSelectNone": "Select none",
+  "looseFilesDeleteSelected": "Delete {count} selected ({size})",
+  "@looseFilesDeleteSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "looseFilesConfirm": "Delete {count} files ({size}) for good? This cannot be undone.",
+  "@looseFilesConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "looseFilesDeleted": "{count} files deleted",
+  "@looseFilesDeleted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "looseFilesReasonUnfinished": "Unfinished download",
+  "looseFilesReasonFragment": "Part of a download that was not merged",
+  "looseFilesReasonInfo": "Info file",
+  "looseFilesReasonCover": "Loose cover image",
+  "looseFilesReasonEmpty": "Empty file",
+  "podcastAutoDownload": "Download new episodes automatically",
+  "podcastAutoDownloadHint": "Checked every 4 hours while the app is open, also when it is minimized. The episodes in the feed now are not downloaded, only the ones that come after."
 }

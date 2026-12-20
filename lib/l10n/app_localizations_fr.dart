@@ -5164,4 +5164,71 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get viewAsGrid => 'Afficher en grille';
+
+  @override
+  String get fadeBetweenTracks => 'Fondu entre les titres';
+
+  @override
+  String fadeSecondsShort(int seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String get looseFilesFind => 'Chercher les fichiers orphelins';
+
+  @override
+  String get looseFilesTitle => 'Fichiers orphelins';
+
+  @override
+  String get looseFilesNone =>
+      'Aucun fichier orphelin trouvé. Vos dossiers sont en ordre.';
+
+  @override
+  String get looseFilesIntro =>
+      'Restes de téléchargements inachevés. Rien n\'est supprimé tant que vous ne cochez pas de fichiers et ne confirmez pas.';
+
+  @override
+  String get looseFilesSelectAll => 'Tout sélectionner';
+
+  @override
+  String get looseFilesSelectNone => 'Tout désélectionner';
+
+  @override
+  String looseFilesDeleteSelected(int count, String size) {
+    return 'Supprimer les $count sélectionnés ($size)';
+  }
+
+  @override
+  String looseFilesConfirm(int count, String size) {
+    return 'Supprimer définitivement $count fichiers ($size) ? Cette action est irréversible.';
+  }
+
+  @override
+  String looseFilesDeleted(int count) {
+    return '$count fichiers supprimés';
+  }
+
+  @override
+  String get looseFilesReasonUnfinished => 'Téléchargement inachevé';
+
+  @override
+  String get looseFilesReasonFragment =>
+      'Partie d\'un téléchargement non fusionnée';
+
+  @override
+  String get looseFilesReasonInfo => 'Fichier d\'informations';
+
+  @override
+  String get looseFilesReasonCover => 'Pochette orpheline';
+
+  @override
+  String get looseFilesReasonEmpty => 'Fichier vide';
+
+  @override
+  String get podcastAutoDownload =>
+      'Télécharger automatiquement les nouveaux épisodes';
+
+  @override
+  String get podcastAutoDownloadHint =>
+      'Vérifié toutes les 4 heures tant que l\'application est ouverte, même réduite. Les épisodes déjà dans le flux ne sont pas téléchargés, seulement ceux qui suivent.';
 }

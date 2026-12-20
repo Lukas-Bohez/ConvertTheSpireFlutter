@@ -56,7 +56,7 @@ Beschikbaar in 18 talen. Download alleen inhoud die je mag downloaden.
 ## What's new in this version
 
 ```text
-Opgelost: nummers met dezelfde titel overschrijven of verwijderen elkaar niet meer. Multi-zoeken werkt weer. Nummers die in de browser worden gedownload houden hun titel en artiest. PDF naar JPEG en PNG werkt. Klare torrents zeggen niet meer ‘Vastgelopen’. De yt-dlp-controle mislukt niet meer op tragere pc's. Nieuw: houd de zoekbalk ingedrukt of klik met rechts om een stuk te herhalen.
+Nieuw: overvloeien tussen nummers, zodat liedjes in elkaar overlopen (spelermenu). Losse bestanden zoeken in Statistieken: onvoltooide downloads en restjes staan in een lijst, en er wordt niets verwijderd tenzij je het aanvinkt en bevestigt. Podcastfeeds worden onthouden en kunnen hun nieuwe afleveringen zelf downloaden zolang de app open is. Statistieken toont hoeveel ruimte je downloads innemen. Makkelijker te lezen, en elke icoonknop heeft een naam voor schermlezers.
 ```
 
 ## Product features

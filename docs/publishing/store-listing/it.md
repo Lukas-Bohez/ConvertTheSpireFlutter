@@ -56,7 +56,7 @@ Disponibile in 18 lingue. Scarica solo contenuti che hai il diritto di scaricare
 ## What's new in this version
 
 ```text
-Corretto: i brani con lo stesso titolo non si sostituiscono né si cancellano più a vicenda. La ricerca multipla funziona di nuovo. I brani scaricati nel browser mantengono titolo e artista. PDF in JPEG e PNG funziona. I torrent completati non mostrano più «Bloccato». Il controllo di yt-dlp non fallisce più sui PC più lenti. Novità: tieni premuta o fai clic destro sulla barra di avanzamento per ripetere un passaggio.
+Novità: dissolvenza tra i brani, così le canzoni scorrono una nell'altra (menu del lettore). File sparsi in Statistiche: download incompleti e resti vengono elencati e non viene eliminato nulla senza che tu lo selezioni e confermi. I feed dei podcast vengono ricordati e possono scaricare da soli i nuovi episodi finché l'app è aperta. Le statistiche mostrano quanto spazio occupano i tuoi download. Più facile da leggere, e ogni pulsante con icona ha un nome per gli screen reader.
 ```
 
 ## Product features

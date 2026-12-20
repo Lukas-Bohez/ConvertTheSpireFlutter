@@ -5144,4 +5144,71 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get viewAsGrid => 'Ver como grade';
+
+  @override
+  String get fadeBetweenTracks => 'Esmaecer entre faixas';
+
+  @override
+  String fadeSecondsShort(int seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String get looseFilesFind => 'Procurar ficheiros soltos';
+
+  @override
+  String get looseFilesTitle => 'Ficheiros soltos';
+
+  @override
+  String get looseFilesNone =>
+      'Nenhum ficheiro solto encontrado. As suas pastas estão arrumadas.';
+
+  @override
+  String get looseFilesIntro =>
+      'Restos de transferências que não terminaram. Nada é apagado a menos que marque ficheiros e confirme.';
+
+  @override
+  String get looseFilesSelectAll => 'Selecionar tudo';
+
+  @override
+  String get looseFilesSelectNone => 'Limpar seleção';
+
+  @override
+  String looseFilesDeleteSelected(int count, String size) {
+    return 'Apagar $count selecionados ($size)';
+  }
+
+  @override
+  String looseFilesConfirm(int count, String size) {
+    return 'Apagar $count ficheiros ($size) definitivamente? Não é possível desfazer.';
+  }
+
+  @override
+  String looseFilesDeleted(int count) {
+    return '$count ficheiros apagados';
+  }
+
+  @override
+  String get looseFilesReasonUnfinished => 'Transferência incompleta';
+
+  @override
+  String get looseFilesReasonFragment =>
+      'Parte de uma transferência que não foi unida';
+
+  @override
+  String get looseFilesReasonInfo => 'Ficheiro de informação';
+
+  @override
+  String get looseFilesReasonCover => 'Capa solta';
+
+  @override
+  String get looseFilesReasonEmpty => 'Ficheiro vazio';
+
+  @override
+  String get podcastAutoDownload =>
+      'Transferir novos episódios automaticamente';
+
+  @override
+  String get podcastAutoDownloadHint =>
+      'Verificado a cada 4 horas enquanto a aplicação estiver aberta, mesmo minimizada. Os episódios que já estão no feed não são transferidos, apenas os seguintes.';
 }

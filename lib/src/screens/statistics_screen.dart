@@ -6,6 +6,8 @@ import '../services/ad_service.dart';
 import '../services/statistics_service.dart';
 import '../services/storage_usage.dart';
 import '../utils/l10n.dart';
+import '../utils/snack.dart';
+import '../widgets/loose_files_dialog.dart';
 
 /// Dashboard screen showing download statistics with charts.
 class StatisticsScreen extends StatefulWidget {
@@ -98,6 +100,15 @@ class _StatisticsScreenState extends State<StatisticsScreen>
                           ],
                         ),
                       ),
+                    const SizedBox(height: 8),
+                    Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: TextButton.icon(
+                        onPressed: () => _openLooseFiles(),
+                        icon: const Icon(Icons.cleaning_services_outlined),
+                        label: Text(context.l10n.looseFilesFind),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -107,6 +118,15 @@ class _StatisticsScreenState extends State<StatisticsScreen>
         );
       },
     );
+  }
+
+  Future<void> _openLooseFiles() async {
+    final deleted = await LooseFilesDialog.show(context, widget.downloadDirs);
+    if (deleted > 0 && mounted) {
+      setState(() => _usage = widget.scanUsage(widget.downloadDirs));
+      Snack.show(context, context.l10n.looseFilesDeleted(deleted),
+          level: SnackLevel.success);
+    }
   }
 
   @override

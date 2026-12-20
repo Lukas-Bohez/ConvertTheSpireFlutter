@@ -5106,4 +5106,69 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get viewAsGrid => 'Hiển thị dạng lưới';
+
+  @override
+  String get fadeBetweenTracks => 'Chuyển mờ giữa các bài';
+
+  @override
+  String fadeSecondsShort(int seconds) {
+    return '$seconds giây';
+  }
+
+  @override
+  String get looseFilesFind => 'Tìm tệp thừa';
+
+  @override
+  String get looseFilesTitle => 'Tệp thừa';
+
+  @override
+  String get looseFilesNone =>
+      'Không tìm thấy tệp thừa. Thư mục của bạn gọn gàng.';
+
+  @override
+  String get looseFilesIntro =>
+      'Phần còn lại của các bản tải chưa xong. Sẽ không xóa gì trừ khi bạn chọn tệp và xác nhận.';
+
+  @override
+  String get looseFilesSelectAll => 'Chọn tất cả';
+
+  @override
+  String get looseFilesSelectNone => 'Bỏ chọn';
+
+  @override
+  String looseFilesDeleteSelected(int count, String size) {
+    return 'Xóa $count tệp đã chọn ($size)';
+  }
+
+  @override
+  String looseFilesConfirm(int count, String size) {
+    return 'Xóa vĩnh viễn $count tệp ($size)? Không thể hoàn tác.';
+  }
+
+  @override
+  String looseFilesDeleted(int count) {
+    return 'Đã xóa $count tệp';
+  }
+
+  @override
+  String get looseFilesReasonUnfinished => 'Bản tải chưa hoàn tất';
+
+  @override
+  String get looseFilesReasonFragment => 'Phần bản tải chưa được ghép';
+
+  @override
+  String get looseFilesReasonInfo => 'Tệp thông tin';
+
+  @override
+  String get looseFilesReasonCover => 'Ảnh bìa lẻ';
+
+  @override
+  String get looseFilesReasonEmpty => 'Tệp trống';
+
+  @override
+  String get podcastAutoDownload => 'Tự động tải tập mới';
+
+  @override
+  String get podcastAutoDownloadHint =>
+      'Kiểm tra mỗi 4 giờ khi ứng dụng đang mở, kể cả khi thu nhỏ. Các tập hiện có trong nguồn cấp sẽ không được tải, chỉ những tập đến sau.';
 }

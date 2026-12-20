@@ -5128,4 +5128,70 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get viewAsGrid => 'Pokaż jako siatkę';
+
+  @override
+  String get fadeBetweenTracks => 'Płynne przejście między utworami';
+
+  @override
+  String fadeSecondsShort(int seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String get looseFilesFind => 'Znajdź luźne pliki';
+
+  @override
+  String get looseFilesTitle => 'Luźne pliki';
+
+  @override
+  String get looseFilesNone =>
+      'Nie znaleziono luźnych plików. Twoje foldery są uporządkowane.';
+
+  @override
+  String get looseFilesIntro =>
+      'Pozostałości po niedokończonych pobraniach. Nic nie zostanie usunięte, dopóki nie zaznaczysz plików i nie potwierdzisz.';
+
+  @override
+  String get looseFilesSelectAll => 'Zaznacz wszystko';
+
+  @override
+  String get looseFilesSelectNone => 'Odznacz wszystko';
+
+  @override
+  String looseFilesDeleteSelected(int count, String size) {
+    return 'Usuń zaznaczone ($count, $size)';
+  }
+
+  @override
+  String looseFilesConfirm(int count, String size) {
+    return 'Trwale usunąć pliki: $count ($size)? Tego nie można cofnąć.';
+  }
+
+  @override
+  String looseFilesDeleted(int count) {
+    return 'Usunięto plików: $count';
+  }
+
+  @override
+  String get looseFilesReasonUnfinished => 'Niedokończone pobieranie';
+
+  @override
+  String get looseFilesReasonFragment =>
+      'Część pobrania, która nie została scalona';
+
+  @override
+  String get looseFilesReasonInfo => 'Plik informacyjny';
+
+  @override
+  String get looseFilesReasonCover => 'Luźna okładka';
+
+  @override
+  String get looseFilesReasonEmpty => 'Pusty plik';
+
+  @override
+  String get podcastAutoDownload => 'Pobieraj nowe odcinki automatycznie';
+
+  @override
+  String get podcastAutoDownloadHint =>
+      'Sprawdzane co 4 godziny, gdy aplikacja jest otwarta, także zminimalizowana. Odcinki obecne teraz w kanale nie są pobierane, tylko te, które pojawią się później.';
 }

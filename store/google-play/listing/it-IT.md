@@ -56,5 +56,5 @@ Riproduci, condividi e scarica solo contenuti che hai il diritto di usare.
 ## Release notes (What's new)
 
 ```text
-Corretto: eliminare file nel lettore funziona su telefono. La piccola finestra immagine nell'immagine appare solo mentre un video è in riproduzione e mostra solo il video. PDF in JPEG e PNG funziona, e una conversione fallita lo dice invece di dare un file sbagliato. Il messaggio «Ripreso da» scompare da solo. Novità: tieni premuta la barra di avanzamento per ripetere un passaggio.
+Novità: dissolvenza tra i brani, così le canzoni scorrono una nell'altra (menu del lettore). File sparsi in Statistiche: download incompleti e resti vengono elencati e non viene eliminato nulla senza che tu lo selezioni e confermi. I feed dei podcast vengono ricordati e possono scaricare da soli i nuovi episodi finché l'app è aperta. Le statistiche mostrano quanto spazio occupano i tuoi download. Più facile da leggere, e ogni pulsante con icona ha un nome per gli screen reader.
 ```

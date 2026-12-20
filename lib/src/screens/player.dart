@@ -59,6 +59,7 @@ import '../utils/l10n.dart';
 import '../utils/lock.dart';
 import '../utils/share_file.dart';
 import '../utils/snack.dart';
+import '../utils/track_fade.dart';
 import '../vault/platform/desktop_window.dart';
 import '../widgets/tv_file_browser.dart';
 import 'loop_sections_sheet.dart';
@@ -1184,6 +1185,9 @@ class PlayerState with ChangeNotifier {
 
   void _onPlaybackPositionUpdated(Duration pos) {
     position = pos;
+    if (trackFadeSeconds > 0 || _fadeFactor != 1.0) {
+      if (_updateFadeFactor(pos)) _applyVolume();
+    }
     _stayInLoopSections(pos);
     _rememberPosition(pos);
     _updateSubtitleLine(pos);
@@ -3084,7 +3088,7 @@ class PlayerState with ChangeNotifier {
   void _applyVolume() {
     if (_disposed) return;
     // Apply per-track ReplayGain normalization on top of user volume.
-    final effective = volume * _trackGainMultiplier;
+    final effective = volume * _trackGainMultiplier * _fadeFactor;
     // Only restore audio volume when audio is actually active.
     // When video is playing, audio is paused+muted; restoring volume here
     // would un-mute it and cause double audio.
@@ -3283,6 +3287,8 @@ class PlayerState with ChangeNotifier {
     if (speed != 1.0) _applySpeed();
     _loadResumePositions();
     volumeLeveling = prefs.getBool(_volumeLevelingPrefsKey) ?? false;
+    final savedFade = prefs.getInt(_trackFadePrefsKey) ?? 0;
+    trackFadeSeconds = trackFadeChoices.contains(savedFade) ? savedFade : 0;
     shuffle = prefs.getBool('shuffle') ?? false;
     repeatMode = RepeatMode.values[
         (prefs.getInt('repeat') ?? 0).clamp(0, RepeatMode.values.length - 1)];
@@ -3453,7 +3459,8 @@ class PlayerState with ChangeNotifier {
   /// linearly, -8 dB came out as -24 dB, and songs went nearly silent on
   /// desktop from their second play on (the first plays before the
   /// measurement is in). Android's player is linear and was right.
-  double get _mkVolume => mkVolumeFor(volume * _videoVolumeBoost, _trackGainMultiplier);
+  double get _mkVolume => mkVolumeFor(
+      volume * _videoVolumeBoost, _trackGainMultiplier * _fadeFactor);
 
   /// [_mkVolume] for a slider level and a linear gain.
   @visibleForTesting
@@ -3462,7 +3469,7 @@ class PlayerState with ChangeNotifier {
 
   /// Volume for just_audio, which only accepts 0..1.
   double get _audioPlayerVolume =>
-      (volume * _trackGainMultiplier).clamp(0.0, 1.0).toDouble();
+      (volume * _trackGainMultiplier * _fadeFactor).clamp(0.0, 1.0).toDouble();
 
   @visibleForTesting
   double? get nativeAudioVolumeForTesting => _audioMkPlayer?.state.volume;
@@ -3718,6 +3725,40 @@ class PlayerState with ChangeNotifier {
   }
 
   // --- Volume leveling ------------------------------------------------------
+
+  /// Length of the fade at the start and end of each song, in seconds. 0 is
+  /// off. The volume is lowered towards a song's end and raised at the start
+  /// of the next, so songs flow into each other instead of cutting off.
+  int trackFadeSeconds = 0;
+  double _fadeFactor = 1.0;
+  static const String _trackFadePrefsKey = 'player_track_fade_seconds';
+
+  void setTrackFadeSeconds(int seconds) {
+    if (!trackFadeChoices.contains(seconds) || seconds == trackFadeSeconds) {
+      return;
+    }
+    trackFadeSeconds = seconds;
+    prefs.setInt(_trackFadePrefsKey, seconds);
+    _updateFadeFactor(position);
+    _applyVolume();
+    notifyListeners();
+  }
+
+  /// Works out the fade for [pos]. True when the factor moved enough that the
+  /// player's volume should be set again (it is not set on every tick).
+  bool _updateFadeFactor(Duration pos) {
+    final factor = (isVideo || _roomStream != null)
+        ? 1.0
+        : trackFadeFactor(
+            position: pos,
+            duration: duration ?? Duration.zero,
+            fade: Duration(seconds: trackFadeSeconds),
+          );
+    final moved = (factor - _fadeFactor).abs() >= 0.03 ||
+        (factor != _fadeFactor && (factor == 0.0 || factor == 1.0));
+    if (moved) _fadeFactor = factor;
+    return moved;
+  }
 
   bool volumeLeveling = false;
   final Map<String, double> _levelGainDb = {};
@@ -6426,6 +6467,10 @@ class _PlayerScreenState extends State<PlayerScreen>
           case 'leveling':
             _toggleVolumeLeveling();
             break;
+          case 'fade':
+            player.setTrackFadeSeconds(
+                nextTrackFadeSeconds(player.trackFadeSeconds));
+            break;
         }
       },
       itemBuilder: (context) => [
@@ -6464,6 +6509,17 @@ class _PlayerScreenState extends State<PlayerScreen>
             leading: const Icon(Icons.graphic_eq_rounded),
             title: Text(context.l10n.volumeLeveling2),
             trailing: levelingOn ? const Icon(Icons.check) : null,
+            contentPadding: EdgeInsets.zero,
+          ),
+        ),
+        PopupMenuItem(
+          value: 'fade',
+          child: ListTile(
+            leading: const Icon(Icons.swap_horiz_rounded),
+            title: Text(context.l10n.fadeBetweenTracks),
+            trailing: player.trackFadeSeconds > 0
+                ? Text(context.l10n.fadeSecondsShort(player.trackFadeSeconds))
+                : null,
             contentPadding: EdgeInsets.zero,
           ),
         ),

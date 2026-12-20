@@ -56,5 +56,5 @@ Speel, deel en download alleen inhoud die je mag gebruiken.
 ## Release notes (What's new)
 
 ```text
-Opgelost: bestanden verwijderen in de speler werkt op telefoons. Het kleine beeld-in-beeldvenster verschijnt alleen nog terwijl een video speelt en toont alleen de video. PDF naar JPEG en PNG werkt, en een mislukte omzetting meldt dat in plaats van een verkeerd bestand te geven. De melding ‘Verdergegaan op’ verdwijnt vanzelf. Nieuw: houd de zoekbalk ingedrukt om een stuk te herhalen.
+Nieuw: overvloeien tussen nummers, zodat liedjes in elkaar overlopen (spelermenu). Losse bestanden zoeken in Statistieken: onvoltooide downloads en restjes staan in een lijst, en er wordt niets verwijderd tenzij je het aanvinkt en bevestigt. Podcastfeeds worden onthouden en kunnen hun nieuwe afleveringen zelf downloaden zolang de app open is. Statistieken toont hoeveel ruimte je downloads innemen. Makkelijker te lezen, en elke icoonknop heeft een naam voor schermlezers.
 ```

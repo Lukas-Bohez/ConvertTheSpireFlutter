@@ -56,5 +56,5 @@ Bitte spiele, teile und lade nur Inhalte, zu deren Nutzung du berechtigt bist.
 ## Release notes (What's new)
 
 ```text
-Behoben: Dateien im Player löschen funktioniert auf Smartphones. Das kleine Bild-im-Bild-Fenster erscheint nur noch, wenn ein Video läuft, und zeigt nur das Video. PDF in JPEG und PNG funktioniert, und eine fehlgeschlagene Umwandlung meldet das, statt eine falsche Datei zu liefern. Die Meldung „Fortgesetzt bei“ verschwindet von selbst. Neu: Leiste lange drücken, um einen Abschnitt zu wiederholen.
+Neu: Überblenden zwischen Titeln, damit Lieder ineinander übergehen (Player-Menü). Lose Dateien finden unter Statistik: unfertige Downloads und Reste werden aufgelistet, und nichts wird gelöscht, solange du es nicht ankreuzt und bestätigst. Podcast-Feeds werden gemerkt und können neue Folgen selbst herunterladen, solange die App geöffnet ist. Die Statistik zeigt, wie viel Platz deine Downloads belegen. Besser lesbar, und jede Symbolschaltfläche hat einen Namen für Screenreader.
 ```

@@ -5104,4 +5104,69 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get viewAsGrid => 'Show as grid';
+
+  @override
+  String get fadeBetweenTracks => 'Fade between tracks';
+
+  @override
+  String fadeSecondsShort(int seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String get looseFilesFind => 'Find loose files';
+
+  @override
+  String get looseFilesTitle => 'Loose files';
+
+  @override
+  String get looseFilesNone => 'No loose files found. Your folders are tidy.';
+
+  @override
+  String get looseFilesIntro =>
+      'Leftovers from downloads that did not finish. Nothing is deleted unless you tick files and confirm.';
+
+  @override
+  String get looseFilesSelectAll => 'Select all';
+
+  @override
+  String get looseFilesSelectNone => 'Select none';
+
+  @override
+  String looseFilesDeleteSelected(int count, String size) {
+    return 'Delete $count selected ($size)';
+  }
+
+  @override
+  String looseFilesConfirm(int count, String size) {
+    return 'Delete $count files ($size) for good? This cannot be undone.';
+  }
+
+  @override
+  String looseFilesDeleted(int count) {
+    return '$count files deleted';
+  }
+
+  @override
+  String get looseFilesReasonUnfinished => 'Unfinished download';
+
+  @override
+  String get looseFilesReasonFragment =>
+      'Part of a download that was not merged';
+
+  @override
+  String get looseFilesReasonInfo => 'Info file';
+
+  @override
+  String get looseFilesReasonCover => 'Loose cover image';
+
+  @override
+  String get looseFilesReasonEmpty => 'Empty file';
+
+  @override
+  String get podcastAutoDownload => 'Download new episodes automatically';
+
+  @override
+  String get podcastAutoDownloadHint =>
+      'Checked every 4 hours while the app is open, also when it is minimized. The episodes in the feed now are not downloaded, only the ones that come after.';
 }

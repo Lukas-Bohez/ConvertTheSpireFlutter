@@ -4983,4 +4983,68 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get viewAsGrid => 'グリッド表示';
+
+  @override
+  String get fadeBetweenTracks => '曲間のフェード';
+
+  @override
+  String fadeSecondsShort(int seconds) {
+    return '$seconds 秒';
+  }
+
+  @override
+  String get looseFilesFind => '不要なファイルを探す';
+
+  @override
+  String get looseFilesTitle => '不要なファイル';
+
+  @override
+  String get looseFilesNone => '不要なファイルは見つかりませんでした。フォルダーはきれいです。';
+
+  @override
+  String get looseFilesIntro =>
+      '完了しなかったダウンロードの残りです。ファイルにチェックを入れて確認しない限り、何も削除されません。';
+
+  @override
+  String get looseFilesSelectAll => 'すべて選択';
+
+  @override
+  String get looseFilesSelectNone => '選択を解除';
+
+  @override
+  String looseFilesDeleteSelected(int count, String size) {
+    return '選択した$count件を削除（$size）';
+  }
+
+  @override
+  String looseFilesConfirm(int count, String size) {
+    return '$count件のファイル（$size）を完全に削除しますか？この操作は元に戻せません。';
+  }
+
+  @override
+  String looseFilesDeleted(int count) {
+    return '$count件のファイルを削除しました';
+  }
+
+  @override
+  String get looseFilesReasonUnfinished => '未完了のダウンロード';
+
+  @override
+  String get looseFilesReasonFragment => '結合されなかったダウンロードの一部';
+
+  @override
+  String get looseFilesReasonInfo => '情報ファイル';
+
+  @override
+  String get looseFilesReasonCover => '単独のカバー画像';
+
+  @override
+  String get looseFilesReasonEmpty => '空のファイル';
+
+  @override
+  String get podcastAutoDownload => '新しいエピソードを自動でダウンロード';
+
+  @override
+  String get podcastAutoDownloadHint =>
+      'アプリが開いている間（最小化中も）4時間ごとに確認します。現在フィードにあるエピソードはダウンロードされず、その後に追加されたものだけが対象です。';
 }

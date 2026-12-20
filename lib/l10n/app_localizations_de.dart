@@ -5143,4 +5143,70 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get viewAsGrid => 'Als Raster anzeigen';
+
+  @override
+  String get fadeBetweenTracks => 'Überblenden zwischen Titeln';
+
+  @override
+  String fadeSecondsShort(int seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String get looseFilesFind => 'Lose Dateien suchen';
+
+  @override
+  String get looseFilesTitle => 'Lose Dateien';
+
+  @override
+  String get looseFilesNone =>
+      'Keine losen Dateien gefunden. Deine Ordner sind aufgeräumt.';
+
+  @override
+  String get looseFilesIntro =>
+      'Reste von Downloads, die nicht fertig wurden. Es wird nichts gelöscht, solange du keine Dateien ankreuzt und bestätigst.';
+
+  @override
+  String get looseFilesSelectAll => 'Alle auswählen';
+
+  @override
+  String get looseFilesSelectNone => 'Keine auswählen';
+
+  @override
+  String looseFilesDeleteSelected(int count, String size) {
+    return '$count ausgewählte löschen ($size)';
+  }
+
+  @override
+  String looseFilesConfirm(int count, String size) {
+    return '$count Dateien ($size) endgültig löschen? Das lässt sich nicht rückgängig machen.';
+  }
+
+  @override
+  String looseFilesDeleted(int count) {
+    return '$count Dateien gelöscht';
+  }
+
+  @override
+  String get looseFilesReasonUnfinished => 'Unfertiger Download';
+
+  @override
+  String get looseFilesReasonFragment =>
+      'Teil eines Downloads, der nicht zusammengefügt wurde';
+
+  @override
+  String get looseFilesReasonInfo => 'Infodatei';
+
+  @override
+  String get looseFilesReasonCover => 'Loses Titelbild';
+
+  @override
+  String get looseFilesReasonEmpty => 'Leere Datei';
+
+  @override
+  String get podcastAutoDownload => 'Neue Folgen automatisch herunterladen';
+
+  @override
+  String get podcastAutoDownloadHint =>
+      'Wird alle 4 Stunden geprüft, solange die App geöffnet ist, auch minimiert. Die Folgen, die jetzt im Feed stehen, werden nicht geladen, nur die danach erscheinenden.';
 }

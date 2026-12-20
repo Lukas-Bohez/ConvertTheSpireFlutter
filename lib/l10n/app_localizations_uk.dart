@@ -5120,4 +5120,70 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get viewAsGrid => 'Показати сіткою';
+
+  @override
+  String get fadeBetweenTracks => 'Плавний перехід між треками';
+
+  @override
+  String fadeSecondsShort(int seconds) {
+    return '$seconds с';
+  }
+
+  @override
+  String get looseFilesFind => 'Знайти зайві файли';
+
+  @override
+  String get looseFilesTitle => 'Зайві файли';
+
+  @override
+  String get looseFilesNone =>
+      'Зайвих файлів не знайдено. У ваших теках порядок.';
+
+  @override
+  String get looseFilesIntro =>
+      'Залишки незавершених завантажень. Нічого не видаляється, доки ви не позначите файли й не підтвердите.';
+
+  @override
+  String get looseFilesSelectAll => 'Вибрати все';
+
+  @override
+  String get looseFilesSelectNone => 'Зняти вибір';
+
+  @override
+  String looseFilesDeleteSelected(int count, String size) {
+    return 'Видалити вибрані: $count ($size)';
+  }
+
+  @override
+  String looseFilesConfirm(int count, String size) {
+    return 'Видалити безповоротно файли: $count ($size)? Це неможливо скасувати.';
+  }
+
+  @override
+  String looseFilesDeleted(int count) {
+    return 'Видалено файлів: $count';
+  }
+
+  @override
+  String get looseFilesReasonUnfinished => 'Незавершене завантаження';
+
+  @override
+  String get looseFilesReasonFragment =>
+      'Частина завантаження, яку не було об\'єднано';
+
+  @override
+  String get looseFilesReasonInfo => 'Інформаційний файл';
+
+  @override
+  String get looseFilesReasonCover => 'Окрема обкладинка';
+
+  @override
+  String get looseFilesReasonEmpty => 'Порожній файл';
+
+  @override
+  String get podcastAutoDownload => 'Завантажувати нові випуски автоматично';
+
+  @override
+  String get podcastAutoDownloadHint =>
+      'Перевірка кожні 4 години, поки застосунок відкрито, зокрема згорнутий. Випуски, які вже є в стрічці, не завантажуються, лише ті, що з\'являться пізніше.';
 }

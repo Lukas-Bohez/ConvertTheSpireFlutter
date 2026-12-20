@@ -56,7 +56,7 @@ In 18 Sprachen verfügbar. Bitte lade nur Inhalte herunter, zu deren Download du
 ## What's new in this version
 
 ```text
-Behoben: Lieder mit gleichem Titel ersetzen oder löschen sich nicht mehr gegenseitig. Die Mehrfachsuche funktioniert wieder. Im Browser geladene Lieder behalten Titel und Interpret. PDF in JPEG und PNG funktioniert. Fertige Torrents zeigen nicht mehr „Stockt“. Die yt-dlp-Prüfung schlägt auf langsameren PCs nicht mehr fehl. Neu: Leiste lange drücken oder rechtsklicken, um einen Abschnitt zu wiederholen.
+Neu: Überblenden zwischen Titeln, damit Lieder ineinander übergehen (Player-Menü). Lose Dateien finden unter Statistik: unfertige Downloads und Reste werden aufgelistet, und nichts wird gelöscht, solange du es nicht ankreuzt und bestätigst. Podcast-Feeds werden gemerkt und können neue Folgen selbst herunterladen, solange die App geöffnet ist. Die Statistik zeigt, wie viel Platz deine Downloads belegen. Besser lesbar, und jede Symbolschaltfläche hat einen Namen für Screenreader.
 ```
 
 ## Product features

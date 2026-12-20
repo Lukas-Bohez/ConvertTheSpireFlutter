@@ -56,7 +56,7 @@ Available in 18 languages. Please only download content you have the right to do
 ## What's new in this version
 
 ```text
-Fixed: songs with the same title no longer replace or delete each other. Multi-Search works again. Songs downloaded in the browser keep their title and artist. PDF to JPEG and PNG works. Finished torrents no longer say Stalled. The yt-dlp check no longer fails on slower PCs. New: long-press or right-click the seek bar to loop a part.
+New: fade between tracks, so songs flow into each other (player menu). Find loose files in Statistics: unfinished downloads and leftovers are listed, and nothing is deleted unless you tick it and confirm. Podcast feeds are remembered and can download their new episodes by themselves while the app is open. Statistics shows how much room your downloads take. Easier to read, and every icon button has a name for screen readers.
 ```
 
 ## Product features

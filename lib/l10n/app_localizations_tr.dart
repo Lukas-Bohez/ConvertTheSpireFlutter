@@ -5124,4 +5124,68 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get viewAsGrid => 'Izgara olarak göster';
+
+  @override
+  String get fadeBetweenTracks => 'Parçalar arasında geçiş';
+
+  @override
+  String fadeSecondsShort(int seconds) {
+    return '$seconds sn';
+  }
+
+  @override
+  String get looseFilesFind => 'Artık dosyaları bul';
+
+  @override
+  String get looseFilesTitle => 'Artık dosyalar';
+
+  @override
+  String get looseFilesNone => 'Artık dosya bulunamadı. Klasörleriniz düzenli.';
+
+  @override
+  String get looseFilesIntro =>
+      'Tamamlanmamış indirmelerin kalıntıları. Dosyaları işaretleyip onaylamadıkça hiçbir şey silinmez.';
+
+  @override
+  String get looseFilesSelectAll => 'Tümünü seç';
+
+  @override
+  String get looseFilesSelectNone => 'Seçimi kaldır';
+
+  @override
+  String looseFilesDeleteSelected(int count, String size) {
+    return 'Seçilen $count dosyayı sil ($size)';
+  }
+
+  @override
+  String looseFilesConfirm(int count, String size) {
+    return '$count dosya ($size) kalıcı olarak silinsin mi? Bu geri alınamaz.';
+  }
+
+  @override
+  String looseFilesDeleted(int count) {
+    return '$count dosya silindi';
+  }
+
+  @override
+  String get looseFilesReasonUnfinished => 'Tamamlanmamış indirme';
+
+  @override
+  String get looseFilesReasonFragment => 'Birleştirilmemiş indirme parçası';
+
+  @override
+  String get looseFilesReasonInfo => 'Bilgi dosyası';
+
+  @override
+  String get looseFilesReasonCover => 'Artık kapak resmi';
+
+  @override
+  String get looseFilesReasonEmpty => 'Boş dosya';
+
+  @override
+  String get podcastAutoDownload => 'Yeni bölümleri otomatik indir';
+
+  @override
+  String get podcastAutoDownloadHint =>
+      'Uygulama açıkken, küçültülmüş olsa bile her 4 saatte bir kontrol edilir. Akıştaki mevcut bölümler indirilmez, yalnızca sonradan gelenler indirilir.';
 }
