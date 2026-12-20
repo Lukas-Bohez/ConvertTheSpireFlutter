@@ -5037,4 +5037,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get loopAroundHere => 'كرّر ما حول هذه النقطة';
+
+  @override
+  String get storageUsed => 'المساحة المستخدمة';
+
+  @override
+  String storageFilesCount(int count) {
+    return '$count ملفات';
+  }
+
+  @override
+  String get storageLargestFiles => 'أكبر الملفات';
 }

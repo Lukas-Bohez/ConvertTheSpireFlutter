@@ -5080,4 +5080,15 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get loopAroundHere => 'Ulangi sekitar sini';
+
+  @override
+  String get storageUsed => 'Penyimpanan terpakai';
+
+  @override
+  String storageFilesCount(int count) {
+    return '$count berkas';
+  }
+
+  @override
+  String get storageLargestFiles => 'Berkas terbesar';
 }

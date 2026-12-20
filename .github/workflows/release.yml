@@ -475,6 +475,10 @@ jobs:
       - name: Start it on CachyOS
         run: bash scripts/smoke_test_linux.sh cachyos/distrobox:latest dist
 
+      # Fedora names some libraries differently (libjpeg.so.62, not .8): #55.
+      - name: Start it on Fedora
+        run: bash scripts/smoke_test_linux.sh fedora:latest dist
+
       - uses: actions/upload-artifact@v7
         with:
           name: linux-x64

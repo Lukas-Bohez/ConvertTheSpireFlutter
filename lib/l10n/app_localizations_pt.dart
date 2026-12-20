@@ -5100,4 +5100,15 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get loopAroundHere => 'Repetir em volta daqui';
+
+  @override
+  String get storageUsed => 'Armazenamento usado';
+
+  @override
+  String storageFilesCount(int count) {
+    return '$count arquivos';
+  }
+
+  @override
+  String get storageLargestFiles => 'Maiores arquivos';
 }

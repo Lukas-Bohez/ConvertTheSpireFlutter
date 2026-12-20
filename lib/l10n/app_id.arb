@@ -1469,5 +1469,8 @@
   "searchSourceNeedsYtDlp": "perlu yt-dlp",
   "searchNoSourceAnswered": "Tidak ada sumber yang menjawab. Periksa koneksi Anda dan coba lagi.",
   "torrentStatusStarting": "Memulai",
-  "loopAroundHere": "Ulangi sekitar sini"
+  "loopAroundHere": "Ulangi sekitar sini",
+  "storageUsed": "Penyimpanan terpakai",
+  "storageFilesCount": "{count} berkas",
+  "storageLargestFiles": "Berkas terbesar"
 }

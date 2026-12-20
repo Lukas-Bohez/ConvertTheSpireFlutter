@@ -5062,4 +5062,15 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get loopAroundHere => 'Lặp quanh đây';
+
+  @override
+  String get storageUsed => 'Dung lượng đã dùng';
+
+  @override
+  String storageFilesCount(int count) {
+    return '$count tệp';
+  }
+
+  @override
+  String get storageLargestFiles => 'Các tệp lớn nhất';
 }

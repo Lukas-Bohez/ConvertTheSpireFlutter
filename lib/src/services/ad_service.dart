@@ -343,7 +343,7 @@ class AdService with WidgetsBindingObserver, ChangeNotifier {
     final backgroundColor = isDark ? const Color(0xFF1E1E1E) : Colors.white;
     final primaryTextColor = isDark ? Colors.white : Colors.black87;
     final secondaryTextColor = isDark ? Colors.white70 : Colors.black54;
-    final tertiaryTextColor = isDark ? Colors.white54 : Colors.black45;
+    final tertiaryTextColor = isDark ? Colors.white54 : Colors.black54;
 
     nativeAd = NativeAd(
       adUnitId: nativeAdUnitId,

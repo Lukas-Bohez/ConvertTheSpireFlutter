@@ -1469,5 +1469,8 @@
   "searchSourceNeedsYtDlp": "yt-dlp が必要",
   "searchNoSourceAnswered": "どのソースからも応答がありません。接続を確認して、もう一度お試しください。",
   "torrentStatusStarting": "開始中",
-  "loopAroundHere": "この前後をループ"
+  "loopAroundHere": "この前後をループ",
+  "storageUsed": "使用中のストレージ",
+  "storageFilesCount": "{count} 個のファイル",
+  "storageLargestFiles": "大きいファイル"
 }

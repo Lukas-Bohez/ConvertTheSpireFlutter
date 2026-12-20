@@ -8952,6 +8952,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Loop around here'**
   String get loopAroundHere;
+
+  /// No description provided for @storageUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage used'**
+  String get storageUsed;
+
+  /// No description provided for @storageFilesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} files'**
+  String storageFilesCount(int count);
+
+  /// No description provided for @storageLargestFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Largest files'**
+  String get storageLargestFiles;
 }
 
 class _AppLocalizationsDelegate

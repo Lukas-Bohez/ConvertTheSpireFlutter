@@ -1469,5 +1469,8 @@
   "searchSourceNeedsYtDlp": "需要 yt-dlp",
   "searchNoSourceAnswered": "没有来源响应。请检查网络连接后重试。",
   "torrentStatusStarting": "正在开始",
-  "loopAroundHere": "循环此处前后"
+  "loopAroundHere": "循环此处前后",
+  "storageUsed": "已用存储空间",
+  "storageFilesCount": "{count} 个文件",
+  "storageLargestFiles": "最大的文件"
 }

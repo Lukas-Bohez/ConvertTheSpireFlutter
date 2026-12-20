@@ -5,12 +5,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../config/build_flags.dart';
 import '../config/full_mode_access.dart';
 import '../services/folder_access_service.dart';
 import '../utils/l10n.dart';
+import '../utils/open_link.dart';
 import '../utils/snack.dart';
 import 'monetization_widgets.dart';
 import 'quick_download_card.dart';
@@ -654,10 +654,7 @@ class _ProjectLinks extends StatelessWidget {
 
   Future<void> _open(BuildContext context, String path) async {
     try {
-      final opened = await launchUrl(
-        Uri.https('quizthespire.com', path),
-        mode: LaunchMode.externalApplication,
-      );
+      final opened = await openLink(Uri.https('quizthespire.com', path));
       if (opened) return;
     } catch (e) {
       debugPrint('Could not open Quiz the Spire: $e');

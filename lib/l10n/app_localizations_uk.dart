@@ -5076,4 +5076,15 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get loopAroundHere => 'Повторювати навколо цього місця';
+
+  @override
+  String get storageUsed => 'Зайнято місця';
+
+  @override
+  String storageFilesCount(int count) {
+    return 'Файлів: $count';
+  }
+
+  @override
+  String get storageLargestFiles => 'Найбільші файли';
 }

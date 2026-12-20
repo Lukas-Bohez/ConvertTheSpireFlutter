@@ -4880,4 +4880,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get loopAroundHere => '循环此处前后';
+
+  @override
+  String get storageUsed => '已用存储空间';
+
+  @override
+  String storageFilesCount(int count) {
+    return '$count 个文件';
+  }
+
+  @override
+  String get storageLargestFiles => '最大的文件';
 }

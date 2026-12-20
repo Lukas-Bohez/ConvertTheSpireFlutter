@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../config/build_flags.dart';
 import '../features/colour_rewards/watch_ad_card.dart';
@@ -13,6 +12,7 @@ import '../services/ad_service.dart';
 import '../services/purchase_service.dart';
 import '../state/app_controller.dart';
 import '../utils/l10n.dart';
+import '../utils/open_link.dart';
 import '../utils/snack.dart';
 import '../widgets/monetization_widgets.dart';
 
@@ -70,10 +70,12 @@ class _SupportScreenState extends State<SupportScreen> {
     return '${hours}u ${minutes}m';
   }
 
-  Future<void> _openUrl(String url) async {
+  /// [external]: donation pages open in the user's own browser, where their
+  /// saved cards and wallets are.
+  Future<void> _openUrl(String url, {bool external = false}) async {
     AdService.instance.registerInteraction();
     final uri = Uri.parse(url);
-    if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+    if (!await openLink(uri, external: external)) {
       if (mounted) {
         Snack.show(context, context.l10n.couldNotLaunch(url), level: SnackLevel.error);
       }
@@ -631,7 +633,8 @@ class _SupportScreenState extends State<SupportScreen> {
             title: Text(context.l10n.buyMeCoffee),
             subtitle: Text(context.l10n.helpKeepProjectFreeOpen),
             trailing: const Icon(Icons.open_in_new),
-            onTap: () => _openUrl('https://buymeacoffee.com/orokaconner'),
+            onTap: () =>
+                _openUrl('https://buymeacoffee.com/orokaconner', external: true),
           ),
         ),
         const SizedBox(height: 12),
@@ -656,7 +659,8 @@ class _SupportScreenState extends State<SupportScreen> {
             subtitle:
                 Text(context.l10n.supportOngoingDevelopmentFeatureWork),
             trailing: const Icon(Icons.open_in_new),
-            onTap: () => _openUrl('https://github.com/sponsors/Lukas-Bohez'),
+            onTap: () => _openUrl('https://github.com/sponsors/Lukas-Bohez',
+                external: true),
           ),
         ),
         const SizedBox(height: 12),

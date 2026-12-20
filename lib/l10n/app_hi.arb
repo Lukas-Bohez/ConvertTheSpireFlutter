@@ -1469,5 +1469,8 @@
   "searchSourceNeedsYtDlp": "yt-dlp चाहिए",
   "searchNoSourceAnswered": "किसी भी स्रोत ने जवाब नहीं दिया। अपना कनेक्शन जाँचें और फिर से कोशिश करें।",
   "torrentStatusStarting": "शुरू हो रहा है",
-  "loopAroundHere": "यहाँ के आसपास दोहराएँ"
+  "loopAroundHere": "यहाँ के आसपास दोहराएँ",
+  "storageUsed": "उपयोग किया गया स्टोरेज",
+  "storageFilesCount": "{count} फ़ाइलें",
+  "storageLargestFiles": "सबसे बड़ी फ़ाइलें"
 }
