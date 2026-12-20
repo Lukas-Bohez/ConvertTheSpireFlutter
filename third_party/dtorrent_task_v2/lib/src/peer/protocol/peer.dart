@@ -370,9 +370,10 @@ abstract class Peer
     try {
       _init();
       var stream = await connectRemote(timeout);
+      if (isDisposed || stream == null) return;
       _log.fine('Connected stream established for peer $address');
       startSpeedCalculator();
-      _streamChunk = stream?.listen(_processReceiveData, onDone: () {
+      _streamChunk = stream.listen(_processReceiveData, onDone: () {
         _log.info('Connection is closed $address');
         dispose(BadException('The remote peer closed the connection'));
       }, onError: (e) {
@@ -1898,17 +1899,6 @@ abstract class Peer
   String toString() {
     return '$type:${_remotePeerId?.codeUnits != null ? Uint8List.fromList(_remotePeerId!.codeUnits).toHexString() : ''} $address $source';
   }
-
-  @override
-  int get hashCode => address.address.address.hashCode;
-
-  @override
-  bool operator ==(other) {
-    if (other is Peer) {
-      return other.address.address.address == address.address.address;
-    }
-    return false;
-  }
 }
 
 /// Non-recoverable peer error that indicates reconnect is not required.
@@ -1968,6 +1958,10 @@ class _TCPPeer extends Peer {
           timeout: Duration(seconds: timeout),
         );
       }
+      if (isDisposed) {
+        _socket?.destroy();
+        _socket = null;
+      }
       return _socket;
     } on Exception catch (e) {
       throw TCPConnectException(e);
@@ -1985,15 +1979,10 @@ class _TCPPeer extends Peer {
 
   @override
   Future dispose([reason]) async {
-    try {
-      await _socket?.close();
-      _socket?.destroy();
-      _socket = null;
-    } catch (e) {
-      // do nothing
-    } finally {
-      super.dispose(reason);
-    }
+    final closing = super.dispose(reason);
+    _socket?.destroy();
+    _socket = null;
+    await closing;
   }
 }
 
@@ -2026,6 +2015,10 @@ class _UTPPeer extends Peer {
       if (_socket != null) return _socket;
       _client ??= UTPSocketClient();
       _socket = await _client?.connect(address.address, address.port);
+      if (isDisposed) {
+        await _socket?.close();
+        _socket = null;
+      }
       // Note: Errors from socket stream are handled in Peer.connect() via onError callback
       return _socket;
     } on RangeError catch (e, stackTrace) {
@@ -2095,8 +2088,9 @@ class _UTPPeer extends Peer {
 
   @override
   Future dispose([reason]) async {
+    final closing = super.dispose(reason);
     await _socket?.close();
     await _client?.close();
-    return super.dispose(reason);
+    await closing;
   }
 }

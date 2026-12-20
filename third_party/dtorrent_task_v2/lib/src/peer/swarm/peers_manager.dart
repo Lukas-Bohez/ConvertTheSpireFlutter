@@ -44,6 +44,10 @@ class PeersManager with Holepunch, PEX, EventsEmittable<PeerEvent> {
   final Set<CompactAddress> _peersAddress = {};
 
   final Set<InternetAddress> _incomingAddress = {};
+  final _pending = <CompactAddress, (PeerSource, PeerType?)>{};
+  final _recentFailures = <CompactAddress, DateTime>{};
+  static const _maxConnecting = 8;
+  static const _maxPending = 160;
 
   InternetAddress? localExternalIP;
 
@@ -68,8 +72,9 @@ class PeersManager with Holepunch, PEX, EventsEmittable<PeerEvent> {
   bool _paused = false;
 
   Timer? _keepAliveTimer;
+  Timer? _retryTimer;
 
-  final List<List<dynamic>> _pausedRequest = [];
+  final _pausedRequest = <Peer, int>{};
 
   final Map<String, List> _pausedRemoteRequest = {};
 
@@ -280,7 +285,7 @@ class PeersManager with Holepunch, PEX, EventsEmittable<PeerEvent> {
   /// connection) that is not taken is left to the caller to close.
   bool addNewPeerAddress(CompactAddress? address, PeerSource source,
       {PeerType? type, dynamic socket}) {
-    if (address == null) return false;
+    if (address == null || isDisposed) return false;
     if (IGNORE_IPS.contains(address.address)) return false;
     if (address.address == localExternalIP) return false;
 
@@ -289,6 +294,67 @@ class PeersManager with Holepunch, PEX, EventsEmittable<PeerEvent> {
       _log.fine('Peer ${address.address} blocked by IP filter');
       return false;
     }
+    if (_peersAddress.contains(address)) return false;
+    if (socket == null) {
+      final retryAt = _recentFailures[address];
+      if (retryAt != null && DateTime.now().isBefore(retryAt)) return false;
+      if (_pending.containsKey(address) || _pending.length >= _maxPending) {
+        return false;
+      }
+      _pending[address] = (source, type);
+      _connectPending();
+      return true;
+    }
+    if (_peerListeners.length >= MAX_ACTIVE_PEERS) return false;
+    return _connect(address, source, type: type, socket: socket);
+  }
+
+  void _connectPending() {
+    _retryTimer?.cancel();
+    while (!isDisposed &&
+        !_paused &&
+        _pending.isNotEmpty &&
+        _peerListeners.length < MAX_ACTIVE_PEERS &&
+        _peerListeners.length - _activePeers.length < _maxConnecting) {
+      final now = DateTime.now();
+      CompactAddress? next;
+      DateTime? earliestRetry;
+      for (final address in _pending.keys) {
+        final retryAt = _recentFailures[address];
+        if (retryAt == null || !now.isBefore(retryAt)) {
+          next = address;
+          break;
+        }
+        if (earliestRetry == null || retryAt.isBefore(earliestRetry)) {
+          earliestRetry = retryAt;
+        }
+      }
+      if (next == null) {
+        if (earliestRetry != null) {
+          _retryTimer = Timer(earliestRetry.difference(now), _connectPending);
+        }
+        return;
+      }
+      final (source, type) = _pending.remove(next)!;
+      if (!_peersAddress.contains(next)) {
+        _connect(next, source, type: type);
+      }
+    }
+  }
+
+  void replaceIdlePeer(bool Function(int) localHave) {
+    if (_pending.isEmpty || _peerListeners.length < MAX_ACTIVE_PEERS) return;
+    for (final peer in _activePeers) {
+      if (peer.isDisposed || !peer.isSleeping) continue;
+      if (peer.chokeMe || peer.remoteCompletePieces.every(localHave)) {
+        unawaited(peer.dispose('Making room for a different peer'));
+        return;
+      }
+    }
+  }
+
+  bool _connect(CompactAddress address, PeerSource source,
+      {PeerType? type, dynamic socket}) {
     if (socket != null) {
       // Indicates that it is an actively connected peer, and currently, only one IP address is allowed to connect at a time.
       if (!_incomingAddress.add(address.address)) {
@@ -384,52 +450,31 @@ class PeersManager with Holepunch, PEX, EventsEmittable<PeerEvent> {
 
   void _processSuggestPiece(PeerSuggestPiece event) {}
 
-  void _processPeerDispose(PeerDisposeEvent disposeEvent) {
-    _peerListeners.remove(disposeEvent.peer);
-    // Its requests would never be answered: they only grew this list, which
-    // is searched for every block sent.
-    _remoteRequest.removeWhere((request) => request[2] == disposeEvent.peer);
-    var reconnect = true;
-    if (disposeEvent.reason is BadException) {
-      reconnect = false;
-    }
-
-    _peersAddress.remove(disposeEvent.peer.address);
-    _incomingAddress.remove(disposeEvent.peer.address.address);
-    _activePeers.remove(disposeEvent.peer);
-
-    _pausedRemoteRequest.remove(disposeEvent.peer.id);
-    var tempIndex = [];
-    for (var i = 0; i < _pausedRequest.length; i++) {
-      var pr = _pausedRequest[i];
-      if (pr[0] == disposeEvent.peer) {
-        tempIndex.add(i);
-      }
-    }
-    for (var index in tempIndex) {
-      _pausedRequest.removeAt(index);
-    }
-
-    if (disposeEvent.reason is TCPConnectException) {
-      // print('TCPConnectException');
-      // addNewPeerAddress(peer.address, PeerType.UTP);
-      return;
-    }
-
-    if (reconnect) {
-      if (_activePeers.length < MAX_ACTIVE_PEERS && !isDisposed) {
-        addNewPeerAddress(
-          disposeEvent.peer.address,
-          disposeEvent.peer.source,
-          type: disposeEvent.peer.type,
-        );
-      }
+  void _processPeerDispose(PeerDisposeEvent event) {
+    final peer = event.peer;
+    _peerListeners.remove(peer);
+    _remoteRequest.removeWhere((request) => identical(request[2], peer));
+    _peersAddress.remove(peer.address);
+    if (peer.source == PeerSource.incoming) {
+      _incomingAddress.remove(peer.address.address);
     } else {
-      if (disposeEvent.peer.isSeeder && !isDisposed) {
-        addNewPeerAddress(disposeEvent.peer.address, disposeEvent.peer.source,
-            type: disposeEvent.peer.type);
+      _recentFailures[peer.address] =
+          DateTime.now().add(const Duration(seconds: 30));
+      if (_recentFailures.length > _maxPending) {
+        _recentFailures.remove(_recentFailures.keys.first);
       }
     }
+    if (!isDisposed &&
+        peer.source != PeerSource.incoming &&
+        peer.remotePeerId != null &&
+        _pending.length < _maxPending &&
+        event.reason != 'Making room for a different peer') {
+      _pending[peer.address] = (peer.source, peer.type);
+    }
+    _activePeers.remove(peer);
+    _pausedRemoteRequest.remove(peer.id);
+    _pausedRequest.remove(peer);
+    _connectPending();
   }
 
   void _peerConnected(PeerConnected event) {
@@ -437,11 +482,12 @@ class PeersManager with Holepunch, PEX, EventsEmittable<PeerEvent> {
     _endTime = null;
     _activePeers.add(event.peer);
     event.peer.sendHandShake(_localPeerId);
+    _connectPending();
   }
 
   bool addPausedRequest(Peer peer, int pieceIndex) {
     if (isPaused) {
-      _pausedRequest.add([peer, pieceIndex]);
+      _pausedRequest[peer] = pieceIndex;
       return true;
     }
     return false;
@@ -504,9 +550,11 @@ class PeersManager with Holepunch, PEX, EventsEmittable<PeerEvent> {
     _paused = false;
     _keepAliveTimer?.cancel();
     _keepAliveTimer = null;
-    for (var element in _pausedRequest) {
-      var peer = element[0] as Peer;
-      var index = element[1] as int;
+    final requests = Map.of(_pausedRequest);
+    _pausedRequest.clear();
+    for (final entry in requests.entries) {
+      final peer = entry.key;
+      final index = entry.value;
       if (!peer.isDisposed) {
         events.emit(PieceRequest(
           peer,
@@ -514,7 +562,7 @@ class PeersManager with Holepunch, PEX, EventsEmittable<PeerEvent> {
         ));
       }
     }
-    _pausedRequest.clear();
+    _connectPending();
 
     _pausedRemoteRequest.forEach((key, value) {
       for (var element in value) {
@@ -548,6 +596,8 @@ class PeersManager with Holepunch, PEX, EventsEmittable<PeerEvent> {
   Future dispose() async {
     if (isDisposed) return;
     _disposed = true;
+    _keepAliveTimer?.cancel();
+    _retryTimer?.cancel();
     events.dispose();
     clearHolepunch();
     clearPEX();
@@ -556,18 +606,16 @@ class PeersManager with Holepunch, PEX, EventsEmittable<PeerEvent> {
     _remoteRequest.clear();
     _pausedRequest.clear();
     _pausedRemoteRequest.clear();
-    disposePeers(Set<Peer> peers) async {
-      if (peers.isNotEmpty) {
-        for (var i = 0; i < peers.length; i++) {
-          var peer = peers.elementAt(i);
-          _unHookPeer(peer);
-          await peer.dispose('Peer Manager disposed');
-        }
-      }
-      peers.clear();
-    }
-
-    await disposePeers(_activePeers);
+    _pending.clear();
+    _recentFailures.clear();
+    final peers = _peerListeners.keys.toList();
+    await Future.wait(peers.map((peer) async {
+      _unHookPeer(peer);
+      await peer.dispose('Peer Manager disposed');
+    }));
+    _activePeers.clear();
+    _peersAddress.clear();
+    _incomingAddress.clear();
   }
 
   //TODO: test

@@ -29,7 +29,13 @@ class _TemporaryPaths extends PathProviderPlatform {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const deadline = Duration(seconds: 30);
+  const deadline = Duration(seconds: 60);
+  final soakMinutes =
+      int.tryParse(Platform.environment['SPIRE_TORRENT_SOAK_MINUTES'] ?? '') ??
+          0;
+  final stalledFor = soakMinutes > 0
+      ? Duration(minutes: soakMinutes)
+      : const Duration(seconds: 6);
   late Directory root;
   late TorrentEngineService engine;
 
@@ -51,8 +57,7 @@ void main() {
     });
   });
 
-  test(
-      'downloads from a local peer and accepts controls while discovering peers',
+  test('continues the same torrent after its last piece becomes available',
       () async {
     // The torrent library rejects incoming peer connections from loopback.
     final addresses =
@@ -88,15 +93,21 @@ void main() {
     final source = File(p.join(root.path, 'transfer.torrent'));
     await source.writeAsBytes(encode({'info': info}));
     final metadata = await dt.TorrentModel.parse(source.path);
-    final state =
-        await dt.StateFileV2.getStateFile('${seedPath.path}/', metadata);
-    for (var i = 0; i < pieceCount; i++) {
-      await state.updateBitfield(i);
+    Future<dt.TorrentTask> startSeed(int availablePieces) async {
+      final state = await dt.StateFileV2.getStateFile(seedPath.path, metadata);
+      for (var i = 0; i < availablePieces; i++) {
+        await state.updateBitfield(i);
+      }
+      await state.close();
+      final task = dt.TorrentTask.newTask(metadata, seedPath.path, false);
+      task.setDhtEnabled(false);
+      addTearDown(() => task.stop(true));
+      return task;
     }
-    await state.close();
-    final seeder = dt.TorrentTask.newTask(metadata, seedPath.path, false);
-    final port = (await seeder.start())['tcp_socket'] as int;
-    addTearDown(seeder.stop);
+
+    final incompleteSeed = await startSeed(pieceCount - 1);
+    var port = (await incompleteSeed.start())['tcp_socket'] as int?;
+    final downloadPorts = <String>{};
 
     final tracker = await HttpServer.bind(ip, 0);
     final announced = Completer<void>();
@@ -108,9 +119,20 @@ void main() {
     tracker.listen((request) async {
       if (!announced.isCompleted) announced.complete();
       await reply.future;
+      final downloadPort = RegExp(r'(?:^|&)port=([0-9]+)')
+          .firstMatch(request.uri.query)
+          ?.group(1);
+      if (downloadPort != null) downloadPorts.add(downloadPort);
+      final availablePort = port;
       request.response.add(encode({
-        'interval': 60,
-        'peers': Uint8List.fromList([...ip.rawAddress, port >> 8, port & 255]),
+        'interval': 2,
+        'peers': Uint8List.fromList([
+          if (availablePort != null) ...[
+            ...ip.rawAddress,
+            availablePort >> 8,
+            availablePort & 255
+          ],
+        ]),
       }));
       await request.response.close();
     });
@@ -144,14 +166,48 @@ void main() {
         .firstWhere((s) => s.torrentId == id && s.state == 'downloading');
     engine.resumeTorrent(id);
     await resumed.timeout(deadline);
-    final completed = engine.statusStream
-        .firstWhere((s) => s.torrentId == id && s.state == 'seeding');
+    final nearComplete = engine.statusStream.firstWhere((s) =>
+        s.torrentId == id && s.downloaded == payload.length - pieceLength);
     var ticks = 0;
     final timer =
         Timer.periodic(const Duration(milliseconds: 20), (_) => ticks++);
     addTearDown(timer.cancel);
     reply.complete();
+    await nearComplete.timeout(deadline);
+    expect(downloadPorts, hasLength(1));
+
+    final originalPort = downloadPorts.single;
+    final stallTimer = Stopwatch()..start();
+    final initialRss = ProcessInfo.currentRss;
+    var peakRss = initialRss;
+    // Keep an incomplete peer connected past the old hard-restart threshold
+    // when running the soak. It can never supply the last piece.
+    while (stallTimer.elapsed < stalledFor) {
+      await Future<void>.delayed(const Duration(seconds: 2));
+      expect(engine.isRunning(id), isTrue);
+      expect(engine.activeDownloadIds, contains(id));
+      await engine.getLogs(id).timeout(const Duration(seconds: 5));
+      expect(downloadPorts, {originalPort});
+      final rss = ProcessInfo.currentRss;
+      if (rss > peakRss) peakRss = rss;
+    }
+    if (soakMinutes > 0) {
+      // Printed for long runs so the elapsed stall is visible in the log.
+      // ignore: avoid_print
+      print(
+          'Held the torrent one piece short for ${stallTimer.elapsed.inSeconds}s with peak RSS growth of ${(peakRss - initialRss) ~/ (1024 * 1024)} MiB');
+    }
+    port = null;
+    await incompleteSeed.stop(true);
+    final disconnected = engine.statusStream
+        .firstWhere((s) => s.torrentId == id && s.peers == 0);
+    await disconnected.timeout(deadline);
+    final completed = engine.statusStream
+        .firstWhere((s) => s.torrentId == id && s.state == 'seeding');
+    final completeSeed = await startSeed(pieceCount);
+    port = (await completeSeed.start())['tcp_socket'] as int;
     await completed.timeout(deadline);
+    expect(downloadPorts, {originalPort});
     expect(ticks, greaterThan(0));
     expect(engine.activeDownloadIds, isNot(contains(id)));
     final downloaded = File(p.join(output.path, name));
@@ -160,7 +216,7 @@ void main() {
     await engine.stopTorrent(id).timeout(deadline);
     expect(engine.isRunning(id), isFalse);
     expect((await TorrentsDao.instance.getTorrentById(id))?.status, 'paused');
-  }, timeout: const Timeout(Duration(minutes: 2)));
+  }, timeout: Timeout(stalledFor + const Duration(minutes: 4)));
 
   test('stopping a magnet cancels its pending metadata lookup', () async {
     const id = '0123456789abcdef0123456789abcdef01234567';

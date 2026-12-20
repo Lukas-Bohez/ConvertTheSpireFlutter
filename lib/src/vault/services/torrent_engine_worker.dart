@@ -215,22 +215,35 @@ class _TorrentWorker {
 }
 
 void _runTorrentWorker((SendPort, _TorrentSettings) bootstrap) {
-  final (port, settings) = bootstrap;
-  final rpc = _TorrentRpc(port);
-  final runtime =
-      _TorrentEngineRuntime(_TorrentEngineHost(rpc), port.send, settings);
-  final commands = ReceivePort('Torrent engine commands');
-  commands.listen((Object? message) {
-    if (message is _WorkerCall) {
-      unawaited(
-          rpc.respond(message, () => _runTorrentCommand(runtime, message)));
-    } else if (message is _WorkerReply) {
-      rpc.receive(message);
-    } else if (message is _TorrentSettings) {
-      runtime.settings = message;
+  // Network callbacks from the torrent libraries can fail after a peer or
+  // tracker has closed. Keep those errors in the worker and keep the other
+  // torrents running. Command failures still go back to their own caller.
+  DateTime? lastError;
+  runZonedGuarded(() {
+    final (port, settings) = bootstrap;
+    final rpc = _TorrentRpc(port);
+    final runtime =
+        _TorrentEngineRuntime(_TorrentEngineHost(rpc), port.send, settings);
+    final commands = ReceivePort('Torrent engine commands');
+    commands.listen((Object? message) {
+      if (message is _WorkerCall) {
+        unawaited(
+            rpc.respond(message, () => _runTorrentCommand(runtime, message)));
+      } else if (message is _WorkerReply) {
+        rpc.receive(message);
+      } else if (message is _TorrentSettings) {
+        runtime.settings = message;
+      }
+    });
+    port.send(commands.sendPort);
+  }, (Object error, StackTrace stack) {
+    final now = DateTime.now();
+    final last = lastError;
+    if (last == null || now.difference(last) >= const Duration(seconds: 30)) {
+      lastError = now;
+      debugPrint('Torrent background callback failed: $error\n$stack');
     }
   });
-  port.send(commands.sendPort);
 }
 
 FutureOr<Object?> _runTorrentCommand(

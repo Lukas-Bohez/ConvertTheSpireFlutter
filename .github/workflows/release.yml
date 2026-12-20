@@ -51,6 +51,10 @@ on:
         description: 'Publish publicly after building (disable for local release candidates)'
         type: boolean
         default: true
+      build_play_bundle:
+        description: 'Also build the private Google Play bundle'
+        type: boolean
+        default: true
 
 env:
   FLUTTER_VERSION: '3.41.2'
@@ -565,6 +569,7 @@ jobs:
           fi
 
       - name: Build AAB (Play Store flavor)
+        if: ${{ inputs.build_play_bundle }}
         run: flutter build appbundle --flavor play --release --no-tree-shake-icons --dart-define=PLAY_STORE_BUILD=true --dart-define=GITHUB_RELEASE=false
 
       - name: Verify release tag matches pubspec version
@@ -601,12 +606,14 @@ jobs:
           retention-days: 7
 
       - name: Collect Play Store AAB
+        if: ${{ inputs.build_play_bundle }}
         run: |
           mkdir -p android-aab
           cp build/app/outputs/bundle/playRelease/app-play-release.aab \
             android-aab/${{ env.ANDROID_AAB_NAME }}
 
       - uses: actions/upload-artifact@v7
+        if: ${{ inputs.build_play_bundle }}
         with:
           name: android-aab-play
           path: android-aab/

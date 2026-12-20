@@ -10,6 +10,10 @@ class TaskStopped implements TaskEvent {}
 /// Emitted when a task finishes downloading all required data.
 class TaskCompleted implements TaskEvent {}
 
+class TaskTrackerAnnounced implements TaskEvent {}
+
+class TaskWriteFailed implements TaskEvent {}
+
 /// Emitted when a task is paused.
 class TaskPaused implements TaskEvent {}
 
