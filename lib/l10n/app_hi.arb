@@ -1482,5 +1482,7 @@
   "podcastAddNew": "{count} नए एपिसोड जोड़ें",
   "actionStop": "रोकें",
   "viewAsList": "सूची के रूप में दिखाएँ",
-  "viewAsGrid": "ग्रिड के रूप में दिखाएँ"
+  "viewAsGrid": "ग्रिड के रूप में दिखाएँ",
+  "fadeBetweenTracks": "ट्रैक के बीच फ़ेड",
+  "fadeSecondsShort": "{seconds} सेकंड"
 }

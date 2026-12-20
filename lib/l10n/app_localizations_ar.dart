@@ -5080,4 +5080,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get viewAsGrid => 'عرض كشبكة';
+
+  @override
+  String get fadeBetweenTracks => 'تلاشٍ بين المقاطع';
+
+  @override
+  String fadeSecondsShort(int seconds) {
+    return '$seconds ث';
+  }
 }

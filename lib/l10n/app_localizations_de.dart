@@ -5143,4 +5143,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get viewAsGrid => 'Als Raster anzeigen';
+
+  @override
+  String get fadeBetweenTracks => 'Überblenden zwischen Titeln';
+
+  @override
+  String fadeSecondsShort(int seconds) {
+    return '$seconds s';
+  }
 }

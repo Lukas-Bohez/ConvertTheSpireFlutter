@@ -4982,4 +4982,12 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get viewAsGrid => '격자로 보기';
+
+  @override
+  String get fadeBetweenTracks => '곡 사이 페이드';
+
+  @override
+  String fadeSecondsShort(int seconds) {
+    return '$seconds초';
+  }
 }

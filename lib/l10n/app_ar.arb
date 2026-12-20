@@ -1482,5 +1482,7 @@
   "podcastAddNew": "إضافة {count} حلقات جديدة",
   "actionStop": "إيقاف",
   "viewAsList": "عرض كقائمة",
-  "viewAsGrid": "عرض كشبكة"
+  "viewAsGrid": "عرض كشبكة",
+  "fadeBetweenTracks": "تلاشٍ بين المقاطع",
+  "fadeSecondsShort": "{seconds} ث"
 }

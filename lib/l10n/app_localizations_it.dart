@@ -5143,4 +5143,12 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get viewAsGrid => 'Mostra come griglia';
+
+  @override
+  String get fadeBetweenTracks => 'Dissolvenza tra i brani';
+
+  @override
+  String fadeSecondsShort(int seconds) {
+    return '$seconds s';
+  }
 }

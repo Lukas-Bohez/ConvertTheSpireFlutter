@@ -1482,5 +1482,7 @@
   "podcastAddNew": "{count} nieuwe afleveringen toevoegen",
   "actionStop": "Stoppen",
   "viewAsList": "Als lijst tonen",
-  "viewAsGrid": "Als raster tonen"
+  "viewAsGrid": "Als raster tonen",
+  "fadeBetweenTracks": "Overvloeien tussen nummers",
+  "fadeSecondsShort": "{seconds} s"
 }

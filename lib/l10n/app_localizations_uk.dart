@@ -5120,4 +5120,12 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get viewAsGrid => 'Показати сіткою';
+
+  @override
+  String get fadeBetweenTracks => 'Плавний перехід між треками';
+
+  @override
+  String fadeSecondsShort(int seconds) {
+    return '$seconds с';
+  }
 }

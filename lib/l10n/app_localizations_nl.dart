@@ -5133,4 +5133,12 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get viewAsGrid => 'Als raster tonen';
+
+  @override
+  String get fadeBetweenTracks => 'Overvloeien tussen nummers';
+
+  @override
+  String fadeSecondsShort(int seconds) {
+    return '$seconds s';
+  }
 }

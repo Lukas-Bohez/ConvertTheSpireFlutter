@@ -5111,4 +5111,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get viewAsGrid => 'Показать сеткой';
+
+  @override
+  String get fadeBetweenTracks => 'Плавный переход между треками';
+
+  @override
+  String fadeSecondsShort(int seconds) {
+    return '$seconds с';
+  }
 }

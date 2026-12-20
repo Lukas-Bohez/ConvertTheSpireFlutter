@@ -5106,4 +5106,12 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get viewAsGrid => 'Hiển thị dạng lưới';
+
+  @override
+  String get fadeBetweenTracks => 'Chuyển mờ giữa các bài';
+
+  @override
+  String fadeSecondsShort(int seconds) {
+    return '$seconds giây';
+  }
 }

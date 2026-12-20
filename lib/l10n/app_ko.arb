@@ -1482,5 +1482,7 @@
   "podcastAddNew": "새 에피소드 {count}개 추가",
   "actionStop": "정지",
   "viewAsList": "목록으로 보기",
-  "viewAsGrid": "격자로 보기"
+  "viewAsGrid": "격자로 보기",
+  "fadeBetweenTracks": "곡 사이 페이드",
+  "fadeSecondsShort": "{seconds}초"
 }

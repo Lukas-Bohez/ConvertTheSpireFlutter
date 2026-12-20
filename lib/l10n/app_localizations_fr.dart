@@ -5164,4 +5164,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get viewAsGrid => 'Afficher en grille';
+
+  @override
+  String get fadeBetweenTracks => 'Fondu entre les titres';
+
+  @override
+  String fadeSecondsShort(int seconds) {
+    return '$seconds s';
+  }
 }

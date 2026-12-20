@@ -5123,4 +5123,12 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get viewAsGrid => 'Tampilkan sebagai kisi';
+
+  @override
+  String get fadeBetweenTracks => 'Transisi antar lagu';
+
+  @override
+  String fadeSecondsShort(int seconds) {
+    return '$seconds dtk';
+  }
 }

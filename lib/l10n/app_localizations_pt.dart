@@ -5144,4 +5144,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get viewAsGrid => 'Ver como grade';
+
+  @override
+  String get fadeBetweenTracks => 'Esmaecer entre faixas';
+
+  @override
+  String fadeSecondsShort(int seconds) {
+    return '$seconds s';
+  }
 }

@@ -9030,6 +9030,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show as grid'**
   String get viewAsGrid;
+
+  /// No description provided for @fadeBetweenTracks.
+  ///
+  /// In en, this message translates to:
+  /// **'Fade between tracks'**
+  String get fadeBetweenTracks;
+
+  /// No description provided for @fadeSecondsShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} s'**
+  String fadeSecondsShort(int seconds);
 }
 
 class _AppLocalizationsDelegate

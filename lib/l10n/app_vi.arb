@@ -1482,5 +1482,7 @@
   "podcastAddNew": "Thêm {count} tập mới",
   "actionStop": "Dừng",
   "viewAsList": "Hiển thị dạng danh sách",
-  "viewAsGrid": "Hiển thị dạng lưới"
+  "viewAsGrid": "Hiển thị dạng lưới",
+  "fadeBetweenTracks": "Chuyển mờ giữa các bài",
+  "fadeSecondsShort": "{seconds} giây"
 }

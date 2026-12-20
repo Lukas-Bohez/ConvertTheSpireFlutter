@@ -5106,4 +5106,12 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get viewAsGrid => 'ग्रिड के रूप में दिखाएँ';
+
+  @override
+  String get fadeBetweenTracks => 'ट्रैक के बीच फ़ेड';
+
+  @override
+  String fadeSecondsShort(int seconds) {
+    return '$seconds सेकंड';
+  }
 }

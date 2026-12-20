@@ -3177,5 +3177,14 @@
   },
   "actionStop": "Stop",
   "viewAsList": "Show as list",
-  "viewAsGrid": "Show as grid"
+  "viewAsGrid": "Show as grid",
+  "fadeBetweenTracks": "Fade between tracks",
+  "fadeSecondsShort": "{seconds} s",
+  "@fadeSecondsShort": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  }
 }

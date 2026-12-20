@@ -5128,4 +5128,12 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get viewAsGrid => 'Pokaż jako siatkę';
+
+  @override
+  String get fadeBetweenTracks => 'Płynne przejście między utworami';
+
+  @override
+  String fadeSecondsShort(int seconds) {
+    return '$seconds s';
+  }
 }

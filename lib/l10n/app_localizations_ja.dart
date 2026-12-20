@@ -4983,4 +4983,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get viewAsGrid => 'グリッド表示';
+
+  @override
+  String get fadeBetweenTracks => '曲間のフェード';
+
+  @override
+  String fadeSecondsShort(int seconds) {
+    return '$seconds 秒';
+  }
 }

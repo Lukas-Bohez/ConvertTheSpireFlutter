@@ -1482,5 +1482,7 @@
   "podcastAddNew": "Ajouter {count} nouveaux épisodes",
   "actionStop": "Arrêter",
   "viewAsList": "Afficher en liste",
-  "viewAsGrid": "Afficher en grille"
+  "viewAsGrid": "Afficher en grille",
+  "fadeBetweenTracks": "Fondu entre les titres",
+  "fadeSecondsShort": "{seconds} s"
 }

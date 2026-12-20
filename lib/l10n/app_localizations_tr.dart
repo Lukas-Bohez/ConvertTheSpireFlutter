@@ -5124,4 +5124,12 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get viewAsGrid => 'Izgara olarak göster';
+
+  @override
+  String get fadeBetweenTracks => 'Parçalar arasında geçiş';
+
+  @override
+  String fadeSecondsShort(int seconds) {
+    return '$seconds sn';
+  }
 }

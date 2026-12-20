@@ -4923,4 +4923,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get viewAsGrid => '以网格显示';
+
+  @override
+  String get fadeBetweenTracks => '曲目之间淡入淡出';
+
+  @override
+  String fadeSecondsShort(int seconds) {
+    return '$seconds 秒';
+  }
 }

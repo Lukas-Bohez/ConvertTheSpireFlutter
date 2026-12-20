@@ -1482,5 +1482,7 @@
   "podcastAddNew": "{count} neue Folgen hinzufügen",
   "actionStop": "Stopp",
   "viewAsList": "Als Liste anzeigen",
-  "viewAsGrid": "Als Raster anzeigen"
+  "viewAsGrid": "Als Raster anzeigen",
+  "fadeBetweenTracks": "Überblenden zwischen Titeln",
+  "fadeSecondsShort": "{seconds} s"
 }

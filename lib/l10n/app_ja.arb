@@ -1482,5 +1482,7 @@
   "podcastAddNew": "新しい {count} 件のエピソードを追加",
   "actionStop": "停止",
   "viewAsList": "リスト表示",
-  "viewAsGrid": "グリッド表示"
+  "viewAsGrid": "グリッド表示",
+  "fadeBetweenTracks": "曲間のフェード",
+  "fadeSecondsShort": "{seconds} 秒"
 }

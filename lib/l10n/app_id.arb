@@ -1482,5 +1482,7 @@
   "podcastAddNew": "Tambahkan {count} episode baru",
   "actionStop": "Berhenti",
   "viewAsList": "Tampilkan sebagai daftar",
-  "viewAsGrid": "Tampilkan sebagai kisi"
+  "viewAsGrid": "Tampilkan sebagai kisi",
+  "fadeBetweenTracks": "Transisi antar lagu",
+  "fadeSecondsShort": "{seconds} dtk"
 }

@@ -1482,5 +1482,7 @@
   "podcastAddNew": "Добавить новые выпуски: {count}",
   "actionStop": "Остановить",
   "viewAsList": "Показать списком",
-  "viewAsGrid": "Показать сеткой"
+  "viewAsGrid": "Показать сеткой",
+  "fadeBetweenTracks": "Плавный переход между треками",
+  "fadeSecondsShort": "{seconds} с"
 }

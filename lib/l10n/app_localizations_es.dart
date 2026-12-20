@@ -5149,4 +5149,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get viewAsGrid => 'Ver como cuadrícula';
+
+  @override
+  String get fadeBetweenTracks => 'Fundido entre canciones';
+
+  @override
+  String fadeSecondsShort(int seconds) {
+    return '$seconds s';
+  }
 }
