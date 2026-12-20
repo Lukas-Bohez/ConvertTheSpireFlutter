@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:path/path.dart' as p;
+
 /// One file in a [StorageUsage] listing.
 class StoredFile {
   const StoredFile(this.path, this.bytes);
@@ -37,7 +39,7 @@ Future<StorageUsage> scanStorageUsage(
   for (final raw in dirs) {
     final dir = raw.trim();
     if (dir.isEmpty) continue;
-    roots.add(Directory(dir).absolute.path);
+    roots.add(p.normalize(Directory(dir).absolute.path));
   }
 
   final seen = <String>{};
@@ -51,7 +53,7 @@ Future<StorageUsage> scanStorageUsage(
     try {
       await for (final entity in dir.list(recursive: true, followLinks: false)) {
         if (entity is! File) continue;
-        if (!seen.add(entity.path)) continue;
+        if (!seen.add(p.normalize(entity.path))) continue;
         final int size;
         try {
           size = await entity.length();
