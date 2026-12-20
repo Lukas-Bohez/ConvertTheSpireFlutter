@@ -31,7 +31,7 @@ if command -v pacman >/dev/null; then
     ca-certificates >/dev/null
 elif command -v dnf >/dev/null; then
   # Fedora: libjpeg is libjpeg.so.62 here, not the .8 of Debian and Ubuntu.
-  dnf install -y -q --setopt=install_weak_deps=False gtk3 gstreamer1 \
+  dnf install -y -q --setopt=install_weak_deps=False gtk3 openssl-libs gstreamer1 \
     gstreamer1-plugins-base alsa-lib pulseaudio-libs pipewire-libs librsvg2 \
     libusb1 mesa-libGL mesa-libEGL mesa-libGLES mesa-dri-drivers dbus-daemon \
     dbus-tools dejavu-sans-fonts xorg-x11-server-Xvfb xauth ca-certificates \
