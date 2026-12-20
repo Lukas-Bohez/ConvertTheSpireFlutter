@@ -3137,7 +3137,7 @@ class HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                           statusText = context.l10n.ytDlpUpDate(versionText);
                         } else if (!_ytDlpVersionCheckFailed &&
                             _ytDlpIsUpToDate == false) {
-                          dotColor = Colors.orange;
+                          dotColor = context.warning;
                           statusText = context.l10n.ytDlpUpdateAvailable(
                               versionText,
                               _ytDlpLatestVersion ?? context.l10n.unknown);

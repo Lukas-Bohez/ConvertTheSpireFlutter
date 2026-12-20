@@ -13,6 +13,8 @@ void main() {
   const allowed = <String, String>{
     // The reward palette IS a list of literal colours - that is its content.
     'lib/src/features/colour_rewards/': 'the colour palette itself',
+    // The status colours are defined here, once, for light and dark.
+    'lib/src/theme/app_colors.dart': 'the status colours themselves',
     // Onboarding paints its own branded gradients before a theme is chosen.
     'lib/src/screens/onboarding_screen.dart': 'branded onboarding artwork',
     // Incognito needs a dark base to blend the user's colour over.

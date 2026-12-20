@@ -19,6 +19,7 @@ import '../services/media_organizer.dart';
 import '../services/platform_dirs.dart';
 import '../services/playlist_service.dart';
 import '../state/app_controller.dart';
+import '../theme/app_colors.dart';
 import '../utils/folder_label.dart';
 import '../utils/l10n.dart';
 import '../utils/snack.dart';
@@ -990,7 +991,7 @@ class _PlaylistScreenState extends State<PlaylistScreen>
       tabs: [
         Tab(text: context.l10n.overview),
         Tab(child: _tabLabel(context.l10n.matched, matched, Colors.green)),
-        Tab(child: _tabLabel(context.l10n.missing, missing, Colors.orange)),
+        Tab(child: _tabLabel(context.l10n.missing, missing, context.warning)),
         Tab(child: _tabLabel(context.l10n.extras, extras, cs.primary)),
       ],
     );
@@ -1138,7 +1139,7 @@ class _PlaylistScreenState extends State<PlaylistScreen>
                     ? context.l10n.tracksLoadedChooseFolderAbove(_tracks!.length)
                     : context.l10n.tracksLoadedPressCompareSee(_tracks!.length),
                 style:
-                    theme.textTheme.bodyMedium?.copyWith(color: Colors.grey)),
+                    theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
             const SizedBox(height: 12),
             ...List.generate(
               _tracks!.length,
@@ -1170,7 +1171,7 @@ class _PlaylistScreenState extends State<PlaylistScreen>
         _summaryCard(context.l10n.matched, '${c.downloadedCount}', Icons.check_circle,
             Colors.green, theme),
         _summaryCard(
-            context.l10n.missing, '${c.missingCount}', Icons.cancel, Colors.orange, theme),
+            context.l10n.missing, '${c.missingCount}', Icons.cancel, context.warning, theme),
         _summaryCard(context.l10n.extras, '${c.extraCount}', Icons.library_music,
             cs.primary, theme),
       ],
@@ -1227,7 +1228,7 @@ class _PlaylistScreenState extends State<PlaylistScreen>
                       ? Colors.green
                       : c.completionPercentage >= 50
                           ? Colors.teal
-                          : Colors.orange,
+                          : context.warning,
                 ),
               ),
             ),
@@ -1529,7 +1530,7 @@ class _PlaylistScreenState extends State<PlaylistScreen>
             Text(context.l10n.folder2(friendlyFolderLabel(folder)),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodySmall?.copyWith(color: Colors.grey)),
+                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
           if (canCompare) ...[
             const SizedBox(height: 12),
             FilledButton.icon(
@@ -1579,7 +1580,7 @@ class _PlaylistScreenState extends State<PlaylistScreen>
           title: context.l10n.incompleteDownloads,
           subtitle: context.l10n.partiallyDownloadedTempArtifactsSafe,
           icon: Icons.warning_amber,
-          color: Colors.orange,
+          color: context.warning,
           files: incomplete,
           actionIcon: Icons.delete_outline,
           onItemAction: _resolveExtra,
@@ -1667,7 +1668,7 @@ class _PlaylistScreenState extends State<PlaylistScreen>
                   ),
                   Text(subtitle,
                       style: theme.textTheme.bodySmall
-                          ?.copyWith(color: Colors.grey)),
+                          ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
                 ],
               );
               final resolveAll = files.isEmpty
@@ -1714,7 +1715,7 @@ class _PlaylistScreenState extends State<PlaylistScreen>
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodySmall
-                          ?.copyWith(color: Colors.grey)),
+                          ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
                   trailing: IconButton(
                     icon: Icon(actionIcon, size: 18),
                     tooltip: _extrasItemActionLabel(f),
@@ -1729,7 +1730,7 @@ class _PlaylistScreenState extends State<PlaylistScreen>
               padding: const EdgeInsets.all(8),
               child: Text(context.l10n.more2(files.length - shown.length),
                   style:
-                      theme.textTheme.bodySmall?.copyWith(color: Colors.grey)),
+                      theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
             ),
         ],
       ),
@@ -1772,7 +1773,7 @@ class _MatchedTile extends StatelessWidget {
     final confColor = match.confidence >= 0.85
         ? Colors.green
         : match.confidence >= 0.65
-            ? Colors.orange
+            ? context.warning
             : Colors.red;
 
     return Card(
@@ -1815,7 +1816,8 @@ class _MatchedTile extends StatelessWidget {
                   const SizedBox(height: 2),
                   Row(
                     children: [
-                      const Icon(Icons.person, size: 13, color: Colors.grey),
+                      Icon(Icons.person,
+                          size: 13, color: theme.colorScheme.onSurfaceVariant),
                       const SizedBox(width: 4),
                       Flexible(
                         child: Text(match.track.artist,
@@ -1829,14 +1831,14 @@ class _MatchedTile extends StatelessWidget {
                   Row(
                     children: [
                       Icon(Icons.insert_drive_file,
-                          size: 13, color: Colors.grey.shade500),
+                          size: 13, color: theme.colorScheme.onSurfaceVariant),
                       const SizedBox(width: 4),
                       Flexible(
                         child: Text(match.fileName,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: theme.textTheme.bodySmall
-                                ?.copyWith(color: Colors.grey.shade600)),
+                                ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
                       ),
                     ],
                   ),
