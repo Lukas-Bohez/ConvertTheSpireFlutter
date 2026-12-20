@@ -5092,4 +5092,22 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get storageLargestFiles => 'En büyük dosyalar';
+
+  @override
+  String get podcastFeed => 'Podcast akışı';
+
+  @override
+  String get podcastFeedUrlHint => 'Podcast akışının adresi (RSS)';
+
+  @override
+  String get podcastLoadEpisodes => 'Bölümleri yükle';
+
+  @override
+  String get podcastNoEpisodes => 'Bu akışta sesli bölüm bulunamadı';
+
+  @override
+  String get podcastCouldNotLoad => 'Bu akış yüklenemedi';
+
+  @override
+  String get podcastAddAll => 'Tümünü kuyruğa ekle';
 }

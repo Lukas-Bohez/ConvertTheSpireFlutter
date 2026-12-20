@@ -1472,5 +1472,11 @@
   "loopAroundHere": "Repetir em volta daqui",
   "storageUsed": "Armazenamento usado",
   "storageFilesCount": "{count} arquivos",
-  "storageLargestFiles": "Maiores arquivos"
+  "storageLargestFiles": "Maiores arquivos",
+  "podcastFeed": "Feed de podcast",
+  "podcastFeedUrlHint": "Endereço do feed do podcast (RSS)",
+  "podcastLoadEpisodes": "Carregar episódios",
+  "podcastNoEpisodes": "Nenhum episódio com áudio encontrado neste feed",
+  "podcastCouldNotLoad": "Não foi possível carregar este feed",
+  "podcastAddAll": "Adicionar tudo à fila"
 }

@@ -5087,4 +5087,23 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get storageLargestFiles => 'Найбільші файли';
+
+  @override
+  String get podcastFeed => 'Стрічка подкасту';
+
+  @override
+  String get podcastFeedUrlHint => 'Адреса стрічки подкасту (RSS)';
+
+  @override
+  String get podcastLoadEpisodes => 'Завантажити випуски';
+
+  @override
+  String get podcastNoEpisodes =>
+      'У цій стрічці не знайдено випусків зі звуком';
+
+  @override
+  String get podcastCouldNotLoad => 'Не вдалося завантажити цю стрічку';
+
+  @override
+  String get podcastAddAll => 'Додати все до черги';
 }

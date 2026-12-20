@@ -8970,6 +8970,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Largest files'**
   String get storageLargestFiles;
+
+  /// No description provided for @podcastFeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Podcast feed'**
+  String get podcastFeed;
+
+  /// No description provided for @podcastFeedUrlHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Podcast feed address (RSS)'**
+  String get podcastFeedUrlHint;
+
+  /// No description provided for @podcastLoadEpisodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Load episodes'**
+  String get podcastLoadEpisodes;
+
+  /// No description provided for @podcastNoEpisodes.
+  ///
+  /// In en, this message translates to:
+  /// **'No episodes with audio found in this feed'**
+  String get podcastNoEpisodes;
+
+  /// No description provided for @podcastCouldNotLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load this feed'**
+  String get podcastCouldNotLoad;
+
+  /// No description provided for @podcastAddAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Add all to queue'**
+  String get podcastAddAll;
 }
 
 class _AppLocalizationsDelegate

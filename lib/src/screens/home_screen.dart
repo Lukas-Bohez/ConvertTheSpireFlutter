@@ -16,6 +16,7 @@ import '../config/build_flags.dart';
 import '../config/full_mode_access.dart';
 import '../models/app_languages.dart';
 import '../models/app_settings.dart';
+import '../models/preview_item.dart';
 import '../models/queue_item.dart';
 import '../services/ad_service.dart';
 import '../services/android_saf.dart';
@@ -55,6 +56,7 @@ import 'bulk_import_screen.dart';
 import 'guide_screen.dart';
 import 'player.dart' show PlayerPage, PlayerScreen, PlayerState, MediaType;
 import 'playlist_screen.dart';
+import 'podcast_feed_screen.dart';
 import 'search_screen.dart';
 import 'statistics_screen.dart';
 import 'support_screen.dart';
@@ -2007,6 +2009,7 @@ class HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
             TrackListsMenu(
               onImport: _openBulkImport,
               onExport: () => unawaited(exportTrackList(context)),
+              onPodcast: _openPodcastFeed,
             ),
           ],
         ),
@@ -2033,6 +2036,38 @@ class HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         ),
       ],
     );
+  }
+
+  /// A podcast's RSS feed: pick episodes, they go in the download queue.
+  void _openPodcastFeed() {
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (routeContext) => Scaffold(
+        appBar: AppBar(title: Text(routeContext.l10n.podcastFeed)),
+        body: PodcastFeedScreen(
+          onAdd: (episodes) async {
+            final before = widget.controller.queue.length;
+            for (final e in episodes) {
+              widget.controller.addToQueue(
+                PreviewItem(
+                  id: e.url,
+                  title: e.title,
+                  url: e.url,
+                  uploader: '',
+                  duration: e.duration,
+                  thumbnailUrl: null,
+                ),
+                'mp3',
+              );
+            }
+            final added = widget.controller.queue.length - before;
+            if (added > 0) unawaited(widget.controller.downloadAll());
+            if (!routeContext.mounted) return;
+            Snack.show(routeContext, routeContext.l10n.addedItemsQueue(added),
+                level: added > 0 ? SnackLevel.success : SnackLevel.warning);
+          },
+        ),
+      ),
+    ));
   }
 
   /// A list of song names ("Artist - Title", or a CSV or text file) to

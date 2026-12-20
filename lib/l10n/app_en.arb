@@ -3160,5 +3160,11 @@
       }
     }
   },
-  "storageLargestFiles": "Largest files"
+  "storageLargestFiles": "Largest files",
+  "podcastFeed": "Podcast feed",
+  "podcastFeedUrlHint": "Podcast feed address (RSS)",
+  "podcastLoadEpisodes": "Load episodes",
+  "podcastNoEpisodes": "No episodes with audio found in this feed",
+  "podcastCouldNotLoad": "Could not load this feed",
+  "podcastAddAll": "Add all to queue"
 }

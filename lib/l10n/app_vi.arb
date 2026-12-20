@@ -1472,5 +1472,11 @@
   "loopAroundHere": "Lặp quanh đây",
   "storageUsed": "Dung lượng đã dùng",
   "storageFilesCount": "{count} tệp",
-  "storageLargestFiles": "Các tệp lớn nhất"
+  "storageLargestFiles": "Các tệp lớn nhất",
+  "podcastFeed": "Nguồn cấp podcast",
+  "podcastFeedUrlHint": "Địa chỉ nguồn cấp podcast (RSS)",
+  "podcastLoadEpisodes": "Tải các tập",
+  "podcastNoEpisodes": "Không tìm thấy tập có âm thanh nào trong nguồn cấp này",
+  "podcastCouldNotLoad": "Không thể tải nguồn cấp này",
+  "podcastAddAll": "Thêm tất cả vào hàng đợi"
 }

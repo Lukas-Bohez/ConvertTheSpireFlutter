@@ -1472,5 +1472,11 @@
   "loopAroundHere": "Boucler autour d'ici",
   "storageUsed": "Espace utilisé",
   "storageFilesCount": "{count} fichiers",
-  "storageLargestFiles": "Plus gros fichiers"
+  "storageLargestFiles": "Plus gros fichiers",
+  "podcastFeed": "Flux de podcast",
+  "podcastFeedUrlHint": "Adresse du flux du podcast (RSS)",
+  "podcastLoadEpisodes": "Charger les épisodes",
+  "podcastNoEpisodes": "Aucun épisode audio trouvé dans ce flux",
+  "podcastCouldNotLoad": "Impossible de charger ce flux",
+  "podcastAddAll": "Tout ajouter à la file"
 }

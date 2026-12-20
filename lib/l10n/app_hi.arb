@@ -1472,5 +1472,11 @@
   "loopAroundHere": "यहाँ के आसपास दोहराएँ",
   "storageUsed": "उपयोग किया गया स्टोरेज",
   "storageFilesCount": "{count} फ़ाइलें",
-  "storageLargestFiles": "सबसे बड़ी फ़ाइलें"
+  "storageLargestFiles": "सबसे बड़ी फ़ाइलें",
+  "podcastFeed": "पॉडकास्ट फ़ीड",
+  "podcastFeedUrlHint": "पॉडकास्ट फ़ीड का पता (RSS)",
+  "podcastLoadEpisodes": "एपिसोड लोड करें",
+  "podcastNoEpisodes": "इस फ़ीड में ऑडियो वाला कोई एपिसोड नहीं मिला",
+  "podcastCouldNotLoad": "यह फ़ीड लोड नहीं हो सकी",
+  "podcastAddAll": "सभी को कतार में जोड़ें"
 }

@@ -1472,5 +1472,11 @@
   "loopAroundHere": "Herhaal rond hier",
   "storageUsed": "Gebruikte opslag",
   "storageFilesCount": "{count} bestanden",
-  "storageLargestFiles": "Grootste bestanden"
+  "storageLargestFiles": "Grootste bestanden",
+  "podcastFeed": "Podcastfeed",
+  "podcastFeedUrlHint": "Adres van de podcastfeed (RSS)",
+  "podcastLoadEpisodes": "Afleveringen laden",
+  "podcastNoEpisodes": "Geen afleveringen met audio gevonden in deze feed",
+  "podcastCouldNotLoad": "Deze feed kon niet worden geladen",
+  "podcastAddAll": "Alles aan de wachtrij toevoegen"
 }

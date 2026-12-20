@@ -4891,4 +4891,22 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get storageLargestFiles => '最大的文件';
+
+  @override
+  String get podcastFeed => '播客订阅源';
+
+  @override
+  String get podcastFeedUrlHint => '播客订阅源地址 (RSS)';
+
+  @override
+  String get podcastLoadEpisodes => '加载节目';
+
+  @override
+  String get podcastNoEpisodes => '在此订阅源中没有找到带音频的节目';
+
+  @override
+  String get podcastCouldNotLoad => '无法加载此订阅源';
+
+  @override
+  String get podcastAddAll => '全部加入队列';
 }

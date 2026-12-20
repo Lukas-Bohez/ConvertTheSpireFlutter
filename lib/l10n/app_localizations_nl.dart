@@ -5100,4 +5100,23 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get storageLargestFiles => 'Grootste bestanden';
+
+  @override
+  String get podcastFeed => 'Podcastfeed';
+
+  @override
+  String get podcastFeedUrlHint => 'Adres van de podcastfeed (RSS)';
+
+  @override
+  String get podcastLoadEpisodes => 'Afleveringen laden';
+
+  @override
+  String get podcastNoEpisodes =>
+      'Geen afleveringen met audio gevonden in deze feed';
+
+  @override
+  String get podcastCouldNotLoad => 'Deze feed kon niet worden geladen';
+
+  @override
+  String get podcastAddAll => 'Alles aan de wachtrij toevoegen';
 }
