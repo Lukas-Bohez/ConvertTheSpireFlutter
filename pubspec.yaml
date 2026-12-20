@@ -107,6 +107,12 @@ dependencies:
   mime: any
   characters: any
   printing: ^5.14.3
+
+dependency_overrides:
+  # See third_party/bittorrent_dht/README.md for the routing-queue fix.
+  bittorrent_dht:
+    path: third_party/bittorrent_dht
+
 flutter:
   generate: true
   uses-material-design: true

@@ -148,10 +148,9 @@ packages:
   bittorrent_dht:
     dependency: "direct main"
     description:
-      name: bittorrent_dht
-      sha256: "0514aa2e7777cff37e7cbce08eeb8be8691a7171381068fd1714f96c1671d6f7"
-      url: "https://pub.dev"
-    source: hosted
+      path: "third_party/bittorrent_dht"
+      relative: true
+    source: path
     version: "0.0.15"
   boolean_selector:
     dependency: transitive
