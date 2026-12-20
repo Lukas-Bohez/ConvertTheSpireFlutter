@@ -5071,4 +5071,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String podcastAddNew(int count) {
     return 'إضافة $count حلقات جديدة';
   }
+
+  @override
+  String get actionStop => 'إيقاف';
+
+  @override
+  String get viewAsList => 'عرض كقائمة';
+
+  @override
+  String get viewAsGrid => 'عرض كشبكة';
 }

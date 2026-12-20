@@ -5111,4 +5111,13 @@ class AppLocalizationsUk extends AppLocalizations {
   String podcastAddNew(int count) {
     return 'Додати нові випуски: $count';
   }
+
+  @override
+  String get actionStop => 'Зупинити';
+
+  @override
+  String get viewAsList => 'Показати списком';
+
+  @override
+  String get viewAsGrid => 'Показати сіткою';
 }

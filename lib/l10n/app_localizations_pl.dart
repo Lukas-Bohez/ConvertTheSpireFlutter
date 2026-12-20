@@ -5119,4 +5119,13 @@ class AppLocalizationsPl extends AppLocalizations {
   String podcastAddNew(int count) {
     return 'Dodaj nowe odcinki: $count';
   }
+
+  @override
+  String get actionStop => 'Zatrzymaj';
+
+  @override
+  String get viewAsList => 'Pokaż jako listę';
+
+  @override
+  String get viewAsGrid => 'Pokaż jako siatkę';
 }

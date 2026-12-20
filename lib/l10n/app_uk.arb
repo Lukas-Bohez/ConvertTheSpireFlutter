@@ -1479,5 +1479,8 @@
   "podcastNoEpisodes": "У цій стрічці не знайдено випусків зі звуком",
   "podcastCouldNotLoad": "Не вдалося завантажити цю стрічку",
   "podcastAddAll": "Додати все до черги",
-  "podcastAddNew": "Додати нові випуски: {count}"
+  "podcastAddNew": "Додати нові випуски: {count}",
+  "actionStop": "Зупинити",
+  "viewAsList": "Показати списком",
+  "viewAsGrid": "Показати сіткою"
 }

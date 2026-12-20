@@ -298,6 +298,7 @@ class _CreateTorrentScreenState extends State<CreateTorrentScreen> {
                   title: Text(p.basename(f)),
                   subtitle: Text(f),
                   trailing: IconButton(
+                    tooltip: context.l10n.actionClose,
                     icon: const Icon(Icons.close),
                     onPressed: _isCreating
                         ? null
@@ -314,6 +315,7 @@ class _CreateTorrentScreenState extends State<CreateTorrentScreen> {
                   title: Text(p.basename(d)),
                   subtitle: Text(d),
                   trailing: IconButton(
+                    tooltip: context.l10n.actionClose,
                     icon: const Icon(Icons.close),
                     onPressed: _isCreating
                         ? null

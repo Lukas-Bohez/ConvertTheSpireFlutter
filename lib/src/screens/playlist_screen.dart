@@ -967,6 +967,7 @@ class _PlaylistScreenState extends State<PlaylistScreen>
           Expanded(
               child: Text(_error!, style: const TextStyle(color: Colors.red))),
           IconButton(
+            tooltip: context.l10n.actionClose,
             icon: const Icon(Icons.close, size: 18),
             onPressed: () => setState(() => _error = null),
           ),

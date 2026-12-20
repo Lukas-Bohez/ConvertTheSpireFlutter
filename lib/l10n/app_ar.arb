@@ -1479,5 +1479,8 @@
   "podcastNoEpisodes": "لم يتم العثور على حلقات صوتية في هذا الموجز",
   "podcastCouldNotLoad": "تعذّر تحميل هذا الموجز",
   "podcastAddAll": "إضافة الكل إلى قائمة الانتظار",
-  "podcastAddNew": "إضافة {count} حلقات جديدة"
+  "podcastAddNew": "إضافة {count} حلقات جديدة",
+  "actionStop": "إيقاف",
+  "viewAsList": "عرض كقائمة",
+  "viewAsGrid": "عرض كشبكة"
 }

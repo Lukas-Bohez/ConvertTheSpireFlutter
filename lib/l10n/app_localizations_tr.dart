@@ -5115,4 +5115,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String podcastAddNew(int count) {
     return '$count yeni bölümü ekle';
   }
+
+  @override
+  String get actionStop => 'Durdur';
+
+  @override
+  String get viewAsList => 'Liste olarak göster';
+
+  @override
+  String get viewAsGrid => 'Izgara olarak göster';
 }

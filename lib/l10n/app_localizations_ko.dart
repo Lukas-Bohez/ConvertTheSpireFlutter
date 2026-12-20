@@ -4973,4 +4973,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String podcastAddNew(int count) {
     return '새 에피소드 $count개 추가';
   }
+
+  @override
+  String get actionStop => '정지';
+
+  @override
+  String get viewAsList => '목록으로 보기';
+
+  @override
+  String get viewAsGrid => '격자로 보기';
 }

@@ -152,6 +152,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   prefixIcon: const Icon(Icons.search, size: 20),
                   suffixIcon: _search.isNotEmpty
                       ? IconButton(
+                        tooltip: context.l10n.actionClear,
                           icon: const Icon(Icons.clear, size: 18),
                           onPressed: () {
                             _historySearchController.clear();

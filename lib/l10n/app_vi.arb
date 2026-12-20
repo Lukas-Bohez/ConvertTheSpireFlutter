@@ -1479,5 +1479,8 @@
   "podcastNoEpisodes": "Không tìm thấy tập có âm thanh nào trong nguồn cấp này",
   "podcastCouldNotLoad": "Không thể tải nguồn cấp này",
   "podcastAddAll": "Thêm tất cả vào hàng đợi",
-  "podcastAddNew": "Thêm {count} tập mới"
+  "podcastAddNew": "Thêm {count} tập mới",
+  "actionStop": "Dừng",
+  "viewAsList": "Hiển thị dạng danh sách",
+  "viewAsGrid": "Hiển thị dạng lưới"
 }

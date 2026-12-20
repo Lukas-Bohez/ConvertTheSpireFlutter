@@ -3174,5 +3174,8 @@
         "type": "int"
       }
     }
-  }
+  },
+  "actionStop": "Stop",
+  "viewAsList": "Show as list",
+  "viewAsGrid": "Show as grid"
 }

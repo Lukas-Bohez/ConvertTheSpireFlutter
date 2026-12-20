@@ -5097,4 +5097,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String podcastAddNew(int count) {
     return 'Thêm $count tập mới';
   }
+
+  @override
+  String get actionStop => 'Dừng';
+
+  @override
+  String get viewAsList => 'Hiển thị dạng danh sách';
+
+  @override
+  String get viewAsGrid => 'Hiển thị dạng lưới';
 }

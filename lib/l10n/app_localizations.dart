@@ -9012,6 +9012,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add {count} new episodes'**
   String podcastAddNew(int count);
+
+  /// No description provided for @actionStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get actionStop;
+
+  /// No description provided for @viewAsList.
+  ///
+  /// In en, this message translates to:
+  /// **'Show as list'**
+  String get viewAsList;
+
+  /// No description provided for @viewAsGrid.
+  ///
+  /// In en, this message translates to:
+  /// **'Show as grid'**
+  String get viewAsGrid;
 }
 
 class _AppLocalizationsDelegate

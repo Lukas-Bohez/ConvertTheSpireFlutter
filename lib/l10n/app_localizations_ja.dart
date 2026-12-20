@@ -4974,4 +4974,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String podcastAddNew(int count) {
     return '新しい $count 件のエピソードを追加';
   }
+
+  @override
+  String get actionStop => '停止';
+
+  @override
+  String get viewAsList => 'リスト表示';
+
+  @override
+  String get viewAsGrid => 'グリッド表示';
 }

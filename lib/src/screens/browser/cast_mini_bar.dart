@@ -60,6 +60,7 @@ class CastMiniBar extends StatelessWidget {
                 ),
               ),
               IconButton(
+                tooltip: isPlaying ? context.l10n.actionPause : context.l10n.actionPlay,
                 icon: Icon(
                   isPlaying ? Icons.pause : Icons.play_arrow,
                   color: cs.onPrimaryContainer,
@@ -68,6 +69,7 @@ class CastMiniBar extends StatelessWidget {
                 visualDensity: VisualDensity.compact,
               ),
               IconButton(
+                tooltip: context.l10n.actionStop,
                 icon: Icon(Icons.stop, color: cs.onPrimaryContainer),
                 onPressed: onStop,
                 visualDensity: VisualDensity.compact,

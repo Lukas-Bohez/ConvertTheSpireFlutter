@@ -1479,5 +1479,8 @@
   "podcastNoEpisodes": "이 피드에서 오디오가 있는 에피소드를 찾지 못했습니다",
   "podcastCouldNotLoad": "이 피드를 불러오지 못했습니다",
   "podcastAddAll": "모두 대기열에 추가",
-  "podcastAddNew": "새 에피소드 {count}개 추가"
+  "podcastAddNew": "새 에피소드 {count}개 추가",
+  "actionStop": "정지",
+  "viewAsList": "목록으로 보기",
+  "viewAsGrid": "격자로 보기"
 }

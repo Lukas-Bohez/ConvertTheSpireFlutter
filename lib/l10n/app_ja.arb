@@ -1479,5 +1479,8 @@
   "podcastNoEpisodes": "このフィードに音声付きのエピソードが見つかりません",
   "podcastCouldNotLoad": "このフィードを読み込めませんでした",
   "podcastAddAll": "すべてキューに追加",
-  "podcastAddNew": "新しい {count} 件のエピソードを追加"
+  "podcastAddNew": "新しい {count} 件のエピソードを追加",
+  "actionStop": "停止",
+  "viewAsList": "リスト表示",
+  "viewAsGrid": "グリッド表示"
 }

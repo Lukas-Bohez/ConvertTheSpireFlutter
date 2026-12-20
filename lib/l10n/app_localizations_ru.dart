@@ -5102,4 +5102,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String podcastAddNew(int count) {
     return 'Добавить новые выпуски: $count';
   }
+
+  @override
+  String get actionStop => 'Остановить';
+
+  @override
+  String get viewAsList => 'Показать списком';
+
+  @override
+  String get viewAsGrid => 'Показать сеткой';
 }

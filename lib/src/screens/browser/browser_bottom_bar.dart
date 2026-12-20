@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../utils/l10n.dart';
+
 /// Bottom bar for the browser with tabs count, home, and favourite toggle.
 ///
 /// Redesigned 2026-08: the bar used to be permanently on screen, taking a
@@ -62,6 +64,7 @@ class BrowserBottomBar extends StatelessWidget {
               children: [
                 // Tabs button with count badge
                 IconButton(
+                  tooltip: context.l10n.tabs,
                   icon: Stack(
                     clipBehavior: Clip.none,
                     children: [
@@ -92,11 +95,13 @@ class BrowserBottomBar extends StatelessWidget {
                 ),
                 // Home
                 IconButton(
+                  tooltip: context.l10n.tabHome,
                   icon: const Icon(Icons.home_outlined),
                   onPressed: onHome,
                 ),
                 // Favourite toggle - filled when page is bookmarked
                 IconButton(
+                  tooltip: context.l10n.addFavourites,
                   icon: Icon(
                     isFavourited ? Icons.favorite : Icons.favorite_border,
                     color: isFavourited ? Colors.red : null,
