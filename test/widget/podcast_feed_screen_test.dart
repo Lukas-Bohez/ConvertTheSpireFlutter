@@ -106,6 +106,39 @@ void main() {
     expect(added.last, ['Episode 3']);
   });
 
+  testWidgets('a saved feed shows how many episodes are new', (tester) async {
+    final library = PodcastLibrary();
+    await library.saveFeed('https://example.com/f', 'The Show');
+    await library
+        .markQueued('https://example.com/f', ['https://cdn.example.com/1.mp3']);
+    await library.saveFeed('https://example.com/never', 'Never queued');
+    var asked = <String>[];
+    await pump(tester, loader: (url) async {
+      asked.add(url.toString());
+      return feed;
+    }, onAdd: (_) async {}, library: library);
+    await tester.pumpAndSettle();
+    // Episode 2 is not queued, Episode 1 is.
+    expect(find.textContaining('The Show  +1'), findsOneWidget);
+    // A feed nothing was queued from is not counted, nor even fetched.
+    expect(find.textContaining('Never queued  +'), findsNothing);
+    expect(asked, ['https://example.com/f']);
+  });
+
+  testWidgets('a saved feed that does not answer is left without a number',
+      (tester) async {
+    final library = PodcastLibrary();
+    await library.saveFeed('https://example.com/f', 'The Show');
+    await library.markQueued('https://example.com/f', ['x']);
+    await pump(tester,
+        loader: (_) async => throw const FormatException('down'),
+        onAdd: (_) async {},
+        library: library);
+    await tester.pumpAndSettle();
+    expect(find.text('The Show'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a feed that fails says so', (tester) async {
     await pump(
       tester,
