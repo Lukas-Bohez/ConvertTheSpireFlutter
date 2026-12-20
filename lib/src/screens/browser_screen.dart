@@ -2411,7 +2411,7 @@ class _TypingDialogState extends State<_TypingDialog> {
         style: const TextStyle(color: Colors.white),
         decoration: InputDecoration(
           hintText: context.l10n.typeHere,
-          hintStyle: const TextStyle(color: Colors.white38),
+          hintStyle: const TextStyle(color: Colors.white54),
           suffixIcon: IconButton(
             icon: const Icon(Icons.arrow_forward, size: 18),
             onPressed: () => widget.onSubmit(_controller.text),
