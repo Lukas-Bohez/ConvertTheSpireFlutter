@@ -202,15 +202,18 @@ class _TorrentEngineRuntime {
 
   void _announceTrackers(String id, dt.TorrentTask task) {
     if (!_isCurrentTask(id, task)) return;
+    final declared = _torrentTrackers[id]?.toSet() ?? const <Uri>{};
     final urls = <Uri>{
-      ..._torrentTrackers[id] ?? const <Uri>[],
+      ...declared,
       ..._fallbackTrackers.map(Uri.parse),
     }.where((uri) =>
         uri.host.isNotEmpty &&
         (uri.isScheme('http') || uri.isScheme('https') || uri.isScheme('udp')));
     for (final url in urls.take(dt.TorrentTask.maxTrackers)) {
       // The tracker client owns retries and the server's announce interval.
-      task.startAnnounceUrl(url, task.metaInfo.infoHashBuffer);
+      task.startAnnounceUrl(url, task.metaInfo.infoHashBuffer,
+          preferred: declared.contains(url) &&
+              !_fallbackTrackers.contains(url.toString()));
     }
   }
 

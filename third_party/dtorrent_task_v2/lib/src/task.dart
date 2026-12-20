@@ -78,7 +78,7 @@ abstract class TorrentTask with EventsEmittable<TaskEvent> {
       proxyConfig: proxyConfig,
     );
   }
-  void startAnnounceUrl(Uri url, Uint8List infoHash);
+  void startAnnounceUrl(Uri url, Uint8List infoHash, {bool preferred = true});
   TorrentModel get metaInfo;
 
   // The name of the torrent
@@ -322,6 +322,7 @@ class _TorrentTask
       InternetAddress.fromRawAddress(Uint8List.fromList([127, 0, 0, 1]));
 
   TaskTrackers? _tracker;
+  final _fallbackAnnounceUrls = <Uri>{};
 
   scrape.ScrapeClient? _scrapeClient;
 
@@ -730,11 +731,10 @@ class _TorrentTask
   void _processTrackerPeerEvent(tracker.PeerEvent event) {
     if (state == TaskState.stopped) return;
     events.emit(TaskTrackerAnnounced());
-    final ps = event.peers;
-    if (ps.isNotEmpty) {
-      for (var url in ps) {
-        _processNewPeerFound(url, PeerSource.tracker);
-      }
+    final preferred = !_fallbackAnnounceUrls.contains(event.serverHost);
+    for (final address in event.peers) {
+      _peersManager?.addNewPeerAddress(address, PeerSource.tracker,
+          preferred: preferred);
     }
   }
 
@@ -1347,6 +1347,12 @@ class _TorrentTask
   }
 
   void _processPeerHandshake(PeerHandshakeEvent event) {
+    // Peers on the same network can share a public IP. Identify our own
+    // connection by peer ID, even when the addresses are the same.
+    if (event.remotePeerId == _peerId) {
+      unawaited(event.peer.dispose('Self connection'));
+      return;
+    }
     if (_fileManager == null) return;
 
     // In superseeding mode, don't send bitfield (masquerade as peer with no data)
@@ -1773,8 +1779,14 @@ class _TorrentTask
   }
 
   @override
-  void startAnnounceUrl(Uri url, Uint8List infoHash) {
-    if (state != TaskState.stopped) _tracker?.add(url, infoHash);
+  void startAnnounceUrl(Uri url, Uint8List infoHash, {bool preferred = true}) {
+    if (state == TaskState.stopped) return;
+    if (preferred) {
+      _fallbackAnnounceUrls.remove(url);
+    } else {
+      _fallbackAnnounceUrls.add(url);
+    }
+    _tracker?.add(url, infoHash);
   }
 
   Future<void> _bootstrapDht(DHT dht) async {

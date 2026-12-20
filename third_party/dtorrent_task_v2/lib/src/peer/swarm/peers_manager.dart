@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:dart_ipify/dart_ipify.dart';
 import 'package:dtorrent_task_v2/src/torrent/torrent_model.dart';
 import 'package:dtorrent_common/dtorrent_common.dart';
 import 'package:dtorrent_task_v2/src/peer/protocol/peer_events.dart';
@@ -44,12 +43,12 @@ class PeersManager with Holepunch, PEX, EventsEmittable<PeerEvent> {
   final Set<CompactAddress> _peersAddress = {};
 
   final Set<InternetAddress> _incomingAddress = {};
-  final _pending = <CompactAddress, (PeerSource, PeerType?)>{};
+  final _pending =
+      <CompactAddress, ({PeerSource source, PeerType? type, bool preferred})>{};
   final _recentFailures = <CompactAddress, DateTime>{};
   static const _maxConnecting = 8;
   static const _maxPending = 160;
-
-  InternetAddress? localExternalIP;
+  static const _connectTimeoutSeconds = 8;
 
   IPFilter? _ipFilter;
 
@@ -88,7 +87,6 @@ class PeersManager with Holepunch, PEX, EventsEmittable<PeerEvent> {
     IPFilter? ipFilter,
   }) {
     _ipFilter = ipFilter;
-    _init();
     // Start pex interval
     startPEX();
   }
@@ -119,14 +117,6 @@ class PeersManager with Holepunch, PEX, EventsEmittable<PeerEvent> {
 
   /// Get current proxy manager
   ProxyManager? get proxyManager => _proxyManager;
-
-  Future<void> _init() async {
-    try {
-      localExternalIP = InternetAddress.tryParse(await Ipify.ipv4());
-    } catch (e) {
-      // Do nothing
-    }
-  }
 
   /// Task is paused
   bool get isPaused => _paused;
@@ -216,7 +206,6 @@ class PeersManager with Holepunch, PEX, EventsEmittable<PeerEvent> {
   }
 
   void _hookPeer(Peer peer) {
-    if (peer.address.address == localExternalIP) return;
     if (_peerExist(peer)) return;
     _peerListeners[peer] = peer.createListener();
     // emit all peer events
@@ -231,7 +220,7 @@ class PeersManager with Holepunch, PEX, EventsEmittable<PeerEvent> {
       ..on<ExtendedEvent>((event) =>
           _processExtendedMessage(peer, event.eventName, event.data));
     _registerExtended(peer);
-    peer.connect();
+    peer.connect(_connectTimeoutSeconds);
   }
 
   ///  Add supported extensions here
@@ -259,20 +248,6 @@ class PeersManager with Holepunch, PEX, EventsEmittable<PeerEvent> {
     if (name == 'ut_pex') {
       parsePEXDatas(source, data);
     }
-    if (name == 'handshake') {
-      if (localExternalIP != null &&
-          data['yourip'] != null &&
-          (data['yourip'].length == 4 || data['yourip'].length == 16)) {
-        InternetAddress myIp;
-        try {
-          myIp = InternetAddress.fromRawAddress(data['yourip']);
-        } catch (e) {
-          return;
-        }
-        if (IGNORE_IPS.contains(myIp)) return;
-        localExternalIP = InternetAddress.fromRawAddress(data['yourip']);
-      }
-    }
   }
 
   /// Add a new peer [address] , the default [type] is `PeerType.TCP`,
@@ -284,10 +259,9 @@ class PeersManager with Holepunch, PEX, EventsEmittable<PeerEvent> {
   /// Returns whether a peer was made for it. A [socket] (an incoming
   /// connection) that is not taken is left to the caller to close.
   bool addNewPeerAddress(CompactAddress? address, PeerSource source,
-      {PeerType? type, dynamic socket}) {
+      {PeerType? type, dynamic socket, bool preferred = false}) {
     if (address == null || isDisposed) return false;
     if (IGNORE_IPS.contains(address.address)) return false;
-    if (address.address == localExternalIP) return false;
 
     // Check IP filter
     if (_ipFilter != null && _ipFilter!.isBlocked(address.address)) {
@@ -298,10 +272,21 @@ class PeersManager with Holepunch, PEX, EventsEmittable<PeerEvent> {
     if (socket == null) {
       final retryAt = _recentFailures[address];
       if (retryAt != null && DateTime.now().isBefore(retryAt)) return false;
-      if (_pending.containsKey(address) || _pending.length >= _maxPending) {
-        return false;
+      final queued = _pending[address];
+      if (queued != null && (!preferred || queued.preferred)) return false;
+      if (queued == null && _pending.length >= _maxPending) {
+        if (!preferred) return false;
+        CompactAddress? oldestFallback;
+        for (final entry in _pending.entries) {
+          if (!entry.value.preferred) {
+            oldestFallback = entry.key;
+            break;
+          }
+        }
+        if (oldestFallback == null) return false;
+        _pending.remove(oldestFallback);
       }
-      _pending[address] = (source, type);
+      _pending[address] = (source: source, type: type, preferred: preferred);
       _connectPending();
       return true;
     }
@@ -319,11 +304,16 @@ class PeersManager with Holepunch, PEX, EventsEmittable<PeerEvent> {
       final now = DateTime.now();
       CompactAddress? next;
       DateTime? earliestRetry;
-      for (final address in _pending.keys) {
+      for (final entry in _pending.entries) {
+        final address = entry.key;
         final retryAt = _recentFailures[address];
         if (retryAt == null || !now.isBefore(retryAt)) {
-          next = address;
-          break;
+          next ??= address;
+          if (entry.value.preferred) {
+            next = address;
+            break;
+          }
+          continue;
         }
         if (earliestRetry == null || retryAt.isBefore(earliestRetry)) {
           earliestRetry = retryAt;
@@ -335,7 +325,7 @@ class PeersManager with Holepunch, PEX, EventsEmittable<PeerEvent> {
         }
         return;
       }
-      final (source, type) = _pending.remove(next)!;
+      final (:source, :type, preferred: _) = _pending.remove(next)!;
       if (!_peersAddress.contains(next)) {
         _connect(next, source, type: type);
       }
@@ -467,9 +457,11 @@ class PeersManager with Holepunch, PEX, EventsEmittable<PeerEvent> {
     if (!isDisposed &&
         peer.source != PeerSource.incoming &&
         peer.remotePeerId != null &&
+        peer.remotePeerId != _localPeerId &&
         _pending.length < _maxPending &&
         event.reason != 'Making room for a different peer') {
-      _pending[peer.address] = (peer.source, peer.type);
+      _pending[peer.address] =
+          (source: peer.source, type: peer.type, preferred: true);
     }
     _activePeers.remove(peer);
     _pausedRemoteRequest.remove(peer.id);

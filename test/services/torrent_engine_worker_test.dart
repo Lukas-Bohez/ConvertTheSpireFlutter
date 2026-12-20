@@ -46,7 +46,8 @@ void main() {
     sqfliteFfiInit();
     databaseFactory = databaseFactoryFfi;
     SharedPreferences.setMockInitialValues({});
-    await SettingsService.instance.setUseDht(false);
+    await SettingsService.instance
+        .setUseDht(Platform.environment['SPIRE_TORRENT_SOAK_DHT'] == 'true');
     engine = TorrentEngineService.instance;
     addTearDown(() async {
       await engine.closeForExit();
@@ -72,7 +73,7 @@ void main() {
     final output = await Directory(p.join(root.path, 'output')).create();
     const pieceLength = 64 * 1024;
     const pieceCount = 256;
-    const name = 'test-transfer.bin';
+    final name = 'test-transfer-${p.basename(root.path)}.bin';
     final payload = Uint8List(pieceCount * pieceLength);
     for (var i = 0; i < payload.length; i++) {
       payload[i] = (i ^ (i >> 7) ^ (i >> 16)) & 255;

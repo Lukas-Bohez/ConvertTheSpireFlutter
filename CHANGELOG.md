@@ -1,12 +1,17 @@
 # Changelog
 
-## 16.4.3+1313 — Torrent downloads recover when peers disconnect
+## 16.4.3+1313 — Torrent recovery and steadier playback volume
 
 ### Fixed
 
 - Torrents keep their progress while waiting for the last pieces. When a peer reconnects or another peer has those pieces, the download continues without restarting the task.
 - Tracker timeouts and peer connection limits keep background network activity in check during long downloads, especially on slower computers.
 - Pausing, resuming, or stopping a torrent releases pending work cleanly. If the download folder stops accepting writes, the torrent pauses so you can resume it when the folder is writable again.
+
+### Improved
+
+- Volume leveling measures perceived loudness and true peaks in local files. Quiet songs with room to boost get closer to the loud ones while loud peaks keep their headroom.
+- Video controls, titles, and seek times are easier to read over bright scenes.
 
 ## 16.4.2+1312 — The app stays responsive during torrent downloads
 

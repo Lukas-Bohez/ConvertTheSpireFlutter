@@ -2445,7 +2445,8 @@ class PlayerState with ChangeNotifier {
               await _audio!.setFilePath(localPath);
             }
             if (generation != _loadGeneration) return;
-            _runOnMainThread(() => _audio!.setVolume(_audioPlayerVolume));
+            await _audio!.setVolume(_audioPlayerVolume);
+            if (_disposed || generation != _loadGeneration) return;
             duration = _audio!.duration;
             position = Duration.zero;
             if (generation != _loadGeneration) return;
@@ -3724,7 +3725,13 @@ class PlayerState with ChangeNotifier {
   static const String _volumeLevelingPrefsKey = 'player_volume_leveling';
 
   void setVolumeLeveling(bool enabled) {
+    if (volumeLeveling == enabled) return;
     volumeLeveling = enabled;
+    if (!enabled) {
+      _levelFadeTimer?.cancel();
+      _levelFadePath = null;
+      _levelFadeDb = null;
+    }
     prefs.setBool(_volumeLevelingPrefsKey, enabled);
     _applyVolume();
     if (enabled) unawaited(_ensureLoudness(currentItem));
@@ -3746,7 +3753,7 @@ class PlayerState with ChangeNotifier {
       if (cached != null) {
         _levelGainDb[item.path] = cached;
         // Leveling turned on during the song.
-        if (!wait && currentItem?.path == item.path) {
+        if (!wait && volumeLeveling && currentItem?.path == item.path) {
           _fadeLevel(item.path, item.trackGainDb ?? 0.0, cached);
         }
         return;
@@ -3757,7 +3764,7 @@ class PlayerState with ChangeNotifier {
         // What the track plays at until now: its ReplayGain tag or nothing.
         final fromDb = item.trackGainDb ?? 0.0;
         _levelGainDb[item.path] = gain;
-        if (playing && currentItem?.path == item.path) {
+        if (playing && volumeLeveling && currentItem?.path == item.path) {
           _fadeLevel(item.path, fromDb, gain);
         }
       });
@@ -5091,11 +5098,13 @@ class _VideoStageState extends State<_VideoStage> {
     _maybeScheduleRecreate(mq.size);
     final shown = _controlsShown || !state.isPlaying;
     final cs = Theme.of(context).colorScheme;
-    // White on the video, whatever the app's theme: the controls sit on a
-    // dark shade over the picture.
+    // Keep controls legible on a bright frame, regardless of the app theme.
     final dark = Theme.of(context).copyWith(
-      colorScheme:
-          ColorScheme.fromSeed(seedColor: cs.primary, brightness: Brightness.dark),
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: cs.primary,
+        brightness: Brightness.dark,
+        contrastLevel: 0.5,
+      ),
       iconTheme: const IconThemeData(color: Colors.white),
     );
 
@@ -5148,7 +5157,7 @@ class _VideoStageState extends State<_VideoStage> {
                 data: dark,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.55),
+                    color: const Color(0xB8000000),
                     borderRadius: BorderRadius.circular(24),
                   ),
                   child: Row(
@@ -5246,14 +5255,8 @@ class _VideoStageState extends State<_VideoStage> {
         : (item.title ?? p.basenameWithoutExtension(item.path));
     return Container(
       padding: EdgeInsets.fromLTRB(
-          mq.padding.left + 4, mq.padding.top + 4, mq.padding.right + 16, 24),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Colors.black.withValues(alpha: 0.7), Colors.transparent],
-        ),
-      ),
+          mq.padding.left + 4, mq.padding.top + 4, mq.padding.right + 16, 4),
+      color: const Color(0xCC000000),
       child: Row(
         children: [
           IconButton(
@@ -5286,14 +5289,8 @@ class _VideoStageState extends State<_VideoStage> {
     final narrow = mq.size.width < 600;
     return Container(
       padding: EdgeInsets.fromLTRB(
-          mq.padding.left + 4, 28, mq.padding.right + 4, mq.padding.bottom + 4),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.bottomCenter,
-          end: Alignment.topCenter,
-          colors: [Colors.black.withValues(alpha: 0.8), Colors.transparent],
-        ),
-      ),
+          mq.padding.left + 4, 8, mq.padding.right + 4, mq.padding.bottom + 4),
+      color: const Color(0xCC000000),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
