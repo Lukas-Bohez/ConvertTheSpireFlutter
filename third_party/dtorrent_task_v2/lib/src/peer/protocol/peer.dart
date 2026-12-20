@@ -1968,10 +1968,21 @@ class _TCPPeer extends Peer {
     }
   }
 
+  bool _watchingWrites = false;
+
   @override
   void sendByteMessage(List<int> bytes) {
     try {
-      _socket?.add(bytes);
+      final socket = _socket;
+      if (socket == null) return;
+      // A write to a peer that has just gone (EPIPE) does not throw here: it
+      // fails the socket's `done` future, and with nobody listening that is an
+      // uncaught error in the zone. Take the peer down instead.
+      if (!_watchingWrites) {
+        _watchingWrites = true;
+        socket.done.then<void>((_) {}, onError: (Object e) => dispose(e));
+      }
+      socket.add(bytes);
     } catch (e) {
       dispose(e);
     }

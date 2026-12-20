@@ -150,6 +150,14 @@ at about 100 MB/s, with memory flat at 62 to 91 MB and no errors.
     Checked on Windows with `test/services/torrent_file_lock_test.dart` in
     the app: a peer downloads `hostname.exe` and runs it while seeding it.
 
+15. **A peer that vanishes mid-write does not leave an uncaught error**
+    (`lib/src/peer/protocol/peer.dart`, `_TCPPeer.sendByteMessage`). A write to
+    a peer that had just disconnected (EPIPE, "Broken pipe") fails the
+    socket's `done` future rather than throwing, and with no listener that
+    surfaced as an uncaught error in the zone: it failed
+    `torrent_seeding_test.dart` now and then, and in the app it would have
+    gone to the global error handler. The peer is now disposed instead.
+
 ## Updating
 
 Replace `lib/`, `pubspec.yaml`, `CHANGELOG.md` and `LICENSE` with the new
