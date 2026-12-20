@@ -3150,5 +3150,15 @@
   "loopAroundHere": "Loop around here",
   "@loopAroundHere": {
     "description": "Seek-bar menu (long press or right click): loops the 20 seconds around the pressed moment."
-  }
+  },
+  "storageUsed": "Storage used",
+  "storageFilesCount": "{count} files",
+  "@storageFilesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "storageLargestFiles": "Largest files"
 }

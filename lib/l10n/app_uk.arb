@@ -1469,5 +1469,8 @@
   "searchSourceNeedsYtDlp": "потрібен yt-dlp",
   "searchNoSourceAnswered": "Жодне джерело не відповіло. Перевірте з'єднання та спробуйте ще раз.",
   "torrentStatusStarting": "Запуск",
-  "loopAroundHere": "Повторювати навколо цього місця"
+  "loopAroundHere": "Повторювати навколо цього місця",
+  "storageUsed": "Зайнято місця",
+  "storageFilesCount": "Файлів: {count}",
+  "storageLargestFiles": "Найбільші файли"
 }

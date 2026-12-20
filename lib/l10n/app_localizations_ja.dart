@@ -4940,4 +4940,15 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get loopAroundHere => 'この前後をループ';
+
+  @override
+  String get storageUsed => '使用中のストレージ';
+
+  @override
+  String storageFilesCount(int count) {
+    return '$count 個のファイル';
+  }
+
+  @override
+  String get storageLargestFiles => '大きいファイル';
 }

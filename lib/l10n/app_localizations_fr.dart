@@ -5121,4 +5121,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get loopAroundHere => 'Boucler autour d\'ici';
+
+  @override
+  String get storageUsed => 'Espace utilisé';
+
+  @override
+  String storageFilesCount(int count) {
+    return '$count fichiers';
+  }
+
+  @override
+  String get storageLargestFiles => 'Plus gros fichiers';
 }

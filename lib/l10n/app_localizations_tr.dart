@@ -5081,4 +5081,15 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get loopAroundHere => 'Buranın çevresini döngüye al';
+
+  @override
+  String get storageUsed => 'Kullanılan depolama';
+
+  @override
+  String storageFilesCount(int count) {
+    return '$count dosya';
+  }
+
+  @override
+  String get storageLargestFiles => 'En büyük dosyalar';
 }

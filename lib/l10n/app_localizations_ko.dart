@@ -4939,4 +4939,15 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get loopAroundHere => '여기 주변 반복';
+
+  @override
+  String get storageUsed => '사용 중인 저장 공간';
+
+  @override
+  String storageFilesCount(int count) {
+    return '파일 $count개';
+  }
+
+  @override
+  String get storageLargestFiles => '가장 큰 파일';
 }

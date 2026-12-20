@@ -4,13 +4,21 @@ import 'package:flutter/material.dart';
 import '../models/download_stats.dart';
 import '../services/ad_service.dart';
 import '../services/statistics_service.dart';
+import '../services/storage_usage.dart';
 import '../utils/l10n.dart';
 
 /// Dashboard screen showing download statistics with charts.
 class StatisticsScreen extends StatefulWidget {
   final StatisticsService statisticsService;
 
-  const StatisticsScreen({super.key, required this.statisticsService});
+  /// Folders whose files the storage card adds up.
+  final List<String> downloadDirs;
+
+  const StatisticsScreen({
+    super.key,
+    required this.statisticsService,
+    this.downloadDirs = const [],
+  });
 
   @override
   State<StatisticsScreen> createState() => _StatisticsScreenState();
@@ -24,6 +32,75 @@ class _StatisticsScreenState extends State<StatisticsScreen>
     widget.statisticsService.load().then((_) {
       if (mounted) setState(() {});
     });
+    _usage = scanStorageUsage(widget.downloadDirs);
+  }
+
+  late Future<StorageUsage> _usage;
+
+  @override
+  void didUpdateWidget(StatisticsScreen old) {
+    super.didUpdateWidget(old);
+    if (old.downloadDirs.join('\n') != widget.downloadDirs.join('\n')) {
+      _usage = scanStorageUsage(widget.downloadDirs);
+    }
+  }
+
+  Widget _buildStorageCard(ThemeData theme) {
+    final cs = theme.colorScheme;
+    return FutureBuilder<StorageUsage>(
+      future: _usage,
+      builder: (context, snapshot) {
+        final usage = snapshot.data;
+        if (usage == null || usage.fileCount == 0) {
+          return const SizedBox.shrink();
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _sectionHeader(theme, Icons.storage, context.l10n.storageUsed),
+            const SizedBox(height: 12),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(formatStorageBytes(usage.totalBytes),
+                        style: theme.textTheme.headlineSmall
+                            ?.copyWith(fontWeight: FontWeight.bold)),
+                    Text(context.l10n.storageFilesCount(usage.fileCount),
+                        style: theme.textTheme.bodyMedium
+                            ?.copyWith(color: cs.onSurfaceVariant)),
+                    const SizedBox(height: 12),
+                    Text(context.l10n.storageLargestFiles,
+                        style: theme.textTheme.titleSmall),
+                    const SizedBox(height: 4),
+                    for (final file in usage.largest)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 2),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(file.name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis),
+                            ),
+                            const SizedBox(width: 12),
+                            Text(formatStorageBytes(file.bytes),
+                                style: theme.textTheme.bodyMedium
+                                    ?.copyWith(color: cs.onSurfaceVariant)),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 24),
+          ],
+        );
+      },
+    );
   }
 
   @override
@@ -67,6 +144,9 @@ class _StatisticsScreenState extends State<StatisticsScreen>
           // -- Overview cards --------------------------------------
           _buildOverviewCards(cs, narrow),
           const SizedBox(height: 24),
+
+          // -- Storage used by the downloads -----------------------
+          _buildStorageCard(theme),
 
           // -- Downloads over time --------------------------------
           if (_stats.downloadsByDate.length > 1) ...[
