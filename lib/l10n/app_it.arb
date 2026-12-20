@@ -1484,5 +1484,19 @@
   "viewAsList": "Mostra come elenco",
   "viewAsGrid": "Mostra come griglia",
   "fadeBetweenTracks": "Dissolvenza tra i brani",
-  "fadeSecondsShort": "{seconds} s"
+  "fadeSecondsShort": "{seconds} s",
+  "looseFilesFind": "Cerca file sparsi",
+  "looseFilesTitle": "File sparsi",
+  "looseFilesNone": "Nessun file sparso trovato. Le tue cartelle sono in ordine.",
+  "looseFilesIntro": "Resti di download non completati. Non viene eliminato nulla a meno che tu non selezioni i file e confermi.",
+  "looseFilesSelectAll": "Seleziona tutto",
+  "looseFilesSelectNone": "Deseleziona tutto",
+  "looseFilesDeleteSelected": "Elimina {count} selezionati ({size})",
+  "looseFilesConfirm": "Eliminare definitivamente {count} file ({size})? L'operazione non si può annullare.",
+  "looseFilesDeleted": "{count} file eliminati",
+  "looseFilesReasonUnfinished": "Download incompleto",
+  "looseFilesReasonFragment": "Parte di un download non unita",
+  "looseFilesReasonInfo": "File informativo",
+  "looseFilesReasonCover": "Copertina isolata",
+  "looseFilesReasonEmpty": "File vuoto"
 }

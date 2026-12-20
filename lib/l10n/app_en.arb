@@ -3186,5 +3186,46 @@
         "type": "int"
       }
     }
-  }
+  },
+  "looseFilesFind": "Find loose files",
+  "looseFilesTitle": "Loose files",
+  "looseFilesNone": "No loose files found. Your folders are tidy.",
+  "looseFilesIntro": "Leftovers from downloads that did not finish. Nothing is deleted unless you tick files and confirm.",
+  "looseFilesSelectAll": "Select all",
+  "looseFilesSelectNone": "Select none",
+  "looseFilesDeleteSelected": "Delete {count} selected ({size})",
+  "@looseFilesDeleteSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "looseFilesConfirm": "Delete {count} files ({size}) for good? This cannot be undone.",
+  "@looseFilesConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "looseFilesDeleted": "{count} files deleted",
+  "@looseFilesDeleted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "looseFilesReasonUnfinished": "Unfinished download",
+  "looseFilesReasonFragment": "Part of a download that was not merged",
+  "looseFilesReasonInfo": "Info file",
+  "looseFilesReasonCover": "Loose cover image",
+  "looseFilesReasonEmpty": "Empty file"
 }

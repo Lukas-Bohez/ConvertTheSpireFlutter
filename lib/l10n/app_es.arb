@@ -1484,5 +1484,19 @@
   "viewAsList": "Ver como lista",
   "viewAsGrid": "Ver como cuadrícula",
   "fadeBetweenTracks": "Fundido entre canciones",
-  "fadeSecondsShort": "{seconds} s"
+  "fadeSecondsShort": "{seconds} s",
+  "looseFilesFind": "Buscar archivos sueltos",
+  "looseFilesTitle": "Archivos sueltos",
+  "looseFilesNone": "No se encontraron archivos sueltos. Tus carpetas están en orden.",
+  "looseFilesIntro": "Restos de descargas que no terminaron. No se borra nada a menos que marques archivos y confirmes.",
+  "looseFilesSelectAll": "Seleccionar todo",
+  "looseFilesSelectNone": "No seleccionar nada",
+  "looseFilesDeleteSelected": "Eliminar {count} seleccionados ({size})",
+  "looseFilesConfirm": "¿Eliminar {count} archivos ({size}) definitivamente? No se puede deshacer.",
+  "looseFilesDeleted": "{count} archivos eliminados",
+  "looseFilesReasonUnfinished": "Descarga sin terminar",
+  "looseFilesReasonFragment": "Parte de una descarga que no se unió",
+  "looseFilesReasonInfo": "Archivo de información",
+  "looseFilesReasonCover": "Carátula suelta",
+  "looseFilesReasonEmpty": "Archivo vacío"
 }

@@ -1484,5 +1484,19 @@
   "viewAsList": "Liste olarak göster",
   "viewAsGrid": "Izgara olarak göster",
   "fadeBetweenTracks": "Parçalar arasında geçiş",
-  "fadeSecondsShort": "{seconds} sn"
+  "fadeSecondsShort": "{seconds} sn",
+  "looseFilesFind": "Artık dosyaları bul",
+  "looseFilesTitle": "Artık dosyalar",
+  "looseFilesNone": "Artık dosya bulunamadı. Klasörleriniz düzenli.",
+  "looseFilesIntro": "Tamamlanmamış indirmelerin kalıntıları. Dosyaları işaretleyip onaylamadıkça hiçbir şey silinmez.",
+  "looseFilesSelectAll": "Tümünü seç",
+  "looseFilesSelectNone": "Seçimi kaldır",
+  "looseFilesDeleteSelected": "Seçilen {count} dosyayı sil ({size})",
+  "looseFilesConfirm": "{count} dosya ({size}) kalıcı olarak silinsin mi? Bu geri alınamaz.",
+  "looseFilesDeleted": "{count} dosya silindi",
+  "looseFilesReasonUnfinished": "Tamamlanmamış indirme",
+  "looseFilesReasonFragment": "Birleştirilmemiş indirme parçası",
+  "looseFilesReasonInfo": "Bilgi dosyası",
+  "looseFilesReasonCover": "Artık kapak resmi",
+  "looseFilesReasonEmpty": "Boş dosya"
 }

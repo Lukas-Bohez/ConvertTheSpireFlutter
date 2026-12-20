@@ -5151,4 +5151,54 @@ class AppLocalizationsIt extends AppLocalizations {
   String fadeSecondsShort(int seconds) {
     return '$seconds s';
   }
+
+  @override
+  String get looseFilesFind => 'Cerca file sparsi';
+
+  @override
+  String get looseFilesTitle => 'File sparsi';
+
+  @override
+  String get looseFilesNone =>
+      'Nessun file sparso trovato. Le tue cartelle sono in ordine.';
+
+  @override
+  String get looseFilesIntro =>
+      'Resti di download non completati. Non viene eliminato nulla a meno che tu non selezioni i file e confermi.';
+
+  @override
+  String get looseFilesSelectAll => 'Seleziona tutto';
+
+  @override
+  String get looseFilesSelectNone => 'Deseleziona tutto';
+
+  @override
+  String looseFilesDeleteSelected(int count, String size) {
+    return 'Elimina $count selezionati ($size)';
+  }
+
+  @override
+  String looseFilesConfirm(int count, String size) {
+    return 'Eliminare definitivamente $count file ($size)? L\'operazione non si può annullare.';
+  }
+
+  @override
+  String looseFilesDeleted(int count) {
+    return '$count file eliminati';
+  }
+
+  @override
+  String get looseFilesReasonUnfinished => 'Download incompleto';
+
+  @override
+  String get looseFilesReasonFragment => 'Parte di un download non unita';
+
+  @override
+  String get looseFilesReasonInfo => 'File informativo';
+
+  @override
+  String get looseFilesReasonCover => 'Copertina isolata';
+
+  @override
+  String get looseFilesReasonEmpty => 'File vuoto';
 }

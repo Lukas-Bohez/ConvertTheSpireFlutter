@@ -1484,5 +1484,19 @@
   "viewAsList": "عرض كقائمة",
   "viewAsGrid": "عرض كشبكة",
   "fadeBetweenTracks": "تلاشٍ بين المقاطع",
-  "fadeSecondsShort": "{seconds} ث"
+  "fadeSecondsShort": "{seconds} ث",
+  "looseFilesFind": "البحث عن الملفات المتبقية",
+  "looseFilesTitle": "الملفات المتبقية",
+  "looseFilesNone": "لم يتم العثور على ملفات متبقية. مجلداتك مرتبة.",
+  "looseFilesIntro": "بقايا تنزيلات لم تكتمل. لن يُحذف شيء ما لم تحدد الملفات وتؤكد.",
+  "looseFilesSelectAll": "تحديد الكل",
+  "looseFilesSelectNone": "إلغاء التحديد",
+  "looseFilesDeleteSelected": "حذف {count} ملفات محددة ({size})",
+  "looseFilesConfirm": "حذف {count} ملفات ({size}) نهائيًا؟ لا يمكن التراجع عن ذلك.",
+  "looseFilesDeleted": "تم حذف {count} ملفات",
+  "looseFilesReasonUnfinished": "تنزيل غير مكتمل",
+  "looseFilesReasonFragment": "جزء من تنزيل لم يتم دمجه",
+  "looseFilesReasonInfo": "ملف معلومات",
+  "looseFilesReasonCover": "غلاف منفصل",
+  "looseFilesReasonEmpty": "ملف فارغ"
 }

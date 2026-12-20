@@ -5141,4 +5141,55 @@ class AppLocalizationsNl extends AppLocalizations {
   String fadeSecondsShort(int seconds) {
     return '$seconds s';
   }
+
+  @override
+  String get looseFilesFind => 'Losse bestanden zoeken';
+
+  @override
+  String get looseFilesTitle => 'Losse bestanden';
+
+  @override
+  String get looseFilesNone =>
+      'Geen losse bestanden gevonden. Je mappen zijn netjes.';
+
+  @override
+  String get looseFilesIntro =>
+      'Restjes van downloads die niet af zijn. Er wordt niets verwijderd tenzij je bestanden aanvinkt en bevestigt.';
+
+  @override
+  String get looseFilesSelectAll => 'Alles selecteren';
+
+  @override
+  String get looseFilesSelectNone => 'Niets selecteren';
+
+  @override
+  String looseFilesDeleteSelected(int count, String size) {
+    return '$count geselecteerde verwijderen ($size)';
+  }
+
+  @override
+  String looseFilesConfirm(int count, String size) {
+    return '$count bestanden ($size) definitief verwijderen? Dit kan niet ongedaan worden gemaakt.';
+  }
+
+  @override
+  String looseFilesDeleted(int count) {
+    return '$count bestanden verwijderd';
+  }
+
+  @override
+  String get looseFilesReasonUnfinished => 'Onvoltooide download';
+
+  @override
+  String get looseFilesReasonFragment =>
+      'Deel van een download dat niet is samengevoegd';
+
+  @override
+  String get looseFilesReasonInfo => 'Infobestand';
+
+  @override
+  String get looseFilesReasonCover => 'Losse hoesafbeelding';
+
+  @override
+  String get looseFilesReasonEmpty => 'Leeg bestand';
 }

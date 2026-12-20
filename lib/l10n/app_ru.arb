@@ -1484,5 +1484,19 @@
   "viewAsList": "Показать списком",
   "viewAsGrid": "Показать сеткой",
   "fadeBetweenTracks": "Плавный переход между треками",
-  "fadeSecondsShort": "{seconds} с"
+  "fadeSecondsShort": "{seconds} с",
+  "looseFilesFind": "Найти лишние файлы",
+  "looseFilesTitle": "Лишние файлы",
+  "looseFilesNone": "Лишних файлов не найдено. В ваших папках порядок.",
+  "looseFilesIntro": "Остатки незавершённых загрузок. Ничего не удаляется, пока вы не отметите файлы и не подтвердите.",
+  "looseFilesSelectAll": "Выбрать все",
+  "looseFilesSelectNone": "Снять выбор",
+  "looseFilesDeleteSelected": "Удалить выбранные: {count} ({size})",
+  "looseFilesConfirm": "Удалить безвозвратно файлы: {count} ({size})? Это нельзя отменить.",
+  "looseFilesDeleted": "Удалено файлов: {count}",
+  "looseFilesReasonUnfinished": "Незавершённая загрузка",
+  "looseFilesReasonFragment": "Часть загрузки, которая не была объединена",
+  "looseFilesReasonInfo": "Информационный файл",
+  "looseFilesReasonCover": "Отдельная обложка",
+  "looseFilesReasonEmpty": "Пустой файл"
 }

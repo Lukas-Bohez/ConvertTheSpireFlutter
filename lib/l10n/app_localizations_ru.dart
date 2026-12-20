@@ -5119,4 +5119,55 @@ class AppLocalizationsRu extends AppLocalizations {
   String fadeSecondsShort(int seconds) {
     return '$seconds с';
   }
+
+  @override
+  String get looseFilesFind => 'Найти лишние файлы';
+
+  @override
+  String get looseFilesTitle => 'Лишние файлы';
+
+  @override
+  String get looseFilesNone =>
+      'Лишних файлов не найдено. В ваших папках порядок.';
+
+  @override
+  String get looseFilesIntro =>
+      'Остатки незавершённых загрузок. Ничего не удаляется, пока вы не отметите файлы и не подтвердите.';
+
+  @override
+  String get looseFilesSelectAll => 'Выбрать все';
+
+  @override
+  String get looseFilesSelectNone => 'Снять выбор';
+
+  @override
+  String looseFilesDeleteSelected(int count, String size) {
+    return 'Удалить выбранные: $count ($size)';
+  }
+
+  @override
+  String looseFilesConfirm(int count, String size) {
+    return 'Удалить безвозвратно файлы: $count ($size)? Это нельзя отменить.';
+  }
+
+  @override
+  String looseFilesDeleted(int count) {
+    return 'Удалено файлов: $count';
+  }
+
+  @override
+  String get looseFilesReasonUnfinished => 'Незавершённая загрузка';
+
+  @override
+  String get looseFilesReasonFragment =>
+      'Часть загрузки, которая не была объединена';
+
+  @override
+  String get looseFilesReasonInfo => 'Информационный файл';
+
+  @override
+  String get looseFilesReasonCover => 'Отдельная обложка';
+
+  @override
+  String get looseFilesReasonEmpty => 'Пустой файл';
 }

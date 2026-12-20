@@ -1484,5 +1484,19 @@
   "viewAsList": "Pokaż jako listę",
   "viewAsGrid": "Pokaż jako siatkę",
   "fadeBetweenTracks": "Płynne przejście między utworami",
-  "fadeSecondsShort": "{seconds} s"
+  "fadeSecondsShort": "{seconds} s",
+  "looseFilesFind": "Znajdź luźne pliki",
+  "looseFilesTitle": "Luźne pliki",
+  "looseFilesNone": "Nie znaleziono luźnych plików. Twoje foldery są uporządkowane.",
+  "looseFilesIntro": "Pozostałości po niedokończonych pobraniach. Nic nie zostanie usunięte, dopóki nie zaznaczysz plików i nie potwierdzisz.",
+  "looseFilesSelectAll": "Zaznacz wszystko",
+  "looseFilesSelectNone": "Odznacz wszystko",
+  "looseFilesDeleteSelected": "Usuń zaznaczone ({count}, {size})",
+  "looseFilesConfirm": "Trwale usunąć pliki: {count} ({size})? Tego nie można cofnąć.",
+  "looseFilesDeleted": "Usunięto plików: {count}",
+  "looseFilesReasonUnfinished": "Niedokończone pobieranie",
+  "looseFilesReasonFragment": "Część pobrania, która nie została scalona",
+  "looseFilesReasonInfo": "Plik informacyjny",
+  "looseFilesReasonCover": "Luźna okładka",
+  "looseFilesReasonEmpty": "Pusty plik"
 }

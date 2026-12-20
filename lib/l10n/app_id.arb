@@ -1484,5 +1484,19 @@
   "viewAsList": "Tampilkan sebagai daftar",
   "viewAsGrid": "Tampilkan sebagai kisi",
   "fadeBetweenTracks": "Transisi antar lagu",
-  "fadeSecondsShort": "{seconds} dtk"
+  "fadeSecondsShort": "{seconds} dtk",
+  "looseFilesFind": "Cari berkas sisa",
+  "looseFilesTitle": "Berkas sisa",
+  "looseFilesNone": "Tidak ada berkas sisa. Folder Anda rapi.",
+  "looseFilesIntro": "Sisa unduhan yang tidak selesai. Tidak ada yang dihapus kecuali Anda mencentang berkas dan mengonfirmasi.",
+  "looseFilesSelectAll": "Pilih semua",
+  "looseFilesSelectNone": "Batalkan pilihan",
+  "looseFilesDeleteSelected": "Hapus {count} yang dipilih ({size})",
+  "looseFilesConfirm": "Hapus {count} berkas ({size}) secara permanen? Tindakan ini tidak dapat dibatalkan.",
+  "looseFilesDeleted": "{count} berkas dihapus",
+  "looseFilesReasonUnfinished": "Unduhan belum selesai",
+  "looseFilesReasonFragment": "Bagian unduhan yang tidak digabung",
+  "looseFilesReasonInfo": "Berkas info",
+  "looseFilesReasonCover": "Sampul lepas",
+  "looseFilesReasonEmpty": "Berkas kosong"
 }

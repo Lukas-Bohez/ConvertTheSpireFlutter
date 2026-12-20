@@ -1484,5 +1484,19 @@
   "viewAsList": "Hiển thị dạng danh sách",
   "viewAsGrid": "Hiển thị dạng lưới",
   "fadeBetweenTracks": "Chuyển mờ giữa các bài",
-  "fadeSecondsShort": "{seconds} giây"
+  "fadeSecondsShort": "{seconds} giây",
+  "looseFilesFind": "Tìm tệp thừa",
+  "looseFilesTitle": "Tệp thừa",
+  "looseFilesNone": "Không tìm thấy tệp thừa. Thư mục của bạn gọn gàng.",
+  "looseFilesIntro": "Phần còn lại của các bản tải chưa xong. Sẽ không xóa gì trừ khi bạn chọn tệp và xác nhận.",
+  "looseFilesSelectAll": "Chọn tất cả",
+  "looseFilesSelectNone": "Bỏ chọn",
+  "looseFilesDeleteSelected": "Xóa {count} tệp đã chọn ({size})",
+  "looseFilesConfirm": "Xóa vĩnh viễn {count} tệp ({size})? Không thể hoàn tác.",
+  "looseFilesDeleted": "Đã xóa {count} tệp",
+  "looseFilesReasonUnfinished": "Bản tải chưa hoàn tất",
+  "looseFilesReasonFragment": "Phần bản tải chưa được ghép",
+  "looseFilesReasonInfo": "Tệp thông tin",
+  "looseFilesReasonCover": "Ảnh bìa lẻ",
+  "looseFilesReasonEmpty": "Tệp trống"
 }

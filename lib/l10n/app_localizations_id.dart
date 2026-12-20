@@ -5131,4 +5131,53 @@ class AppLocalizationsId extends AppLocalizations {
   String fadeSecondsShort(int seconds) {
     return '$seconds dtk';
   }
+
+  @override
+  String get looseFilesFind => 'Cari berkas sisa';
+
+  @override
+  String get looseFilesTitle => 'Berkas sisa';
+
+  @override
+  String get looseFilesNone => 'Tidak ada berkas sisa. Folder Anda rapi.';
+
+  @override
+  String get looseFilesIntro =>
+      'Sisa unduhan yang tidak selesai. Tidak ada yang dihapus kecuali Anda mencentang berkas dan mengonfirmasi.';
+
+  @override
+  String get looseFilesSelectAll => 'Pilih semua';
+
+  @override
+  String get looseFilesSelectNone => 'Batalkan pilihan';
+
+  @override
+  String looseFilesDeleteSelected(int count, String size) {
+    return 'Hapus $count yang dipilih ($size)';
+  }
+
+  @override
+  String looseFilesConfirm(int count, String size) {
+    return 'Hapus $count berkas ($size) secara permanen? Tindakan ini tidak dapat dibatalkan.';
+  }
+
+  @override
+  String looseFilesDeleted(int count) {
+    return '$count berkas dihapus';
+  }
+
+  @override
+  String get looseFilesReasonUnfinished => 'Unduhan belum selesai';
+
+  @override
+  String get looseFilesReasonFragment => 'Bagian unduhan yang tidak digabung';
+
+  @override
+  String get looseFilesReasonInfo => 'Berkas info';
+
+  @override
+  String get looseFilesReasonCover => 'Sampul lepas';
+
+  @override
+  String get looseFilesReasonEmpty => 'Berkas kosong';
 }

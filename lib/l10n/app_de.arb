@@ -1484,5 +1484,19 @@
   "viewAsList": "Als Liste anzeigen",
   "viewAsGrid": "Als Raster anzeigen",
   "fadeBetweenTracks": "Überblenden zwischen Titeln",
-  "fadeSecondsShort": "{seconds} s"
+  "fadeSecondsShort": "{seconds} s",
+  "looseFilesFind": "Lose Dateien suchen",
+  "looseFilesTitle": "Lose Dateien",
+  "looseFilesNone": "Keine losen Dateien gefunden. Deine Ordner sind aufgeräumt.",
+  "looseFilesIntro": "Reste von Downloads, die nicht fertig wurden. Es wird nichts gelöscht, solange du keine Dateien ankreuzt und bestätigst.",
+  "looseFilesSelectAll": "Alle auswählen",
+  "looseFilesSelectNone": "Keine auswählen",
+  "looseFilesDeleteSelected": "{count} ausgewählte löschen ({size})",
+  "looseFilesConfirm": "{count} Dateien ({size}) endgültig löschen? Das lässt sich nicht rückgängig machen.",
+  "looseFilesDeleted": "{count} Dateien gelöscht",
+  "looseFilesReasonUnfinished": "Unfertiger Download",
+  "looseFilesReasonFragment": "Teil eines Downloads, der nicht zusammengefügt wurde",
+  "looseFilesReasonInfo": "Infodatei",
+  "looseFilesReasonCover": "Loses Titelbild",
+  "looseFilesReasonEmpty": "Leere Datei"
 }

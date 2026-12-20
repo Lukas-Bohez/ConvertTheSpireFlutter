@@ -1484,5 +1484,19 @@
   "viewAsList": "Afficher en liste",
   "viewAsGrid": "Afficher en grille",
   "fadeBetweenTracks": "Fondu entre les titres",
-  "fadeSecondsShort": "{seconds} s"
+  "fadeSecondsShort": "{seconds} s",
+  "looseFilesFind": "Chercher les fichiers orphelins",
+  "looseFilesTitle": "Fichiers orphelins",
+  "looseFilesNone": "Aucun fichier orphelin trouvé. Vos dossiers sont en ordre.",
+  "looseFilesIntro": "Restes de téléchargements inachevés. Rien n'est supprimé tant que vous ne cochez pas de fichiers et ne confirmez pas.",
+  "looseFilesSelectAll": "Tout sélectionner",
+  "looseFilesSelectNone": "Tout désélectionner",
+  "looseFilesDeleteSelected": "Supprimer les {count} sélectionnés ({size})",
+  "looseFilesConfirm": "Supprimer définitivement {count} fichiers ({size}) ? Cette action est irréversible.",
+  "looseFilesDeleted": "{count} fichiers supprimés",
+  "looseFilesReasonUnfinished": "Téléchargement inachevé",
+  "looseFilesReasonFragment": "Partie d'un téléchargement non fusionnée",
+  "looseFilesReasonInfo": "Fichier d'informations",
+  "looseFilesReasonCover": "Pochette orpheline",
+  "looseFilesReasonEmpty": "Fichier vide"
 }

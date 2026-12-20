@@ -5114,4 +5114,55 @@ class AppLocalizationsHi extends AppLocalizations {
   String fadeSecondsShort(int seconds) {
     return '$seconds सेकंड';
   }
+
+  @override
+  String get looseFilesFind => 'बिखरी फ़ाइलें खोजें';
+
+  @override
+  String get looseFilesTitle => 'बिखरी फ़ाइलें';
+
+  @override
+  String get looseFilesNone =>
+      'कोई बिखरी फ़ाइल नहीं मिली। आपके फ़ोल्डर व्यवस्थित हैं।';
+
+  @override
+  String get looseFilesIntro =>
+      'अधूरे डाउनलोड के बचे हिस्से। जब तक आप फ़ाइलें चुनकर पुष्टि नहीं करते, कुछ नहीं हटेगा।';
+
+  @override
+  String get looseFilesSelectAll => 'सभी चुनें';
+
+  @override
+  String get looseFilesSelectNone => 'कोई नहीं चुनें';
+
+  @override
+  String looseFilesDeleteSelected(int count, String size) {
+    return 'चुनी हुई $count फ़ाइलें हटाएँ ($size)';
+  }
+
+  @override
+  String looseFilesConfirm(int count, String size) {
+    return '$count फ़ाइलें ($size) हमेशा के लिए हटाएँ? इसे वापस नहीं किया जा सकता।';
+  }
+
+  @override
+  String looseFilesDeleted(int count) {
+    return '$count फ़ाइलें हटाई गईं';
+  }
+
+  @override
+  String get looseFilesReasonUnfinished => 'अधूरा डाउनलोड';
+
+  @override
+  String get looseFilesReasonFragment =>
+      'डाउनलोड का वह हिस्सा जो जोड़ा नहीं गया';
+
+  @override
+  String get looseFilesReasonInfo => 'जानकारी फ़ाइल';
+
+  @override
+  String get looseFilesReasonCover => 'अलग कवर इमेज';
+
+  @override
+  String get looseFilesReasonEmpty => 'खाली फ़ाइल';
 }

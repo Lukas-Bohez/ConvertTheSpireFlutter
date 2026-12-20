@@ -1484,5 +1484,19 @@
   "viewAsList": "リスト表示",
   "viewAsGrid": "グリッド表示",
   "fadeBetweenTracks": "曲間のフェード",
-  "fadeSecondsShort": "{seconds} 秒"
+  "fadeSecondsShort": "{seconds} 秒",
+  "looseFilesFind": "不要なファイルを探す",
+  "looseFilesTitle": "不要なファイル",
+  "looseFilesNone": "不要なファイルは見つかりませんでした。フォルダーはきれいです。",
+  "looseFilesIntro": "完了しなかったダウンロードの残りです。ファイルにチェックを入れて確認しない限り、何も削除されません。",
+  "looseFilesSelectAll": "すべて選択",
+  "looseFilesSelectNone": "選択を解除",
+  "looseFilesDeleteSelected": "選択した{count}件を削除（{size}）",
+  "looseFilesConfirm": "{count}件のファイル（{size}）を完全に削除しますか？この操作は元に戻せません。",
+  "looseFilesDeleted": "{count}件のファイルを削除しました",
+  "looseFilesReasonUnfinished": "未完了のダウンロード",
+  "looseFilesReasonFragment": "結合されなかったダウンロードの一部",
+  "looseFilesReasonInfo": "情報ファイル",
+  "looseFilesReasonCover": "単独のカバー画像",
+  "looseFilesReasonEmpty": "空のファイル"
 }
