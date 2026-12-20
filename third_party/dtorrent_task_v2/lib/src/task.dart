@@ -20,7 +20,8 @@ import 'package:dtorrent_task_v2/src/piece/sequential_config.dart';
 import 'package:dtorrent_task_v2/src/piece/sequential_stats.dart';
 import 'package:dtorrent_task_v2/src/piece/advanced_sequential_selector.dart';
 import 'package:dtorrent_task_v2/src/task_events.dart';
-import 'package:dtorrent_tracker/dtorrent_tracker.dart';
+import 'package:dtorrent_tracker/dtorrent_tracker.dart' as tracker;
+import 'tracker/task_trackers.dart';
 import 'package:dtorrent_common/dtorrent_common.dart';
 import 'package:bittorrent_dht/bittorrent_dht.dart';
 import 'package:logging/logging.dart';
@@ -52,6 +53,12 @@ enum TaskState { running, paused, stopped }
 var _log = Logger('TorrentTask');
 
 abstract class TorrentTask with EventsEmittable<TaskEvent> {
+  static const maxTrackers = TaskTrackers.maxUrls;
+
+  String get savePath;
+  void setDhtEnabled(bool enabled);
+  void requestPieces(Peer peer, [int pieceIndex = -1]);
+  void refreshPeerSlots();
   factory TorrentTask.newTask(
     TorrentModel metaInfo,
     String savePath, [
@@ -71,7 +78,7 @@ abstract class TorrentTask with EventsEmittable<TaskEvent> {
       proxyConfig: proxyConfig,
     );
   }
-  void startAnnounceUrl(Uri url, Uint8List infoHash);
+  void startAnnounceUrl(Uri url, Uint8List infoHash, {bool preferred = true});
   TorrentModel get metaInfo;
 
   // The name of the torrent
@@ -130,7 +137,7 @@ abstract class TorrentTask with EventsEmittable<TaskEvent> {
   Future<void> startStreaming();
 
   /// Stop this task
-  Future stop();
+  Future<void> stop([bool force = false]);
 
   // Dispose task object
 
@@ -310,11 +317,12 @@ abstract class TorrentTask with EventsEmittable<TaskEvent> {
 
 class _TorrentTask
     with EventsEmittable<TaskEvent>
-    implements TorrentTask, AnnounceOptionsProvider {
+    implements TorrentTask, tracker.AnnounceOptionsProvider {
   static InternetAddress LOCAL_ADDRESS =
       InternetAddress.fromRawAddress(Uint8List.fromList([127, 0, 0, 1]));
 
-  TorrentAnnounceTracker? _tracker;
+  TaskTrackers? _tracker;
+  final _fallbackAnnounceUrls = <Uri>{};
 
   scrape.ScrapeClient? _scrapeClient;
 
@@ -325,6 +333,20 @@ class _TorrentTask
   ProxyManager? _proxyManager;
 
   DHT? _dht = DHT();
+  Future<void>? _dhtStartup;
+  Future<void>? _stopFuture;
+  final _pieceWrites = <Future<void>>{};
+  bool _completed = false;
+
+  @override
+  void setDhtEnabled(bool enabled) {
+    if (state != TaskState.stopped || _stopFuture != null) return;
+    if (enabled) {
+      _dht ??= DHT();
+    } else {
+      _dht = null;
+    }
+  }
 
   @override
   // The Dht instance
@@ -411,6 +433,8 @@ class _TorrentTask
   String get name => metaInfo.name;
 
   final String _savePath;
+  @override
+  String get savePath => _savePath;
 
   final Set<String> _peerIds = {};
 
@@ -424,7 +448,6 @@ class _TorrentTask
 
   final Set<InternetAddress> _comingIp = {};
 
-  EventsListener<TorrentAnnounceEvent>? trackerListener;
   EventsListener<peer_events.PeerEvent>? peersManagerListener;
   EventsListener<DownloadFileManagerEvent>? fileManagerListener;
   EventsListener<PieceManagerEvent>? pieceManagerListener;
@@ -493,12 +516,10 @@ class _TorrentTask
 
   String? _infoHashString;
 
-  Timer? _dhtRepeatTimer;
-
   Future<PeersManager> _init(TorrentModel model, String savePath) async {
     _lsd ??= LSD(model.infoHash, _peerId);
     _infoHashString ??= String.fromCharCodes(model.infoHashBuffer);
-    _tracker ??= TorrentAnnounceTracker(this);
+    _tracker ??= TaskTrackers(getOptions, _processTrackerPeerEvent);
     _stateFile ??= await StateFileV2.getStateFile(savePath, model);
 
     // Initialize file priority manager
@@ -693,24 +714,27 @@ class _TorrentTask
         type: type, socket: socket);
   }
 
-  void _whenTaskDownloadComplete() async {
+  Future<void> _whenTaskDownloadComplete() async {
+    if (_completed || state == TaskState.stopped) return;
+    _completed = true;
+    events.emit(AllComplete());
+    events.emit(TaskCompleted());
     await _peersManager
         ?.disposeAllSeeder('Download complete,disconnect seeder');
-    await _tracker?.complete();
-    events.emit(TaskCompleted());
+    if (state != TaskState.stopped) _tracker?.complete();
   }
 
   void _whenFileDownloadComplete(DownloadManagerFileCompleted event) {
     events.emit(TaskFileCompleted(event.file));
   }
 
-  void _processTrackerPeerEvent(AnnouncePeerEventEvent event) {
-    if (event.event == null) return;
-    var ps = event.event!.peers;
-    if (ps.isNotEmpty) {
-      for (var url in ps) {
-        _processNewPeerFound(url, PeerSource.tracker);
-      }
+  void _processTrackerPeerEvent(tracker.PeerEvent event) {
+    if (state == TaskState.stopped) return;
+    events.emit(TaskTrackerAnnounced());
+    final preferred = !_fallbackAnnounceUrls.contains(event.serverHost);
+    for (final address in event.peers) {
+      _peersManager?.addNewPeerAddress(address, PeerSource.tracker,
+          preferred: preferred);
     }
   }
 
@@ -1004,12 +1028,10 @@ class _TorrentTask
     map['uploaded'] = _stateFile!.uploaded;
     map['total_length'] = _metaInfo.length;
     // Outgoing peer:
-    trackerListener = _tracker?.createListener();
     peersManagerListener = _peersManager?.createListener();
     fileManagerListener = _fileManager?.createListener();
     pieceManagerListener = _pieceManager?.createListener();
     lsdListener = _lsd?.createListener();
-    trackerListener?.on<AnnouncePeerEventEvent>(_processTrackerPeerEvent);
 
     peersManagerListener
       ?..on<PeerAllowFast>(_processAllowFast)
@@ -1036,18 +1058,16 @@ class _TorrentTask
       ..on<SubPieceReadCompleted>((event) => _peersManager
           ?.readSubPieceComplete(event.pieceIndex, event.begin, event.block));
     pieceManagerListener
-      ?..on<PieceAccepted>((event) => processPieceAccepted(event.pieceIndex))
-      ..on<PieceRejected>((event) => null);
+      ?..on<PieceAccepted>((event) => _writePiece(event.pieceIndex))
+      ..on<PieceRejected>((event) => processPieceRejected(event.index));
     lsdListener?.on<LSDNewPeer>(_processLSDPeerEvent);
     _lsd?.port = _serverSocket?.port;
     try {
       await _lsd?.start();
     } catch (e) {
       // Ignore port conflicts for LSD (port 6771) - it's not critical for functionality
-      if (e is SocketException &&
-          (e.message.contains('Address already in use') ||
-              e.osError?.errorCode == 48)) {
-        _log.warning('LSD port 6771 is already in use, continuing without LSD');
+      if (e is SocketException) {
+        _log.warning('Local discovery unavailable', e);
       } else {
         rethrow;
       }
@@ -1055,22 +1075,29 @@ class _TorrentTask
     _dhtListener = _dht?.createListener();
     _dhtListener?.on<NewPeerEvent>(
         (event) => _processDHTPeer(event.address, event.infoHash));
-    _dht?.announce(
-        String.fromCharCodes(_metaInfo.infoHashBuffer), _serverSocket!.port);
+    if (_metaInfo.infoHashBuffer.length == 20) {
+      _dht?.announce(
+          String.fromCharCodes(_metaInfo.infoHashBuffer), _serverSocket!.port);
+    }
 
-    _dht?.bootstrap();
+    final dht = _dht;
+    if (dht != null) {
+      _dhtStartup = _bootstrapDht(dht);
+    }
 
     if (_fileManager != null && _fileManager!.isAllComplete) {
       _tracker?.complete();
     } else {
-      _tracker?.runTrackers(_metaInfo.announces, _metaInfo.infoHashBuffer,
-          event: EVENT_STARTED);
+      for (final url in _metaInfo.announces.take(TorrentTask.maxTrackers)) {
+        startAnnounceUrl(url, _metaInfo.infoHashBuffer);
+      }
     }
     events.emit(TaskStarted());
     return map;
   }
 
   void processPieceRejected(int index) {
+    if (state == TaskState.stopped) return;
     var piece = _pieceManager?[index];
     if (piece == null) return;
 
@@ -1081,7 +1108,7 @@ class _TorrentTask
     }
 
     // TODO: still need optimizing for last pieces
-    for (var peer in piece.availablePeers) {
+    for (final peer in piece.availablePeers.toList()) {
       requestPieces(peer, piece.index);
     }
   }
@@ -1132,6 +1159,17 @@ class _TorrentTask
     }
   }
 
+  void _writePiece(int index) {
+    if (state == TaskState.stopped) return;
+    final write = processPieceAccepted(index);
+    _pieceWrites.add(write);
+    unawaited(write.then<void>((_) => _pieceWrites.remove(write),
+        onError: (Object error, StackTrace stack) {
+      _pieceWrites.remove(write);
+      _log.warning('Piece write failed', error, stack);
+    }));
+  }
+
   Future<void> processPieceAccepted(int index) async {
     var piece = _pieceManager?[index];
     if (piece == null || _fileManager == null || _pieceManager == null) return;
@@ -1149,13 +1187,24 @@ class _TorrentTask
         0,
         block,
       );
+    } catch (error, stack) {
+      _log.warning('Could not write piece $index', error, stack);
+      written = false;
     } finally {
       _unwrittenBytes -= block.length;
       _resumeRequestsWaitingForDisk();
     }
 
     // The task may have stopped while the piece was written.
-    if (!written || _pieceManager == null || _fileManager == null) return;
+    if (_pieceManager == null || _fileManager == null) return;
+    if (!written) {
+      piece.retryDownload();
+      if (state != TaskState.stopped) {
+        pause();
+        events.emit(TaskWriteFailed());
+      }
+      return;
+    }
     _pieceManager!.processPieceWriteComplete(index);
     await fileManager.updateBitfield(index);
     if (_fileManager == null) return;
@@ -1169,9 +1218,8 @@ class _TorrentTask
     _flushIndicesBuffer.add(index);
     await _flushFiles(_flushIndicesBuffer);
     if (_fileManager == null) return;
-    if (fileManager.isAllComplete) {
-      events.emit(AllComplete());
-      _whenTaskDownloadComplete();
+    if (fileManager.isAllComplete && state != TaskState.stopped) {
+      unawaited(_whenTaskDownloadComplete());
 
       // Enable superseeding if it was requested but we weren't a seeder yet
       if (_superseedingEnabled &&
@@ -1198,11 +1246,11 @@ class _TorrentTask
         'Superseeding: Not sending HAVE for piece $pieceIndex (superseeding mode)');
   }
 
-  Future _flushFiles(Set<int> indices) async {
+  Future _flushFiles(Set<int> indices, {bool force = false}) async {
     if (indices.isEmpty || _fileManager == null) return;
     var piecesSize = _metaInfo.pieceLength;
     var buffer = indices.length * piecesSize;
-    if (buffer >= maxWriteBufferSize || _fileManager!.isAllComplete) {
+    if (force || buffer >= maxWriteBufferSize || _fileManager!.isAllComplete) {
       var temp = Set<int>.from(indices);
       indices.clear();
       await _fileManager?.flushFiles(temp);
@@ -1222,7 +1270,10 @@ class _TorrentTask
 
   void _processRejectRequest(PeerRejectEvent event) {
     var piece = _pieceManager?[event.index];
-    piece?.pushSubPieceLast(event.begin ~/ DEFAULT_REQUEST_LENGTH);
+    if (piece?.pushSubPieceLast(event.begin ~/ DEFAULT_REQUEST_LENGTH) ==
+        true) {
+      _wakeOtherPeers(event.peer);
+    }
   }
 
   /// Asks the peers held back by [maxUnwrittenBytes] for more, once the
@@ -1256,6 +1307,7 @@ class _TorrentTask
     for (var index in completedPieces) {
       _pieceManager![index]?.removeAvailablePeer(event.peer);
     }
+    if (bufferRequests.isNotEmpty) _wakeOtherPeers(event.peer);
   }
 
   void _pushSubPiecesBack(List<List<int>> requests) {
@@ -1295,6 +1347,12 @@ class _TorrentTask
   }
 
   void _processPeerHandshake(PeerHandshakeEvent event) {
+    // Peers on the same network can share a public IP. Identify our own
+    // connection by peer ID, even when the addresses are the same.
+    if (event.remotePeerId == _peerId) {
+      unawaited(event.peer.dispose('Self connection'));
+      return;
+    }
     if (_fileManager == null) return;
 
     // In superseeding mode, don't send bitfield (masquerade as peer with no data)
@@ -1462,36 +1520,38 @@ class _TorrentTask
         piece?.pushSubPiece(subindex);
       }
     }
-    // Wake up other possibly idle peers.
-    if (flag) {
-      for (var p in _peersManager!.activePeers) {
-        if (p != peer && p.isSleeping) {
-          // TODO: should we request from all peers ?
-          Timer.run(() => requestPieces(p));
-        }
+    if (flag) _wakeOtherPeers(peer);
+  }
+
+  void _wakeOtherPeers(Peer peer) {
+    for (final candidate in _peersManager?.activePeers ?? const <Peer>[]) {
+      if (!identical(candidate, peer) &&
+          !candidate.chokeMe &&
+          candidate.isSleeping) {
+        Timer.run(() => requestPieces(candidate));
       }
     }
   }
 
-  void requestPieces(Peer peer, [int pieceIndex = -1]) async {
-    if (_pieceManager == null || _peersManager == null) return;
+  @override
+  void requestPieces(Peer peer, [int pieceIndex = -1]) {
+    if (state == TaskState.stopped ||
+        peer.isDisposed ||
+        _pieceManager == null ||
+        _peersManager == null) {
+      return;
+    }
     if (_peersManager!.addPausedRequest(peer, pieceIndex)) return;
     if (_unwrittenBytes >= maxUnwrittenBytes) {
       _waitingForDisk[peer] = pieceIndex;
       return;
     }
-    Piece? piece;
-    if (pieceIndex != -1) {
-      // a specific piece requested
-      piece = _pieceManager![pieceIndex];
-      // if the piece is available but doesn't have available subpiece,
-      // select a different subpiece
-      if (piece != null && !piece.haveAvailableSubPiece()) {
-        piece = _pieceManager!
-            .selectPiece(peer, _pieceManager!, peer.remoteSuggestPieces);
-      }
-    } else {
-      // no specific piece requested, select one
+    var piece = _pieceManager![pieceIndex];
+    if (piece == null ||
+        piece.isCompleted ||
+        !piece.haveAvailableSubPiece() ||
+        (peer.remoteHave(piece.index) != true &&
+            !piece.containsAvailablePeer(peer))) {
       piece = _pieceManager!
           .selectPiece(peer, _pieceManager!, peer.remoteSuggestPieces);
     }
@@ -1499,13 +1559,7 @@ class _TorrentTask
     // at this point we have a piece that we know is:
     // - available in the peer
     // - have subPieces
-    if (piece == null) {
-      // If no piece available from peers, try web seed (BEP 0019)
-      if (pieceIndex != -1 && _webSeedDownloader != null) {
-        _tryDownloadPieceFromWebSeed(pieceIndex);
-      }
-      return;
-    }
+    if (piece == null) return;
 
     var subIndex = piece.popSubPiece();
     if (subIndex == null) return;
@@ -1517,28 +1571,37 @@ class _TorrentTask
     if (!peer.sendRequest(piece.index, begin, size)) {
       piece.pushSubPiece(subIndex);
     } else {
-      Timer.run(() => requestPieces(peer, pieceIndex));
+      final nextIndex = piece.index;
+      Timer.run(() => requestPieces(peer, nextIndex));
     }
   }
 
   @override
-  Future stop([bool force = false]) async {
-    await _tracker?.stop(force);
-    await _streamingServer?.stop();
-    events.emit(TaskStopped());
-    await dispose();
-  }
+  Future<void> stop([bool force = false]) => _stopFuture ??= _stop(force);
 
   @override
-  Future<void> dispose() async {
-    await _flushFiles(_flushIndicesBuffer);
+  Future<void> dispose() => stop(true);
+
+  Future<void> _stop(bool force) async {
+    state = TaskState.stopped;
+    try {
+      await _tracker?.close(notify: !force);
+    } finally {
+      events.emit(TaskStopped());
+      await _disposeResources();
+    }
+  }
+
+  Future<void> _disposeResources() async {
+    await Future.wait(
+        _pieceWrites.toList().map((write) => write.catchError((Object error) {
+              _log.warning('Piece write failed during shutdown', error);
+            })));
+    await _flushFiles(_flushIndicesBuffer, force: true);
     _flushIndicesBuffer.clear();
     // What was uploaded since the last 1 MB step.
     if (_peersManager != null) await _fileManager?.updateUpload(uploaded);
     events.dispose();
-    _dhtRepeatTimer?.cancel();
-    _dhtRepeatTimer = null;
-    trackerListener?.dispose();
     fileManagerListener?.dispose();
     peersManagerListener?.dispose();
     lsdListener?.dispose();
@@ -1547,7 +1610,6 @@ class _TorrentTask
     _progressDebouncer?.flush();
     _progressDebouncer?.dispose();
     // This is in order, first stop the tracker, then stop listening on the server socket and all peers, finally close the file system.
-    await _tracker?.dispose();
     _tracker = null;
 
     await _peersManager?.dispose();
@@ -1558,6 +1620,10 @@ class _TorrentTask
     _serverSocket = null;
     await _fileManager?.close();
     _fileManager = null;
+    _stateFile = null;
+    _pieceManager?.dispose();
+    _pieceManager = null;
+    await _dhtStartup;
     await _dht?.stop();
     _dht = null;
     _lsd?.close();
@@ -1567,7 +1633,7 @@ class _TorrentTask
     // Writes still queued when the files closed never finish.
     _waitingForDisk.clear();
     _unwrittenBytes = 0;
-    _streamingServer?.stop();
+    await _streamingServer?.stop();
 
     // Dispose web seed downloader
     _webSeedDownloader?.dispose();
@@ -1665,7 +1731,12 @@ class _TorrentTask
 
   @override
   void addDHTNode(Uri url) {
-    _dht?.addBootstrapNode(url);
+    unawaited(_addDhtNode(url));
+  }
+
+  Future<void> _addDhtNode(Uri url) async {
+    await _dhtStartup;
+    if (state != TaskState.stopped) await _dht?.addBootstrapNode(url);
   }
 
   @override
@@ -1708,12 +1779,37 @@ class _TorrentTask
   }
 
   @override
-  void startAnnounceUrl(Uri url, Uint8List infoHash) {
-    _tracker?.runTracker(url, infoHash);
+  void startAnnounceUrl(Uri url, Uint8List infoHash, {bool preferred = true}) {
+    if (state == TaskState.stopped) return;
+    if (preferred) {
+      _fallbackAnnounceUrls.remove(url);
+    } else {
+      _fallbackAnnounceUrls.add(url);
+    }
+    _tracker?.add(url, infoHash);
+  }
+
+  Future<void> _bootstrapDht(DHT dht) async {
+    try {
+      await dht.bootstrap();
+    } catch (error) {
+      _log.warning('DHT startup failed', error);
+    }
+  }
+
+  @override
+  void refreshPeerSlots() {
+    final files = _fileManager;
+    if (files != null && state == TaskState.running) {
+      _peersManager?.replaceIdlePeer(files.localHave);
+    }
   }
 
   @override
   void requestPeersFromDHT() {
+    if (state == TaskState.stopped || _metaInfo.infoHashBuffer.length != 20) {
+      return;
+    }
     _dht?.requestPeers(String.fromCharCodes(_metaInfo.infoHashBuffer));
   }
 

@@ -49,34 +49,24 @@ class _TorrentEngineRuntime {
   final Map<String, dt.TorrentTask> _tasks = {};
   final Map<String, Timer> _pollTimers = {};
   final Map<String, Timer> _scrapeTimers = {};
-  final Map<String, Timer> _healthCheckTimers = {};
-  final Map<String, Timer> _fastHealthCheckTimers = {};
-  final Map<String, Timer> _discoveryTimers = {};
   final Map<String, Timer> _progressTimers = {};
-  final Map<String, int> _peerlessCounters = {};
-  final Map<String, int> _zeroProgressCounters = {};
-  final Map<String, int> _stallRecoveryCycles = {};
-  final Set<String> _hardRecoveryInFlight = <String>{};
   final Set<String> _startingTorrentIds = <String>{};
   final _startFinished = <String, Completer<void>>{};
   final _startCancellation = <String, Completer<void>>{};
   final _stopping = <String, Future<void>>{};
-  final _recovering = <dt.TorrentTask, Future<void>>{};
+  final _rechecking = <String, Future<Map<String, dynamic>>>{};
+  final _stopAfterRecheck = <String>{};
+  final _scraping = <dt.TorrentTask>{};
+  final _lastDiscovery = <String, DateTime>{};
   bool _closing = false;
 
   /// Each torrent's own seeding limit (TorrentModel.maxSeedRatio): null for
   /// the one in Settings, 0 for none.
   final Map<String, double?> _seedRatioByTorrent = <String, double?>{};
-  final Map<String, int> _hardRestartCounts = {};
-  final Map<String, DateTime> _nextAllowedHardRestart = {};
   final Map<String, List<Uri>> _torrentTrackers = {};
   final Map<String, List<String>> _connectionLogs = {};
-  final Map<String, DateTime> _lastProgressLogTimes = {};
   final Map<String, double> _lastReportedProgressByTorrent = {};
   final Map<String, DateTime> _lastProgressChangeAtByTorrent = {};
-  final Map<String, DateTime> _lastRefreshAtByTorrent = {};
-  final Map<String, int> _lastDownloadedByTorrent = {};
-  final Map<String, int> _stagnantDownloadIntervals = {};
   final Set<String> _pausedTorrentIds = <String>{};
   final Map<String, int> _uploadedBytesByTorrent = {};
 
@@ -85,15 +75,8 @@ class _TorrentEngineRuntime {
   final Map<String, int> _uploadedOffsetByTorrent = {};
   final Map<String, int> _scrapedSeedersByTorrent = {};
   final Map<String, int> _scrapedLeechersByTorrent = {};
-  final Map<String, Map<String, int>> _trackerFailureStreakByTorrent = {};
-  final Map<String, Map<String, DateTime>> _trackerBackoffUntilByTorrent = {};
-  final Set<String> _refreshInFlight = <String>{};
   final Set<String> _forceRedownloadInFlight = <String>{};
   DateTime _lastPollingRestartAt = DateTime.fromMillisecondsSinceEpoch(0);
-  DateTime _lastPeerLogTime = DateTime.fromMillisecondsSinceEpoch(0);
-  int _peerEventsSinceLastLog = 0;
-  DateTime _lastDhtLogTime = DateTime.fromMillisecondsSinceEpoch(0);
-  int _dhtNodesSinceLastLog = 0;
 
   void _log(String torrentId, String message) {
     final logs = _connectionLogs.putIfAbsent(torrentId, () => []);
@@ -109,42 +92,10 @@ class _TorrentEngineRuntime {
     }
   }
 
-  void _logPeerEventThrottled(String label, dt.TorrentTask task) {
-    _peerEventsSinceLastLog++;
-    final now = DateTime.now();
-    if (now.difference(_lastPeerLogTime).inSeconds >= 10) {
-      _debugLog(
-        '[TorrentPeer] $label: $_peerEventsSinceLastLog event(s) in last 10s',
-      );
-      _peerEventsSinceLastLog = 0;
-      _lastPeerLogTime = now;
-    }
-  }
-
-  void _logDhtThrottled(dt.TorrentTask task) {
-    _dhtNodesSinceLastLog++;
-    final now = DateTime.now();
-    if (now.difference(_lastDhtLogTime).inSeconds >= 10) {
-      _debugLog(
-          '[TorrentDht] $_dhtNodesSinceLastLog node event(s) in last 10s');
-      _dhtNodesSinceLastLog = 0;
-      _lastDhtLogTime = now;
-    }
-  }
-
-  void _logProgressThrottled(String torrentId, dt.TorrentTask task) {
-    final now = DateTime.now();
-    final last = _lastProgressLogTimes[torrentId] ??
-        DateTime.fromMillisecondsSinceEpoch(0);
-    if (now.difference(last).inSeconds >= 5) {
-      _lastProgressLogTimes[torrentId] = now;
-    }
-  }
-
   void _recordProgressSample(String torrentId, double progress) {
     final previous = _lastReportedProgressByTorrent[torrentId];
     _lastReportedProgressByTorrent[torrentId] = progress;
-    if (previous == null || (progress - previous).abs() >= 0.00001) {
+    if (previous == null || progress != previous) {
       _lastProgressChangeAtByTorrent[torrentId] = DateTime.now();
     }
   }
@@ -182,40 +133,24 @@ class _TorrentEngineRuntime {
   }
 
   Future<void> _configureTask(dt.TorrentTask task) async {
-    // dtorrent_task_v2 applies the SOCKS5 proxy at the task layer, so the
-    // configured peer/tracker sockets share the same transport settings.
-    // CLI-level DHT/PEX mutators are not exposed in this API surface.
-    await _applyProxyConfig(task);
-    await _mapPorts(task);
-    if (settings.useDht) {
-      _addDhtBootstrapNodes(task);
-    }
-  }
-
-  Future<void> _applyProxyConfig(dt.TorrentTask task) async {
+    task.setDhtEnabled(settings.useDht);
     try {
       final proxy = await _app.proxyConfig();
-      if (proxy == null) return;
-      (task as dynamic).setProxyConfig(proxy);
+      if (proxy != null) task.setProxyConfig(proxy);
     } catch (e) {
       _debugLog('Proxy configuration skipped for torrent task: $e');
     }
   }
 
-  Future<void> _mapPorts(dt.TorrentTask task) async {
-    // This package version does not expose setPort/UPnP/NAT-PMP mutators.
-    // Allow the task to bind ports internally instead of spamming NoSuchMethod.
-    return;
-  }
-
   void _addDhtBootstrapNodes(dt.TorrentTask task) {
-    for (final endpoint in _defaultDhtBootstrapNodes) {
-      try {
-        final uri = Uri.parse('udp://$endpoint');
-        task.addDHTNode(uri);
-      } catch (_) {
-        // Ignore malformed bootstrap nodes and continue.
-      }
+    if (!settings.useDht || task.dht == null) return;
+    final nodes = <Uri>{
+      ...task.metaInfo.nodes.take(8),
+      ..._defaultDhtBootstrapNodes
+          .map((endpoint) => Uri.parse('udp://$endpoint')),
+    };
+    for (final node in nodes) {
+      task.addDHTNode(node);
     }
   }
 
@@ -265,578 +200,41 @@ class _TorrentEngineRuntime {
     );
   }
 
-  void _announceTrackers(String torrentId, dt.TorrentTask task,
-      {bool force = false}) {
-    // Run tracker announcements in background without blocking UI
-    unawaited(
-      Future(() async {
-        try {
-          final configuredTrackers = _torrentTrackers[torrentId] ?? [];
-          final seen = <String>{};
-          final allTrackers = <Uri>[
-            ...configuredTrackers.where((u) => seen.add(u.toString())),
-            ..._fallbackTrackers
-                .map(Uri.parse)
-                .where((u) => seen.add(u.toString())),
-          ];
-          final trackers = _eligibleTrackersForAnnounce(
-            torrentId,
-            allTrackers,
-            force: force,
-          );
-          if (trackers.isEmpty) {
-            _debugLog('[Trackers] No eligible trackers found for $torrentId');
-            return;
-          }
-
-          final infoHash = _taskInfoHashBytes(task);
-
-          if (infoHash == null) {
-            dynamic runtimeType;
-            try {
-              runtimeType = (task as dynamic).metaInfo?.infoHash?.runtimeType;
-            } catch (_) {
-              runtimeType = 'unknown';
-            }
-            _log(
-              torrentId,
-              'WARNING: Could not extract announce info-hash for $torrentId. Info-hash mismatch may prevent tracker peers from being returned. Try redownloading to fix the stored torrent ID.',
-            );
-            _debugLog(
-              '[Trackers] Could not extract infoHash for $torrentId (runtimeType=$runtimeType)',
-            );
-            return;
-          }
-          final infoHashBytes = infoHash;
-
-          // Announce to all trackers in parallel, ignore individual failures
-          await Future.wait(
-            trackers.map(
-              (trackerUri) => _announceUrlWithRetry(
-                task,
-                trackerUri,
-                infoHashBytes,
-                torrentId: torrentId,
-              ).catchError((e) {
-                _log(
-                  torrentId,
-                  'Tracker announce failed for $trackerUri: $e',
-                );
-              }),
-            ),
-          );
-        } catch (e) {
-          _debugLog('[Trackers] _announceTrackers error: $e');
-        }
-      }),
-    );
-  }
-
-  Future<void> _announceUrlWithRetry(
-    dt.TorrentTask task,
-    Uri url,
-    Uint8List infoHash, {
-    String? torrentId,
-    int retries = 3,
-    Duration delay = const Duration(seconds: 2),
-  }) async {
-    final effectiveTorrentId =
-        (torrentId?.isNotEmpty == true) ? torrentId! : taskIdFromTask(task);
-    for (var attempt = 1; attempt <= retries; attempt++) {
-      try {
-        await (task as dynamic).startAnnounceUrl(url, infoHash);
-        _markTrackerAnnounceSuccess(effectiveTorrentId, url);
-        return;
-      } catch (e) {
-        final msg = 'Announce URL attempt $attempt failed: $url $e';
-        if (effectiveTorrentId.isNotEmpty) _log(effectiveTorrentId, msg);
-        _debugLog('[Trackers] $msg');
-        if (attempt < retries) {
-          await Future.delayed(delay);
-        }
-      }
+  void _announceTrackers(String id, dt.TorrentTask task) {
+    if (!_isCurrentTask(id, task)) return;
+    final declared = _torrentTrackers[id]?.toSet() ?? const <Uri>{};
+    final urls = <Uri>{
+      ...declared,
+      ..._fallbackTrackers.map(Uri.parse),
+    }.where((uri) =>
+        uri.host.isNotEmpty &&
+        (uri.isScheme('http') || uri.isScheme('https') || uri.isScheme('udp')));
+    for (final url in urls.take(dt.TorrentTask.maxTrackers)) {
+      // The tracker client owns retries and the server's announce interval.
+      task.startAnnounceUrl(url, task.metaInfo.infoHashBuffer,
+          preferred: declared.contains(url) &&
+              !_fallbackTrackers.contains(url.toString()));
     }
-    _markTrackerAnnounceFailure(effectiveTorrentId, url);
-    final finalMsg = 'All announce attempts failed for $url';
-    if (effectiveTorrentId.isNotEmpty) _log(effectiveTorrentId, finalMsg);
-    _debugLog('[Trackers] $finalMsg');
-    throw StateError(finalMsg);
   }
 
-  List<Uri> _eligibleTrackersForAnnounce(
-    String torrentId,
-    List<Uri> trackers, {
-    required bool force,
-  }) {
-    if (force) return trackers;
+  bool _isCurrentTask(String id, dt.TorrentTask task) =>
+      !_closing && !_stopping.containsKey(id) && identical(_tasks[id], task);
+
+  void _discoverPeers(String id, dt.TorrentTask task) {
+    if (!_isCurrentTask(id, task) || _pausedTorrentIds.contains(id)) return;
     final now = DateTime.now();
-    final backoffs = _trackerBackoffUntilByTorrent[torrentId] ?? {};
-    return trackers.where((tracker) {
-      final until = backoffs[tracker.toString()];
-      return until == null || now.isAfter(until);
-    }).toList();
-  }
-
-  void _markTrackerAnnounceSuccess(String torrentId, Uri tracker) {
-    if (torrentId.isEmpty) return;
-    final key = tracker.toString();
-    _send(_TrackerAnnounced(torrentId, DateTime.now()));
-    _trackerFailureStreakByTorrent[torrentId]?.remove(key);
-    _trackerBackoffUntilByTorrent[torrentId]?.remove(key);
-  }
-
-  void _markTrackerAnnounceFailure(String torrentId, Uri tracker) {
-    if (torrentId.isEmpty) return;
-    final key = tracker.toString();
-    final streaks = _trackerFailureStreakByTorrent.putIfAbsent(
-      torrentId,
-      () => <String, int>{},
-    );
-    final backoffs = _trackerBackoffUntilByTorrent.putIfAbsent(
-      torrentId,
-      () => <String, DateTime>{},
-    );
-    final streak = (streaks[key] ?? 0) + 1;
-    streaks[key] = streak;
-
-    final backoffSeconds = (30 * streak).clamp(30, 5 * 60);
-    backoffs[key] = DateTime.now().add(Duration(seconds: backoffSeconds));
-  }
-
-  String taskIdFromTask(dt.TorrentTask task) {
-    for (final entry in _tasks.entries) {
-      if (identical(entry.value, task)) {
-        return entry.key;
-      }
-    }
-    return '';
-  }
-
-  Uint8List? _hexToBytes(String? hex) {
-    if (hex == null || hex.length % 2 != 0) return null;
-    final result = Uint8List(hex.length ~/ 2);
-    for (int i = 0; i < result.length; i++) {
-      result[i] = int.parse(hex.substring(i * 2, i * 2 + 2), radix: 16);
-    }
-    return result;
-  }
-
-  Uint8List? _coerceInfoHashToBytes(dynamic rawHash) {
-    if (rawHash == null) return null;
-    if (rawHash is Uint8List) return rawHash;
-    if (rawHash is List<int>) return Uint8List.fromList(rawHash);
-    if (rawHash is String) {
-      final trimmed = rawHash.trim();
-      if (RegExp(r'^[A-Fa-f0-9]{40}$').hasMatch(trimmed)) {
-        return _hexToBytes(trimmed);
-      }
-      final codeUnits = trimmed.codeUnits;
-      if (codeUnits.length == 20) {
-        return Uint8List.fromList(codeUnits);
-      }
-    }
-    return null;
-  }
-
-  Uint8List? _taskInfoHashBytes(dt.TorrentTask task) {
-    try {
-      final dynamic metaInfo = (task as dynamic).metaInfo;
-      final dynamic rawHash = metaInfo?.infoHash;
-      final hash = _coerceInfoHashToBytes(rawHash);
-      if (hash != null) return hash;
-    } catch (_) {
-      // Try fallback below.
-    }
-
-    try {
-      final rawHashBuffer = task.metaInfo.infoHashBuffer;
-      return _coerceInfoHashToBytes(rawHashBuffer);
-    } catch (_) {
-      return null;
-    }
-  }
-
-  String _bytesToHex(Uint8List bytes) {
-    final StringBuffer buf = StringBuffer();
-    for (int i = 0; i < bytes.length; i++) {
-      final b = bytes[i];
-      buf.write((b < 16 ? '0' : '') + b.toRadixString(16));
-    }
-    return buf.toString();
-  }
-
-  Future<void> _refreshConnection(String torrentId, dt.TorrentTask task) async {
-    _debugLog(
-      'Refreshing connection for $torrentId: reannounce trackers and DHT bootstrap',
-    );
-    _log(torrentId, 'Triggered force refresh.');
-
-    final trackers = _torrentTrackers[torrentId] ?? [];
-    _log(torrentId, 'Attempting to contact ${trackers.length} tracker(s).');
-
-    final infoHash = _taskInfoHashBytes(task);
-    if (infoHash == null) {
-      dynamic runtimeType;
-      try {
-        runtimeType = (task as dynamic).metaInfo?.infoHash?.runtimeType;
-      } catch (_) {
-        runtimeType = 'unknown';
-      }
-      _debugLog(
-        '[HealthCheck] Unsupported infoHash type for $torrentId: $runtimeType',
-      );
-    }
-
-    int trackerSuccesses = 0;
-    if (infoHash != null) {
-      final eligibleTrackers = _eligibleTrackersForAnnounce(
-        torrentId,
-        trackers,
-        force: true,
-      );
-      for (final url in eligibleTrackers) {
-        try {
-          await _announceUrlWithRetry(
-            task,
-            url,
-            infoHash,
-            torrentId: torrentId,
-          );
-          trackerSuccesses++;
-        } catch (e) {
-          _log(torrentId, 'Tracker $url failed: $e');
-        }
-      }
-    }
-    if (trackerSuccesses > 0) {
-      _log(
-        torrentId,
-        'Successfully announced to $trackerSuccesses tracker(s).',
-      );
-    } else if (trackers.isNotEmpty) {
-      _log(torrentId, 'All tracker announcements failed.');
-    } else {
-      _log(torrentId, 'No trackers configured for this torrent.');
-    }
-
-    _addDhtBootstrapNodes(task);
-    try {
-      for (final node in (task as dynamic).metaInfo?.nodes ?? []) {
-        if (node is Map && node['host'] != null && node['port'] != null) {
-          final host = node['host'];
-          final port = node['port'];
-          if (host is String && (port is int || port is String)) {
-            task.addDHTNode(Uri.parse('udp://$host:$port'));
-          }
-        }
-      }
-    } catch (e, st) {
-      _debugLog('Re-bootstrap DHT nodes failed: $e');
-      _debugLog(st.toString());
-    }
-  }
-
-  Future<void> _refreshConnectionIfDue(
-    String torrentId,
-    dt.TorrentTask task, {
-    Duration minInterval = const Duration(minutes: 5),
-    String reason = 'periodic_health_check',
-  }) async {
-    if (_refreshInFlight.contains(torrentId)) {
-      _log(torrentId, 'Refresh skipped ($reason): refresh already in flight.');
+    final last = _lastDiscovery[id];
+    if (last != null && now.difference(last) < const Duration(seconds: 90)) {
       return;
     }
-
-    final lastRefresh = _lastRefreshAtByTorrent[torrentId];
-    if (lastRefresh != null &&
-        DateTime.now().difference(lastRefresh) < minInterval) {
-      _log(
-        torrentId,
-        'Refresh skipped ($reason): cooldown active (${minInterval.inSeconds}s).',
-      );
-      return;
-    }
-
-    _refreshInFlight.add(torrentId);
-    _lastRefreshAtByTorrent[torrentId] = DateTime.now();
-    try {
-      await _refreshConnection(torrentId, task);
-    } finally {
-      _refreshInFlight.remove(torrentId);
-    }
+    _lastDiscovery[id] = now;
+    task.refreshPeerSlots();
+    if (settings.useDht) task.requestPeersFromDHT();
+    _announceTrackers(id, task);
   }
 
-  void _startHealthCheckTimer(String torrentId, dt.TorrentTask task) {
-    _healthCheckTimers[torrentId]?.cancel();
-    _peerlessCounters[torrentId] = 0;
-    _zeroProgressCounters[torrentId] = 0;
-    _stallRecoveryCycles[torrentId] = 0;
-    _stagnantDownloadIntervals[torrentId] = 0;
-    _lastDownloadedByTorrent[torrentId] = task.downloaded ?? 0;
-
-    _healthCheckTimers[torrentId] =
-        Timer.periodic(const Duration(seconds: 30), (
-      timer,
-    ) async {
-      try {
-        if (_pausedTorrentIds.contains(torrentId)) {
-          _peerlessCounters[torrentId] = 0;
-          _zeroProgressCounters[torrentId] = 0;
-          _stallRecoveryCycles[torrentId] = 0;
-          _stagnantDownloadIntervals[torrentId] = 0;
-          return;
-        }
-
-        if (_isTaskComplete(task)) {
-          _peerlessCounters[torrentId] = 0;
-          _zeroProgressCounters[torrentId] = 0;
-          _stallRecoveryCycles[torrentId] = 0;
-          return;
-        }
-
-        final peers = task.connectedPeersNumber;
-        final downloaded = task.downloaded ?? 0;
-        final previousDownloaded =
-            _lastDownloadedByTorrent[torrentId] ?? downloaded;
-        final downloadedDelta = downloaded - previousDownloaded;
-        _lastDownloadedByTorrent[torrentId] = downloaded;
-        if (downloadedDelta > 0) {
-          _lastProgressChangeAtByTorrent[torrentId] = DateTime.now();
-        }
-
-        final progress = task.progress;
-        final lastProgress =
-            _lastReportedProgressByTorrent[torrentId] ?? progress;
-        final progressDelta = progress - lastProgress;
-        final bool madeForwardProgress =
-            downloadedDelta > 64 * 1024 || progressDelta > 0.0001;
-
-        if (madeForwardProgress) {
-          _stagnantDownloadIntervals[torrentId] = 0;
-          _zeroProgressCounters[torrentId] = 0;
-          _stallRecoveryCycles[torrentId] = 0;
-        }
-
-        if (peers == 0) {
-          try {
-            task.requestPeersFromDHT();
-          } catch (_) {
-            // Older API surfaces may not expose this; ignore.
-          }
-          _peerlessCounters[torrentId] =
-              (_peerlessCounters[torrentId] ?? 0) + 1;
-          _log(
-            torrentId,
-            'No peers for interval, peerless count ${_peerlessCounters[torrentId]}',
-          );
-          if (_peerlessCounters[torrentId]! >= 2) {
-            _peerlessCounters[torrentId] = 0;
-            _log(
-              torrentId,
-              'Peerless intervals reached: forcing full tracker + DHT refresh.',
-            );
-            await _refreshConnection(torrentId, task);
-            _announceTrackers(torrentId, task, force: true);
-            _addDhtBootstrapNodes(task);
-            try {
-              task.requestPeersFromDHT();
-            } catch (_) {
-              // Best-effort only.
-            }
-          }
-        } else {
-          if ((_peerlessCounters[torrentId] ?? 0) > 0) {
-            _log(torrentId, 'Peers returned at $peers connections');
-          }
-          _peerlessCounters[torrentId] = 0;
-          if (!madeForwardProgress) {
-            _stagnantDownloadIntervals[torrentId] =
-                (_stagnantDownloadIntervals[torrentId] ?? 0) + 1;
-
-            if (downloaded <= 0 && progress < 0.001) {
-              _zeroProgressCounters[torrentId] =
-                  (_zeroProgressCounters[torrentId] ?? 0) + 1;
-            }
-
-            final stagnantCount = _stagnantDownloadIntervals[torrentId] ?? 0;
-            if (stagnantCount >= 6 && task.currentDownloadSpeed <= 0.5) {
-              _stagnantDownloadIntervals[torrentId] = 0;
-              _stallRecoveryCycles[torrentId] =
-                  (_stallRecoveryCycles[torrentId] ?? 0) + 1;
-              _log(
-                torrentId,
-                'Triggering stall recovery after stagnant intervals with DHT + tracker refresh.',
-              );
-              _addDhtBootstrapNodes(task);
-              try {
-                task.requestPeersFromDHT();
-              } catch (_) {
-                // Best-effort only.
-              }
-              unawaited(
-                _refreshConnectionIfDue(
-                  torrentId,
-                  task,
-                  minInterval: const Duration(seconds: 45),
-                  reason: 'stagnant_download_refresh',
-                ),
-              );
-              unawaited(_forceStateRecovery(torrentId, task));
-              _wakeIdlePeers(torrentId, task);
-            }
-          } else {
-            _stagnantDownloadIntervals[torrentId] = 0;
-          }
-        }
-
-        final currentProgress = task.progress;
-
-        // Activate faster health checks once past 90%
-        if (currentProgress >= 0.90 &&
-            !_fastHealthCheckTimers.containsKey(torrentId)) {
-          _fastHealthCheckTimers[torrentId] = Timer.periodic(
-            const Duration(seconds: 15),
-            (_) => _recordProgressSample(
-              torrentId,
-              _tasks[torrentId]?.progress ?? currentProgress,
-            ),
-          );
-          _log(
-            torrentId,
-            'Near-complete: upgraded to 15s health-check cadence.',
-          );
-        }
-
-        if (!_isTaskComplete(task) && currentProgress >= 0.95) {
-          final lastChange = _lastProgressChangeAtByTorrent[torrentId] ??
-              DateTime.fromMillisecondsSinceEpoch(0);
-          final stalledFor = DateTime.now().difference(lastChange);
-          if (stalledFor >= const Duration(seconds: 90)) {
-            _stallRecoveryCycles[torrentId] =
-                (_stallRecoveryCycles[torrentId] ?? 0) + 1;
-            final cycle = _stallRecoveryCycles[torrentId] ?? 0;
-            _log(
-              torrentId,
-              'Near-complete stall at ${(currentProgress * 100).toStringAsFixed(2)}% '
-              '(stalled ${stalledFor.inSeconds}s, cycle $cycle).',
-            );
-
-            if (cycle == 1) {
-              // Cycle 1: rebuild bitfield from disk and request missing pieces.
-              await _app.invalidateDiskSnapshot(torrentId);
-              unawaited(_app.refreshTorrentStates());
-              try {
-                task.requestPeersFromDHT();
-              } catch (_) {}
-              unawaited(
-                _refreshConnectionIfDue(
-                  torrentId,
-                  task,
-                  minInterval: const Duration(seconds: 30),
-                  reason: 'near_complete_cycle1_refresh',
-                ),
-              );
-              unawaited(_forceStateRecovery(torrentId, task));
-              _wakeIdlePeers(torrentId, task);
-            } else if (cycle == 2) {
-              // Cycle 2: retry DHT peer discovery + explicitly request missing pieces.
-              try {
-                task.requestPeersFromDHT();
-              } catch (_) {}
-              unawaited(
-                _refreshConnectionIfDue(
-                  torrentId,
-                  task,
-                  minInterval: const Duration(seconds: 30),
-                  reason: 'near_complete_cycle2_refresh',
-                ),
-              );
-              _wakeIdlePeers(torrentId, task);
-              unawaited(_forceStateRecovery(torrentId, task));
-            } else if (cycle >= 3) {
-              if (stalledFor >= const Duration(minutes: 5)) {
-                _stallRecoveryCycles[torrentId] = 0;
-                _log(
-                  torrentId,
-                  'Near-complete stall unresolved after ${stalledFor.inSeconds}s - attempting hard restart to reset piece selector state.',
-                );
-                unawaited(_hardRestartTorrent(torrentId));
-                return;
-              }
-
-              _log(
-                torrentId,
-                'Near-complete stall persists; continuing piece recovery before hard restart threshold.',
-              );
-              try {
-                task.requestPeersFromDHT();
-              } catch (_) {}
-              unawaited(
-                _refreshConnectionIfDue(
-                  torrentId,
-                  task,
-                  minInterval: const Duration(seconds: 30),
-                  reason: 'near_complete_cycle3_refresh',
-                ),
-              );
-              _wakeIdlePeers(torrentId, task);
-              unawaited(_forceStateRecovery(torrentId, task));
-            }
-          }
-        }
-      } catch (e, st) {
-        debugPrint('[HealthCheck] Error (non-fatal): $e');
-        debugPrint(st.toString());
-      }
-    });
-  }
-
-  void _kickoffPeerDiscovery(String torrentId, dt.TorrentTask task) {
-    _log(torrentId, 'Kickstarting peer discovery (DHT + trackers).');
-    _addDhtBootstrapNodes(task);
-    try {
-      task.requestPeersFromDHT();
-    } catch (_) {
-      // Best-effort only.
-    }
-    _announceTrackers(torrentId, task, force: true);
-    _startDiscoveryTimer(torrentId, task);
-  }
-
-  void _startDiscoveryTimer(String torrentId, dt.TorrentTask task) {
-    _discoveryTimers[torrentId]?.cancel();
-    final random = math.Random(torrentId.hashCode);
-    var tick = 0;
-
-    Future<void> discoveryCycle() async {
-      if (!_tasks.containsKey(torrentId)) return;
-      if (_pausedTorrentIds.contains(torrentId)) return;
-      if (_isTaskComplete(task)) return;
-
-      tick++;
-      _addDhtBootstrapNodes(task);
-      try {
-        task.requestPeersFromDHT();
-      } catch (_) {
-        // Best-effort only.
-      }
-
-      // Reannounce trackers regularly (qBittorrent-like keep-searching behavior).
-      if (tick % 2 == 0 || task.connectedPeersNumber == 0) {
-        _announceTrackers(torrentId, task, force: true);
-      }
-    }
-
-    // Stagger first announce to avoid synchronized tracker bursts.
-    Future.delayed(Duration(milliseconds: 500 + random.nextInt(2500)), () {
-      unawaited(discoveryCycle());
-    });
-
-    _discoveryTimers[torrentId] = Timer.periodic(
-      const Duration(seconds: 12),
-      (_) => unawaited(discoveryCycle()),
-    );
-  }
+  String _bytesToHex(Uint8List bytes) =>
+      bytes.map((byte) => byte.toRadixString(16).padLeft(2, '0')).join();
 
   bool isRunning(String torrentId) => _tasks.containsKey(torrentId);
 
@@ -933,37 +331,21 @@ class _TorrentEngineRuntime {
 
   Future<void> forceRefresh(String torrentId) async {
     final task = _tasks[torrentId];
-    if (task == null) {
-      debugPrint('forceRefresh: torrent not active in memory: $torrentId');
-      return;
-    }
-    await _refreshConnectionIfDue(
-      torrentId,
-      task,
-      minInterval: const Duration(seconds: 20),
-      reason: 'manual_force_refresh',
-    );
+    if (task == null) return;
+    _discoverPeers(torrentId, task);
+    _wakeIdlePeers(torrentId, task);
   }
 
   Future<void> forceTrackerReannounce(String torrentId) async {
     final task = _tasks[torrentId];
-    if (task == null) {
-      throw StateError('Torrent not active: $torrentId');
-    }
-    _announceTrackers(torrentId, task, force: true);
+    if (task == null) throw StateError('Torrent not active: $torrentId');
+    _announceTrackers(torrentId, task);
   }
 
   Future<void> forceDhtRefresh(String torrentId) async {
     final task = _tasks[torrentId];
-    if (task == null) {
-      throw StateError('Torrent not active: $torrentId');
-    }
-    _addDhtBootstrapNodes(task);
-    try {
-      task.requestPeersFromDHT();
-    } catch (_) {
-      // Best-effort only.
-    }
+    if (task == null) throw StateError('Torrent not active: $torrentId');
+    _discoverPeers(torrentId, task);
   }
 
   /// Verifies all downloaded pieces against their SHA-1 hashes.
@@ -982,96 +364,69 @@ class _TorrentEngineRuntime {
     }
   }
 
-  Future<Map<String, dynamic>> recheckTorrent(String torrentId) async {
-    final torrent = await _app.getTorrentById(torrentId);
-    if (torrent == null) throw StateError('Torrent not found: $torrentId');
+  Future<Map<String, dynamic>> recheckTorrent(String id) =>
+      _rechecking.putIfAbsent(
+          id,
+          () => _recheckTorrent(id).whenComplete(() {
+                _rechecking.remove(id);
+                _stopAfterRecheck.remove(id);
+              }));
 
-    final savePath = (torrent.filePath?.trim().isNotEmpty == true)
-        ? torrent.filePath!.trim()
-        : settings.downloadDestination.trim();
-    if (savePath.isEmpty) {
-      throw StateError('No save path for torrent $torrentId');
+  Future<Map<String, dynamic>> _recheckTorrent(String id) async {
+    final torrent = await _app.getTorrentById(id);
+    if (torrent == null) throw StateError('Torrent not found: $id');
+    final task = _tasks[id];
+    final wasPaused = _pausedTorrentIds.contains(id);
+    final model = task?.metaInfo ?? await _loadModelForDelete(torrent);
+    final savePath = task?.savePath ?? _storedDownloadDirForResume(torrent);
+    if (model == null || savePath == null) {
+      throw StateError('Torrent has no saved metadata or download directory');
     }
-
-    final task = _tasks[torrentId];
-    final wasRunning = task != null;
-    if (wasRunning) await stopTorrent(torrentId);
-
-    await _app.updateTorrentStatus(torrentId, 'rechecking');
-
+    if (task != null) await _stopTask(id);
+    await _app.updateTorrentStatus(id, 'rechecking');
     try {
-      dt.TorrentModel? dtModel;
-      if (task != null) {
-        dtModel = (task as dynamic).metaInfo as dt.TorrentModel?;
-      }
-      if (dtModel == null) {
-        // Try to parse local .torrent file if available
-        if (torrent.type == 'torrent_file' &&
-            torrent.filePath != null &&
-            _isTorrentFilePath(torrent.filePath)) {
-          dtModel = await dt.TorrentModel.parse(torrent.filePath!);
-        }
-      }
-      if (dtModel == null) {
-        throw StateError('No torrent metadata available to recheck');
-      }
-
-      // Build pieces list either from running task or construct from model
-      List<dt_piece.Piece> pieces = [];
-      if (task != null) {
-        pieces = (task as dynamic).pieceManager?.pieces?.values?.toList() ?? [];
-      } else {
-        // Taken as written so the validator reads them: built plainly, every
-        // piece was turned down unread and a recheck found nothing.
-        pieces = verifiablePieces(dtModel);
-      }
-
-      final recovery = dt.StateRecovery(dtModel, savePath, pieces);
-      await recovery.backupStateFile();
-
+      final pieces = verifiablePieces(model);
       final dir = savePath.endsWith(Platform.pathSeparator)
           ? savePath
           : '$savePath${Platform.pathSeparator}';
-      final validator = dt.FileValidator(dtModel, pieces, dir);
+      final validator = dt.FileValidator(model, pieces, dir);
       final result = await validator.validateAll();
-      // What checked out is what the task starts from: the status alone
-      // said "seeding" over a task that still thought it had nothing.
-      if (!wasRunning && result.error == null) {
-        final invalid = result.invalidPieces.toSet();
-        final state = await dt.StateFileV2.getStateFile(dir, dtModel);
+      if (result.error != null) throw StateError(result.error!);
+      final invalid = result.invalidPieces.toSet();
+      final state = await dt.StateFileV2.getStateFile(savePath, model);
+      try {
         for (var i = 0; i < pieces.length; i++) {
           await state.updateBitfield(i, !invalid.contains(i));
         }
+      } finally {
         await state.close();
       }
-
-      if (result.isValid) {
-        await _app.updateTorrentStatus(torrentId, 'seeding');
+      await _app.invalidateDiskSnapshot(id);
+      await _app.resetProgressTracking(id);
+      if (task != null && !wasPaused && !_stopAfterRecheck.contains(id)) {
+        await _startTorrent(id, destinationPath: savePath);
       } else {
-        await _app.updateTorrentStatus(
-          torrentId,
-          'downloading',
-        );
+        await _app.updateTorrentStatus(id, 'paused');
       }
-
-      if (wasRunning) await startTorrent(torrentId, destinationPath: savePath);
-
       return {
-        'validPieces':
-            result.totalBytes - result.invalidPieces.length, // approximate
-        'invalidPieces': result.invalidPieces.length,
-        'isValid': result.isValid,
+        'validPieces': pieces.length - invalid.length,
+        'invalidPieces': invalid.length,
+        'isValid': result.isValid
       };
     } catch (e) {
-      await _app.updateTorrentStatus(
-        torrentId,
-        'error_recheck_failed',
-      );
+      await _app.updateTorrentStatus(id, 'error_recheck_failed');
       rethrow;
     }
   }
 
   Future<void> startTorrent(String torrentId, {String? destinationPath}) async {
+    final recheck = _rechecking[torrentId];
+    if (recheck != null) await recheck;
+    await _startTorrent(torrentId, destinationPath: destinationPath);
+  }
+
+  Future<void> _startTorrent(String torrentId,
+      {String? destinationPath}) async {
     final stopping = _stopping[torrentId];
     if (stopping != null) await stopping;
     if (_closing) throw StateError('Torrent engine is closing');
@@ -1158,85 +513,6 @@ class _TorrentEngineRuntime {
     if (_closing || _startCancellation[id]?.isCompleted == true) {
       throw TorrentStartCancelled(id);
     }
-  }
-
-  /// Attach DHT event listeners to a task BEFORE task.start() is called
-  /// This ensures DHT events that fire during startup are captured
-  void _attachDhtListeners(String torrentId, dt.TorrentTask task) {
-    final dht = task.dht;
-    if (dht == null) return;
-
-    final dhtListener = dht.createListener();
-    dhtListener.on<NewPeerEvent>((event) {
-      _logDhtThrottled(task);
-      try {
-        task.addPeer(event.address, dt.PeerSource.dht, type: dt.PeerType.TCP);
-      } catch (_) {
-        // Keep trying below.
-      }
-      try {
-        task.addPeer(event.address, dt.PeerSource.dht, type: dt.PeerType.UTP);
-      } catch (_) {
-        // Best-effort only.
-      }
-      try {
-        task.addPeer(event.address, dt.PeerSource.dht);
-      } catch (_) {
-        _logPeerEventThrottled('dht peer add failed', task);
-      }
-    });
-
-    final krpc = dht.krpc;
-    if (krpc == null) return;
-    krpc.createListener().on<AnnouncePeerResponseEvent>((event) {
-      _logDhtThrottled(task);
-
-      // Try adding direct announce peer from event.address:event.port
-      final address = event.address;
-      final port = event.port;
-      try {
-        final caddr = CompactAddress(address, port);
-        task.addPeer(caddr, dt.PeerSource.dht);
-        _logPeerEventThrottled('peer update', task);
-      } catch (_) {
-        _logPeerEventThrottled('dht direct peer add failed', task);
-      }
-
-      final data = event.data;
-      if (data is Map) {
-        final values = data['values'];
-        final peersField = data['peers'] ?? values;
-        if (peersField is Iterable) {
-          for (final peer in peersField) {
-            try {
-              CompactAddress? caddr;
-              if (peer is CompactAddress) {
-                caddr = peer;
-              } else if (peer is List<int>) {
-                if (peer.length == 6) {
-                  caddr = CompactAddress.parseIPv4Address(peer);
-                } else if (peer.length == 18) {
-                  caddr = CompactAddress.parseIPv6Address(peer);
-                }
-              } else if (peer is String) {
-                final bytes = peer.codeUnits;
-                if (bytes.length == 6) {
-                  caddr = CompactAddress.parseIPv4Address(bytes);
-                } else if (bytes.length == 18) {
-                  caddr = CompactAddress.parseIPv6Address(bytes);
-                }
-              }
-              if (caddr != null) {
-                task.addPeer(caddr, dt.PeerSource.dht);
-                _logPeerEventThrottled('peer update', task);
-              }
-            } catch (_) {
-              _logPeerEventThrottled('dht peer add failed', task);
-            }
-          }
-        }
-      }
-    });
   }
 
   Future<void> _startFromFile(
@@ -1334,29 +610,6 @@ class _TorrentEngineRuntime {
       ...dtModel.announces.map<Uri>((u) => Uri.parse(u.toString())),
       ...InfoHash.magnetTrackers(torrent.magnetLink ?? '').map(Uri.parse),
     }.toList();
-    _startHealthCheckTimer(torrent.id, task);
-
-    // Attach DHT listeners BEFORE starting task to capture all events
-    _attachDhtListeners(torrent.id, task);
-
-    // Task configuration (port/NAT) already applied in _configureTask.
-    // Backup existing state file before starting the task and attempt recovery
-    try {
-      final savePath = saveDir;
-      if (savePath.isNotEmpty) {
-        try {
-          final preRecovery = dt.StateRecovery(dtModel, savePath, []);
-          final backupOk = await preRecovery.backupStateFile();
-          if (!backupOk) {
-            debugPrint(
-              'State file backup failed (non-fatal) for ${torrent.id}',
-            );
-          }
-        } catch (e) {
-          debugPrint('State backup step failed (non-fatal): $e');
-        }
-      }
-    } catch (_) {}
 
     late final Map<dynamic, dynamic> startup;
     try {
@@ -1367,6 +620,11 @@ class _TorrentEngineRuntime {
         'task.start() failed: $e\n${st.toString().split('\n').take(5).join('\n')}',
       );
       debugPrint('[TorrentEngine] startFromFile failed for ${torrent.id}: $e');
+      try {
+        await task.stop(true);
+      } catch (cleanupError) {
+        _log(torrent.id, 'Cleanup after failed start: $cleanupError');
+      }
       _cleanup(torrent.id);
       await _app.updateTorrentStatus(
         torrent.id,
@@ -1376,43 +634,15 @@ class _TorrentEngineRuntime {
     }
     _forceAllFilesNormalPriority(task);
     unawaited(_hideBtStateFilesOnWindows(saveDir, torrentId: torrent.id));
-    _kickoffPeerDiscovery(torrent.id, task);
-    // After starting the task, attempt recovery using the task's piece list
-    try {
-      final savePath = saveDir;
-      if (savePath.isNotEmpty) {
-        try {
-          final pieces =
-              (task as dynamic).pieceManager?.pieces?.values?.toList() ?? [];
-          final recovery = dt.StateRecovery(dtModel, savePath, pieces);
-          await recovery.recoverStateFile();
-          unawaited(
-            _hideBtStateFilesOnWindows(savePath, torrentId: torrent.id),
-          );
-        } catch (e) {
-          debugPrint('State recovery failed (non-fatal): $e');
-        }
-      }
-    } catch (_) {}
     _startUploadCount(torrent, startup['uploaded'] as int?);
 
     if (_pausedTorrentIds.contains(torrent.id)) {
       task.pause();
-    } else {
-      _ensureTaskRunningMode(torrent.id, task);
     }
 
     _startProgressTimer(torrent.id, task);
-
-    // DHT bootstrap
-    try {
-      for (final node in dtModel.nodes) {
-        task.addDHTNode(node);
-      }
-    } catch (e, st) {
-      debugPrint('DHT node addition error for torrent ${torrent.id}: $e');
-      debugPrint(st.toString());
-    }
+    _announceTrackers(torrent.id, task);
+    _addDhtBootstrapNodes(task);
 
     _startPollTimer(torrent.id, task);
     _startScrapeTimer(torrent.id, task);
@@ -1423,14 +653,22 @@ class _TorrentEngineRuntime {
     await _app.updateTorrentStatus(torrent.id, status);
   }
 
-  /// Every 5 s while the task runs: log progress and wake idle peers.
-  void _startProgressTimer(String torrentId, dt.TorrentTask task) {
-    _progressTimers[torrentId]?.cancel();
-    _progressTimers[torrentId] = Timer.periodic(const Duration(seconds: 5), (
-      _,
-    ) {
-      _logProgressThrottled(torrentId, task);
-      _wakeIdlePeers(torrentId, task);
+  void _startProgressTimer(String id, dt.TorrentTask task) {
+    _progressTimers[id]?.cancel();
+    _lastProgressChangeAtByTorrent[id] = DateTime.now();
+    _progressTimers[id] = Timer.periodic(const Duration(seconds: 5), (_) {
+      if (!_isCurrentTask(id, task) ||
+          _pausedTorrentIds.contains(id) ||
+          _isTaskComplete(task)) {
+        return;
+      }
+      _wakeIdlePeers(id, task);
+      final idleFor =
+          DateTime.now().difference(_lastProgressChangeAtByTorrent[id]!);
+      if (task.connectedPeersNumber == 0 ||
+          idleFor >= const Duration(seconds: 30)) {
+        _discoverPeers(id, task);
+      }
     });
   }
 
@@ -1699,10 +937,6 @@ class _TorrentEngineRuntime {
           .where((u) => u.toString().isNotEmpty),
       ...dtModel.announces.map<Uri>((u) => Uri.parse(u.toString())),
     ];
-    _startHealthCheckTimer(torrent.id, task);
-
-    // Attach DHT listeners BEFORE starting task to capture all events
-    _attachDhtListeners(torrent.id, task);
 
     // Start task in background without blocking UI
     try {
@@ -1717,6 +951,11 @@ class _TorrentEngineRuntime {
       );
       debugPrint(
           '[TorrentEngine] startFromMagnet failed for ${torrent.id}: $e');
+      try {
+        await task.stop(true);
+      } catch (cleanupError) {
+        _log(torrent.id, 'Cleanup after failed start: $cleanupError');
+      }
       _cleanup(torrent.id);
       await _app.updateTorrentStatus(
         torrent.id,
@@ -1730,21 +969,11 @@ class _TorrentEngineRuntime {
       // metadata, but do not start downloading behind the user's back.
       task.pause();
       await _app.updateTorrentStatus(torrent.id, 'paused');
-    } else {
-      // Ensure tasks are running
-      try {
-        (task as dynamic).resume();
-      } catch (_) {}
-      try {
-        (task as dynamic).unpause();
-      } catch (_) {}
-      _ensureTaskRunningMode(torrent.id, task);
     }
 
     _startProgressTimer(torrent.id, task);
-
-    // Announce to trackers in background without blocking UI
-    _kickoffPeerDiscovery(torrent.id, task);
+    _announceTrackers(torrent.id, task);
+    _addDhtBootstrapNodes(task);
 
     // Hand off peers from the metadata fetch so the download starts at once.
     for (final peer in metadataPeers) {
@@ -1757,16 +986,6 @@ class _TorrentEngineRuntime {
 
     // Also add explicit peers declared in x.pe magnet params when available.
     _addExplicitMagnetPeers(sourceMagnet, task);
-
-    // DHT bootstrap
-    try {
-      for (final node in dtModel.nodes) {
-        task.addDHTNode(node);
-      }
-    } catch (e, st) {
-      debugPrint('DHT node addition error for torrent ${torrent.id}: $e');
-      debugPrint(st.toString());
-    }
 
     final status = _pausedTorrentIds.contains(torrent.id)
         ? 'paused'
@@ -2023,32 +1242,6 @@ class _TorrentEngineRuntime {
     return null;
   }
 
-  bool _hasAllPiecesComplete(dt.TorrentTask task) {
-    try {
-      final dynamic t = task;
-      final piecesMap = t.pieceManager?.pieces as Map?;
-      if (piecesMap == null || piecesMap.isEmpty) {
-        // Never trust an empty piece map as complete; this can happen with
-        // partially initialized or invalid state files and leads to fake
-        // seeding with empty output folders.
-        return false;
-      }
-
-      for (final entry in piecesMap.entries) {
-        final isComplete =
-            (entry.value.isCompletelyDownloaded as bool?) ?? false;
-        if (!isComplete) {
-          return false;
-        }
-      }
-      return true;
-    } catch (_) {
-      // Treat unknown/errored inspection as incomplete to avoid recursive
-      // completion checks that can break startup flow.
-      return false;
-    }
-  }
-
   /// Asks every idle peer for blocks again.
   ///
   /// dtorrent_task_v2 only asks a peer for more blocks when something happens
@@ -2063,7 +1256,10 @@ class _TorrentEngineRuntime {
   /// This replaces a call to TorrentTask.requestPiece, which does not exist:
   /// it threw (and was ignored) once for every missing piece.
   void _wakeIdlePeers(String torrentId, dt.TorrentTask task) {
-    if (_pausedTorrentIds.contains(torrentId)) return;
+    if (!_isCurrentTask(torrentId, task) ||
+        _pausedTorrentIds.contains(torrentId)) {
+      return;
+    }
     if (_isTaskComplete(task)) return;
     final peers = task.activePeers?.toList();
     if (peers == null || peers.isEmpty) return;
@@ -2071,14 +1267,7 @@ class _TorrentEngineRuntime {
       // A peer that is choking us refuses requests, and a busy one asks for
       // more by itself as its blocks arrive.
       if (peer.isDisposed || peer.chokeMe || !peer.isSleeping) continue;
-      try {
-        (task as dynamic).requestPieces(peer);
-      } catch (e) {
-        // requestPieces is public on the task but not in the TorrentTask
-        // interface, so a library update could drop it.
-        _debugLog('[Peers] Could not wake idle peer for $torrentId: $e');
-        return;
-      }
+      task.requestPieces(peer);
     }
   }
 
@@ -2087,163 +1276,59 @@ class _TorrentEngineRuntime {
       ..on<dt.StateFileUpdated>((_) {
         _emitStats(torrentId, task);
       })
-      ..on<dt.TaskCompleted>((_) async {
-        _emitStats(torrentId, task);
-        try {
-          final dynamic fm = task.fileManager;
-          if (fm != null) {
-            final files = fm.files as List? ?? [];
-            for (final file in files) {
-              try {
-                await (file as dynamic).releaseWriteHandle();
-              } catch (_) {}
-            }
-          }
-        } catch (e) {
-          debugPrint(
-              'TaskCompleted: write handle release failed (non-fatal): $e');
+      ..on<dt.TaskTrackerAnnounced>((_) {
+        if (_isCurrentTask(torrentId, task)) {
+          _send(_TrackerAnnounced(torrentId, DateTime.now()));
         }
-
-        final hasOutput = await _verifyOutputExists(torrentId, task);
-        if (!hasOutput) {
-          await _app.updateTorrentStatus(
-            torrentId,
-            'error_missing_output',
-          );
-          return;
-        }
-
-        await _app.updateTorrentStatus(
-          torrentId,
-          'rechecking',
-        );
-
-        unawaited(_verifyCompletionIntegrityDeferred(torrentId, task));
       })
-      ..on<dt.TaskStopped>((_) {
-        _cleanup(torrentId);
-      });
+      ..on<dt.TaskWriteFailed>((_) {
+        if (_isCurrentTask(torrentId, task)) {
+          _log(torrentId,
+              'Download paused because a piece could not be written.');
+          pauseTorrent(torrentId);
+        }
+      })
+      ..on<dt.TaskCompleted>((_) => _finishDownload(torrentId, task));
   }
 
-  /// Deferred background verification that doesn't block completion.
-  /// Runs after TaskCompleted is marked and promotes the torrent to seeding only
-  /// after disk hashes are validated.
-  Future<void> _verifyCompletionIntegrityDeferred(
-    String torrentId,
-    dt.TorrentTask task,
-  ) async {
+  Future<void> _finishDownload(String id, dt.TorrentTask task) async {
+    if (!_isCurrentTask(id, task)) return;
     try {
-      // Skip if task is no longer active (user stopped/deleted it)
-      if (!_tasks.containsKey(torrentId) || _tasks[torrentId] != task) {
+      final hasOutput = await _verifyOutputExists(task);
+      if (!_isCurrentTask(id, task)) return;
+      if (!hasOutput) {
+        await _app.updateTorrentStatus(id, 'error_missing_output');
         return;
       }
-
-      // Defer this 2 seconds to let file writes complete and handles to close
-      await Future.delayed(const Duration(seconds: 2));
-
-      // Double-check task still exists
-      if (!_tasks.containsKey(torrentId) || _tasks[torrentId] != task) {
-        return;
+      _emitStats(id, task);
+      await _app.updateTorrentStatus(
+          id, _pausedTorrentIds.contains(id) ? 'paused' : 'seeding');
+      await _app.invalidateDiskSnapshot(id);
+      final torrent = await _app.getTorrentById(id);
+      if (torrent != null && _isCurrentTask(id, task)) {
+        await _app.showDownloadComplete(torrent.name);
       }
-
-      // Run full disk validation. If pieces are missing/corrupt, the recovery path
-      // will push the torrent back to downloading and request missing pieces.
-      final fileManagerComplete = task.fileManager?.isAllComplete ?? false;
-      _log(
-        torrentId,
-        'Deferred completion check: fileManager.isAllComplete=$fileManagerComplete; running disk validation',
-      );
-
-      await _forceStateRecoveryWithTimeout(
-        torrentId,
-        task,
-        const Duration(seconds: 45),
-      );
-
-      if (_tasks[torrentId] == task && _hasAllPiecesComplete(task)) {
-        _log(torrentId,
-            'Verification finished: all pieces complete, entering seeding mode.');
-        await _app.updateTorrentStatus(torrentId, 'seeding');
-      } else if (_tasks[torrentId] == task) {
-        _log(
-          torrentId,
-          'Verification found missing/corrupt pieces; continuing download and requesting missing pieces.',
-        );
-        _wakeIdlePeers(torrentId, task);
-        _ensureTaskRunningMode(torrentId, task);
-        await _app.updateTorrentStatus(torrentId, 'downloading');
-      }
-
-      _log(torrentId, 'Deferred verification complete.');
     } catch (e) {
-      debugPrint('[DeferredVerification] $torrentId: $e');
-      // Non-fatal  -  torrent already marked complete by task engine.
+      _log(id, 'Completion update failed: $e');
     }
   }
 
-  /// StateRecovery with timeout to prevent hanging on Android I/O.
-  Future<void> _forceStateRecoveryWithTimeout(
-    String torrentId,
-    dt.TorrentTask task,
-    Duration timeout,
-  ) async {
-    try {
-      await _forceStateRecovery(torrentId, task).timeout(
-        timeout,
-        onTimeout: () {
-          _log(
-            torrentId,
-            'State recovery timed out after ${timeout.inSeconds}s. '
-            'Skipping re-download requests.',
-          );
-        },
-      );
-    } catch (e) {
-      debugPrint('[StateRecoveryTimeout] $torrentId: $e');
-    }
-  }
-
-  Future<bool> _verifyOutputExists(
-    String torrentId,
-    dt.TorrentTask task,
-  ) async {
-    final torrent = await _app.getTorrentById(torrentId);
-    final outputPath = torrent?.filePath;
-    if (outputPath == null || outputPath.trim().isEmpty) {
-      return false;
-    }
-
-    final saveDir = outputPath.trim();
-    final expectedFiles = task.metaInfo.files;
-    if (expectedFiles.isEmpty) {
-      return false;
-    }
-
-    var expectedBytes = 0;
-    var existingBytes = 0;
-    for (final file in expectedFiles) {
-      expectedBytes += file.length;
-      final relativePath = file.path.replaceAll('/', Platform.pathSeparator);
-      final fullPath = p.join(saveDir, relativePath);
-      final diskType = await FileSystemEntity.type(
-        fullPath,
-        followLinks: false,
-      );
-      if (diskType != FileSystemEntityType.file) {
-        continue;
-      }
+  Future<bool> _verifyOutputExists(dt.TorrentTask task) async {
+    for (final file in task.metaInfo.files) {
+      if (file.length == 0) continue;
+      final path = p.join(
+          task.savePath, file.path.replaceAll('/', Platform.pathSeparator));
       try {
-        existingBytes += await File(fullPath).length();
-      } catch (_) {
-        // Ignore unreadable files in output validation.
+        if (await FileSystemEntity.type(path, followLinks: false) !=
+                FileSystemEntityType.file ||
+            await File(path).length() < file.length) {
+          return false;
+        }
+      } on FileSystemException {
+        return false;
       }
     }
-
-    if (expectedBytes <= 0) {
-      return false;
-    }
-
-    return existingBytes >= (expectedBytes * 0.98).round();
+    return task.metaInfo.files.isNotEmpty;
   }
 
   void _startPollTimer(String torrentId, dt.TorrentTask task) {
@@ -2284,7 +1369,7 @@ class _TorrentEngineRuntime {
   }
 
   void _emitStats(String torrentId, dt.TorrentTask task) {
-    if (_tasks[torrentId] != task) return;
+    if (!_isCurrentTask(torrentId, task)) return;
     final isPaused = _pausedTorrentIds.contains(torrentId);
     final downloaded = task.downloaded ?? 0;
     final uploaded = _uploadedTotal(torrentId, task);
@@ -2442,9 +1527,10 @@ class _TorrentEngineRuntime {
   }
 
   Future<void> _doScrape(String torrentId, dt.TorrentTask task) async {
+    if (!_isCurrentTask(torrentId, task) || !_scraping.add(task)) return;
     try {
       final result = await task.scrapeTracker();
-      if (!result.isSuccess) return;
+      if (!result.isSuccess || !_isCurrentTask(torrentId, task)) return;
       final stats = result.getStatsForInfoHash(task.metaInfo.infoHash);
       if (stats == null) return;
       final existing = await _app.getTorrentById(torrentId);
@@ -2456,19 +1542,13 @@ class _TorrentEngineRuntime {
       _scrapedLeechersByTorrent[torrentId] = stats.incomplete;
     } catch (_) {
       // Best-effort  -  scrape must never crash the engine.
+    } finally {
+      _scraping.remove(task);
     }
   }
 
   // ─────────────────────────────────────────────────────────────────────────
   // Disk-based state recovery
-  // ─────────────────────────────────────────────────────────────────────────
-
-  /// Rebuilds the in-memory bitfield by reading actual bytes from disk and
-  /// SHA-1 validating every piece. Called when a torrent stalls near
-  /// completion  -  fixes the cache-desync bug in Bitfield.completedPieces
-  /// that causes GTA IV / large multi-file torrents to freeze at 99.x%.
-  // ─────────────────────────────────────────────────────────────────────────
-  // Platform helpers
   // ─────────────────────────────────────────────────────────────────────────
 
   /// Mark a file as hidden on Windows so .bt.state files don't confuse users.
@@ -2484,235 +1564,9 @@ class _TorrentEngineRuntime {
     ]).catchError((_) => ProcessResult(0, 1, '', ''));
   }
 
-  Future<void> _forceStateRecovery(
-    String torrentId,
-    dt.TorrentTask task,
-  ) =>
-      _recovering.putIfAbsent(
-        task,
-        () => _recoverState(torrentId, task).whenComplete(() {
-          _recovering.remove(task);
-        }),
-      );
-
-  // Health checks and manual verification can request recovery together.
-  // Share one scan to avoid concurrent reads and writes to the same state file.
-  Future<void> _recoverState(
-    String torrentId,
-    dt.TorrentTask task,
-  ) async {
-    try {
-      _log(
-        torrentId,
-        'Starting disk-based state recovery (bitfield rebuild)...',
-      );
-      final dynamic t = task;
-      String savePath = '';
-      try {
-        savePath = (t.savePath as String?) ?? '';
-      } catch (_) {}
-      if (savePath.isEmpty) {
-        // Fallback: read filePath from the persisted torrent record
-        final torrent = await _app.getTorrentById(torrentId);
-        savePath = torrent?.filePath?.trim() ?? '';
-      }
-      if (savePath.isEmpty) {
-        _log(
-          torrentId,
-          'StateRecovery skipped: could not determine save path.',
-        );
-        return;
-      }
-
-      // Verify save directory is accessible before attempting validation.
-      // This prevents crashes on Android when directory is inaccessible.
-      final saveDir = Directory(savePath);
-      if (!await saveDir.exists()) {
-        _log(
-          torrentId,
-          'StateRecovery skipped: save directory does not exist: $savePath',
-        );
-        return;
-      }
-
-      final dtModel = task.metaInfo;
-      List<dt_piece.Piece> pieces = [];
-      try {
-        final raw = t.pieceManager?.pieces?.values?.toList() ?? [];
-        pieces = raw.cast<dt_piece.Piece>();
-      } catch (_) {}
-
-      final recovery = dt.StateRecovery(dtModel, savePath, pieces);
-      final result = await recovery.recoverStateFile();
-      if (_tasks[torrentId] != task || _stopping.containsKey(torrentId)) return;
-
-      if (result == null) {
-        _log(
-          torrentId,
-          'StateRecovery returned null  -  some pieces may need re-download.',
-        );
-        _wakeIdlePeers(torrentId, task);
-        _ensureTaskRunningMode(torrentId, task);
-        await _app.updateTorrentStatus(
-          torrentId,
-          'downloading',
-        );
-        return;
-      }
-
-      final total = result.bitfield.piecesNum;
-      final completed = result.bitfield.completedPieces.length;
-      _log(
-        torrentId,
-        'StateRecovery: $completed / $total pieces verified on disk.',
-      );
-
-      if (total > 0 && completed >= total) {
-        // Every piece is on disk and hash-verified  -  mark complete
-        _log(torrentId, 'All pieces confirmed on disk  -  marking seeding.');
-        await _app.updateTorrentStatus(torrentId, 'seeding');
-        await _app.invalidateDiskSnapshot(torrentId);
-        unawaited(_app.refreshTorrentStates());
-        final torrent = await _app.getTorrentById(torrentId);
-        if (torrent != null) {
-          try {
-            await _app.showDownloadComplete(
-              torrent.name,
-            );
-          } catch (e) {
-            debugPrint('Notification suppressed (non-fatal): $e');
-          }
-        }
-        // Cancel fast health check  -  no longer needed
-        _fastHealthCheckTimers.remove(torrentId)?.cancel();
-      } else if (total > 0) {
-        final missing = total - completed;
-        _log(torrentId,
-            '$missing pieces still missing  -  continuing download.');
-
-        var requeued = 0;
-        try {
-          final piecesMap = t.pieceManager?.pieces as Map?;
-          if (piecesMap != null && piecesMap.isNotEmpty) {
-            for (final entry in piecesMap.entries) {
-              final piece = entry.value;
-              final isComplete = (piece.isCompletelyWritten as bool?) ?? false;
-              final isDownloading =
-                  (piece.isCompletelyDownloaded as bool?) ?? false;
-              if (!isComplete && !isDownloading) {
-                try {
-                  t.processPieceRejected(entry.key);
-                  requeued++;
-                } catch (_) {
-                  // Best-effort per-piece requeue.
-                }
-              }
-            }
-          }
-        } catch (e) {
-          _log(torrentId, 'Could not re-queue missing pieces (non-fatal): $e');
-        }
-
-        if (requeued > 0) {
-          _log(torrentId,
-              'Explicitly re-queued $requeued missing piece(s) for download.');
-        }
-
-        if (missing > 0 && missing <= 3) {
-          _log(torrentId,
-              'Last $missing piece(s) missing  -  force-announcing all trackers.');
-          _announceTrackers(torrentId, task, force: true);
-          try {
-            task.requestPeersFromDHT();
-          } catch (_) {
-            // Best-effort only.
-          }
-        }
-
-        _wakeIdlePeers(torrentId, task);
-        _ensureTaskRunningMode(torrentId, task);
-        await _app.updateTorrentStatus(
-          torrentId,
-          'downloading',
-        );
-      }
-    } catch (e, st) {
-      _log(torrentId, 'StateRecovery error (non-fatal): $e');
-      debugPrint('[StateRecovery] $torrentId: $e\n$st');
-    }
-  }
-
-  /// Public entry point for the "Verify files" UI button.
+  /// Explicit file verification closes the writer before changing resume data.
   Future<void> forceStateRecovery(String torrentId) async {
-    final task = _tasks[torrentId];
-    if (task == null) {
-      throw StateError(
-        'Torrent $torrentId is not currently active. '
-        'Resume it first, then verify.',
-      );
-    }
-    await _forceStateRecovery(torrentId, task);
-  }
-
-  Future<void> _hardRestartTorrent(String torrentId) async {
-    if (_hardRecoveryInFlight.contains(torrentId)) return;
-
-    final restartCount = _hardRestartCounts[torrentId] ?? 0;
-    if (restartCount >= 3) {
-      _log(
-        torrentId,
-        'Max hard restarts reached. Keeping torrent active and falling back to discovery refresh only.',
-      );
-      final task = _tasks[torrentId];
-      if (task != null) {
-        unawaited(
-          _refreshConnectionIfDue(
-            torrentId,
-            task,
-            minInterval: const Duration(seconds: 45),
-            reason: 'hard_restart_limit_reached',
-          ),
-        );
-      }
-      return;
-    }
-
-    final nextAllowed = _nextAllowedHardRestart[torrentId];
-    if (nextAllowed != null && DateTime.now().isBefore(nextAllowed)) {
-      _log(
-        torrentId,
-        'Hard restart deferred until $nextAllowed due to backoff.',
-      );
-      return;
-    }
-
-    final backoffMinutes = <int>[0, 10, 30][restartCount];
-    _nextAllowedHardRestart[torrentId] = DateTime.now().add(
-      Duration(minutes: backoffMinutes),
-    );
-    _hardRestartCounts[torrentId] = restartCount + 1;
-
-    _hardRecoveryInFlight.add(torrentId);
-    try {
-      _log(torrentId, 'Hard restart #${restartCount + 1} of 3 starting.');
-      final torrent = await _app.getTorrentById(torrentId);
-      await stopTorrent(torrentId);
-      await Future.delayed(const Duration(seconds: 1));
-
-      final storedDownloadDir =
-          torrent == null ? null : _storedDownloadDirForResume(torrent);
-      final configured = settings.downloadDestination.trim();
-      await startTorrent(
-        torrentId,
-        destinationPath:
-            storedDownloadDir ?? (configured.isEmpty ? null : configured),
-      );
-      _log(torrentId, 'Hard restart complete.');
-    } catch (e) {
-      _log(torrentId, 'Hard restart failed: $e');
-    } finally {
-      _hardRecoveryInFlight.remove(torrentId);
-    }
+    await recheckTorrent(torrentId);
   }
 
   Future<void> _hideBtStateFilesOnWindows(
@@ -2975,49 +1829,34 @@ class _TorrentEngineRuntime {
   void _cleanup(String torrentId) {
     _pollTimers.remove(torrentId)?.cancel();
     _scrapeTimers.remove(torrentId)?.cancel();
-    _healthCheckTimers.remove(torrentId)?.cancel();
-    _fastHealthCheckTimers.remove(torrentId)?.cancel();
-    _discoveryTimers.remove(torrentId)?.cancel();
     _progressTimers.remove(torrentId)?.cancel();
+    _lastDiscovery.remove(torrentId);
+    _torrentTrackers.remove(torrentId);
     _uploadedBytesByTorrent.remove(torrentId);
     _uploadedOffsetByTorrent.remove(torrentId);
-    _zeroProgressCounters.remove(torrentId);
-    _peerlessCounters.remove(torrentId);
-    _stallRecoveryCycles.remove(torrentId);
-    _hardRecoveryInFlight.remove(torrentId);
     _scrapedSeedersByTorrent.remove(torrentId);
     _scrapedLeechersByTorrent.remove(torrentId);
     _lastReportedProgressByTorrent.remove(torrentId);
     _lastProgressChangeAtByTorrent.remove(torrentId);
-    _lastRefreshAtByTorrent.remove(torrentId);
-    _refreshInFlight.remove(torrentId);
-    _lastDownloadedByTorrent.remove(torrentId);
-    _stagnantDownloadIntervals.remove(torrentId);
     _pausedTorrentIds.remove(torrentId);
     _tasks.remove(torrentId);
     _publishActivity(torrentId);
   }
 
-  Future<void> _releaseTaskFileHandles(String torrentId) async {
-    final task = _tasks[torrentId];
-    if (task == null) return;
-    try {
-      final dynamic fm = (task as dynamic).fileManager;
-      if (fm == null) return;
-      final files = fm.files as List? ?? [];
-      for (final file in files) {
-        try {
-          await (file as dynamic).releaseWriteHandle();
-        } catch (_) {
-          // Best-effort cleanup only.
-        }
+  Future<void> stopTorrent(String id) async {
+    final recheck = _rechecking[id];
+    if (recheck != null) {
+      _stopAfterRecheck.add(id);
+      try {
+        await recheck;
+      } catch (_) {
+        // Stop the task even if verification failed.
       }
-    } catch (e) {
-      debugPrint('releaseTaskFileHandles failed for $torrentId: $e');
     }
+    await _stopTask(id);
   }
 
-  Future<void> stopTorrent(String torrentId) => _stopping.putIfAbsent(
+  Future<void> _stopTask(String torrentId) => _stopping.putIfAbsent(
         torrentId,
         () => _stopTorrent(torrentId).whenComplete(() {
           _stopping.remove(torrentId);
@@ -3037,8 +1876,7 @@ class _TorrentEngineRuntime {
     final task = _tasks[torrentId];
     if (task != null) {
       try {
-        await task.stop();
-        await _releaseTaskFileHandles(torrentId);
+        await task.stop(true);
       } catch (e) {
         debugPrint('stopTorrent: task stop failed (non-fatal): $e');
       }
@@ -3109,8 +1947,8 @@ class _TorrentEngineRuntime {
     _pausedTorrentIds.remove(torrentId);
     _publishActivity(torrentId);
     task?.resume();
+    if (task != null) _wakeIdlePeers(torrentId, task);
     if (task != null) {
-      _ensureTaskRunningMode(torrentId, task);
       _emitStats(torrentId, task);
     }
     final status =
@@ -3186,55 +2024,9 @@ class _TorrentEngineRuntime {
     return path;
   }
 
-  bool _isTaskComplete(dt.TorrentTask task) {
-    final totalLength = task.metaInfo.length ?? task.metaInfo.totalSize;
-    final downloaded = task.downloaded ?? 0;
-    final progress = task.progress;
-
-    // Guard against false-positive completion from stale/empty state.
-    // If nothing was downloaded for a non-empty torrent, it is not complete.
-    if (totalLength > 0 && downloaded <= 0 && progress < 0.9999) {
-      return false;
-    }
-
-    try {
-      final dynamicTask = task as dynamic;
-      final isAllComplete = dynamicTask.fileManager?.isAllComplete as bool?;
-      if (isAllComplete == true) {
-        // Require corroborating evidence before trusting the all-complete flag.
-        final hasPieceEvidence = _hasAllPiecesComplete(task);
-        if (hasPieceEvidence || downloaded > 0 || progress >= 0.9999) {
-          return true;
-        }
-        return false;
-      }
-    } catch (_) {
-      // Fall through to conservative incomplete result below.
-    }
-
-    if (_hasAllPiecesComplete(task)) {
-      return true;
-    }
-
-    // Do NOT mark complete from downloaded/progress counters alone.
-    // Those counters can temporarily reach 100% while piece validity is still pending,
-    // which can surface as videos that play the beginning then skip large gaps.
-    return false;
-  }
-
-  void _ensureTaskRunningMode(String torrentId, dt.TorrentTask task) {
-    if (_isTaskComplete(task)) {
-      return;
-    }
-    if (_pausedTorrentIds.contains(torrentId)) {
-      return;
-    }
-    try {
-      (task as dynamic).download();
-    } catch (_) {
-      // Older API surfaces may not expose download().
-    }
-  }
+  bool _isTaskComplete(dt.TorrentTask task) =>
+      (task.metaInfo.length ?? task.metaInfo.totalSize) > 0 &&
+      (task.fileManager?.isAllComplete ?? false);
 
   void pauseAll() {
     for (final id in {..._tasks.keys, ..._startingTorrentIds}) {
@@ -3269,7 +2061,7 @@ class _TorrentEngineRuntime {
     final tasks = _tasks.values.toList();
     await Future.wait(tasks.map((task) async {
       try {
-        await task.stop();
+        await task.stop(true);
       } catch (e) {
         debugPrint('closeForExit: a torrent did not close cleanly: $e');
       }

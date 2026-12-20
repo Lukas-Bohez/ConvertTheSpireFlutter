@@ -5,7 +5,7 @@ description: >-
   All-in-one media app: download from 1800+ sites, convert 27+ formats,
   play, cast to DLNA/UPnP, and download torrents.
 publish_to: 'none'
-version: 16.4.2+1312
+version: 16.4.3+1313
 
 environment:
   sdk: ">=3.0.0 <4.0.0"
@@ -107,6 +107,12 @@ dependencies:
   mime: any
   characters: any
   printing: ^5.14.3
+
+dependency_overrides:
+  # See third_party/bittorrent_dht/README.md for the routing-queue fix.
+  bittorrent_dht:
+    path: third_party/bittorrent_dht
+
 flutter:
   generate: true
   uses-material-design: true

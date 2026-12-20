@@ -26,13 +26,13 @@ class Piece {
   final Set<Peer> _availablePeers = <Peer>{};
   Set<Peer> get availablePeers => _availablePeers;
 
-  late Queue<int> _subPiecesQueue;
+  Queue<int>? _subPiecesQueue;
 
   // pieces that are in memory
   final Set<int> _inMemorySubPieces = <int>{};
 
   // pieces that were written to disk
-  final Set<int> _onDiskSubPieces = <int>{};
+  bool _onDisk = false;
 
   final int _subPiecesCount;
 
@@ -40,9 +40,6 @@ class Piece {
   // Last piece may have a different length
   final int _subPieceSize;
   int get subPieceSize => _subPieceSize;
-
-  late final int _lastSubPieceSize =
-      byteLength - (_subPieceSize * (_subPiecesCount - 1));
 
   bool _flushed = false;
 
@@ -61,87 +58,48 @@ class Piece {
     if (requestLength > DEFAULT_REQUEST_LENGTH) {
       throw Exception('Request length should smaller than 16kb');
     }
-    _subPiecesQueue =
-        Queue.from(List.generate(_subPiecesCount, (index) => index));
-    if (isComplete) {
-      _flushed = true;
-      _onDiskSubPieces.addAll(_subPiecesQueue);
-    }
+    _onDisk = isComplete;
+    _flushed = isComplete;
   }
 
   void init() {
-    if (flushed) return;
+    if (flushed || isDisposed) return;
     _block ??= Uint8List(byteLength);
   }
 
-  int calculateLastDownloadedByte(int start) {
-    // TODO: Does this work if the requested start is inside the lastpiece?
-    // TODO: Simplify and refactor
-
-    var subPieces =
-        {...subPieceQueue, ..._inMemorySubPieces, ..._onDiskSubPieces}.toList();
-    subPieces.sort();
-
-    var startSubpiece = ((start - offset - 1) ~/ _subPieceSize);
-
-    var lastByte = start;
-    var firstAdded = false;
-    for (var subPiece in subPieces.skip(startSubpiece)) {
-      if (_onDiskSubPieces.contains(subPiece)) {
-        if (subPiece == subPiecesCount - 1) {
-          // last piece may have different size
-
-          if (firstAdded) {
-            lastByte = (offset + (subPiece + 1) * _lastSubPieceSize);
-          } else {
-            lastByte += _lastSubPieceSize;
-          }
-        } else {
-          if (firstAdded) {
-            lastByte = (offset + (subPiece + 1) * _subPieceSize);
-          } else {
-            lastByte += _subPieceSize;
-          }
-        }
-
-        firstAdded = true;
-      } else {
-        break;
-      }
-    }
-    return lastByte;
-  }
+  int calculateLastDownloadedByte(int start) => _onDisk ? end : start;
 
   bool get isDownloading {
     if (subPiecesCount == 0) return false;
     if (isCompletelyDownloaded) return false;
     if (isCompleted) return false;
-    return _subPiecesQueue.isNotEmpty;
+    return haveAvailableSubPiece();
   }
 
-  Queue<int> get subPieceQueue => _subPiecesQueue;
+  Queue<int> get subPieceQueue => _subPiecesQueue ??= Queue.of(
+        _onDisk ? const <int>[] : Iterable<int>.generate(_subPiecesCount),
+      );
 
   double get completed {
     if (subPiecesCount == 0) return 0;
-    return _onDiskSubPieces.length / subPiecesCount;
+    return _onDisk ? 1 : 0;
   }
 
   bool haveAvailableSubPiece() {
-    if (_subPiecesCount == 0) return false;
-    return _subPiecesQueue.isNotEmpty;
+    return availableSubPieceCount > 0;
   }
 
   int get availablePeersCount => _availablePeers.length;
 
   int get availableSubPieceCount {
-    if (_subPiecesCount == 0) return 0;
-    return _subPiecesQueue.length;
+    if (_onDisk || isDisposed) return 0;
+    return _subPiecesQueue?.length ?? _subPiecesCount;
   }
   // means the pieces are completely validated and on the disk.
 
   bool get isCompletelyWritten {
     if (subPiecesCount == 0) return false;
-    return _onDiskSubPieces.length == subPiecesCount;
+    return _onDisk;
   }
 
   // means the pieces are completely in memory but not validated or written to disk
@@ -163,14 +121,14 @@ class Piece {
     init();
     _block?.setRange(begin, begin + block.length, block);
     var subindex = begin ~/ DEFAULT_REQUEST_LENGTH;
-    _subPiecesQueue.remove(subindex);
+    subPieceQueue.remove(subindex);
     return _inMemorySubPieces.add(subindex);
   }
 
   bool writeComplete() {
-    _onDiskSubPieces.addAll(_inMemorySubPieces);
+    _onDisk = true;
     _inMemorySubPieces.clear();
-    subPieceQueue.clear();
+    _subPiecesQueue = null;
     clearAvailablePeer();
     return true;
   }
@@ -193,7 +151,7 @@ class Piece {
   }
 
   bool addAvailablePeer(Peer peer) {
-    return _availablePeers.add(peer);
+    return !isCompleted && _availablePeers.add(peer);
   }
 
   bool removeAvailablePeer(Peer peer) {
@@ -210,9 +168,10 @@ class Piece {
   }
 
   bool pushSubPiece(int subIndex) {
-    if (subPieceQueue.contains(subIndex) ||
-        _inMemorySubPieces.contains(subIndex) ||
-        _onDiskSubPieces.contains(subIndex)) {
+    if (_onDisk ||
+        isDisposed ||
+        subPieceQueue.contains(subIndex) ||
+        _inMemorySubPieces.contains(subIndex)) {
       return false;
     }
     subPieceQueue.addFirst(subIndex);
@@ -225,9 +184,10 @@ class Piece {
   }
 
   bool pushSubPieceLast(int index) {
-    if (subPieceQueue.contains(index) ||
-        _inMemorySubPieces.contains(index) ||
-        _onDiskSubPieces.contains(index)) {
+    if (_onDisk ||
+        isDisposed ||
+        subPieceQueue.contains(index) ||
+        _inMemorySubPieces.contains(index)) {
       return false;
     }
     subPieceQueue.addLast(index);
@@ -237,7 +197,6 @@ class Piece {
   bool pushSubPieceBack(int index) {
     if (subPieceQueue.contains(index)) return false;
     _inMemorySubPieces.remove(index);
-    _onDiskSubPieces.remove(index);
     subPieceQueue.addLast(index);
     return true;
   }
@@ -336,6 +295,14 @@ class Piece {
     return flushed;
   }
 
+  void retryDownload() {
+    _onDisk = false;
+    _flushed = false;
+    _inMemorySubPieces.clear();
+    _subPiecesQueue = null;
+    _block = null;
+  }
+
   bool _disposed = false;
 
   bool get isDisposed => _disposed;
@@ -345,7 +312,8 @@ class Piece {
     _disposed = true;
     _availablePeers.clear();
     _inMemorySubPieces.clear();
-    _onDiskSubPieces.clear();
+    _subPiecesQueue = null;
+    _block = null;
   }
 
   @override

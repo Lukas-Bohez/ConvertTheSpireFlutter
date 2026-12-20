@@ -5,7 +5,6 @@ import 'dart:isolate';
 import 'dart:math' as math;
 
 import 'package:b_encode_decode/b_encode_decode.dart';
-import 'package:bittorrent_dht/bittorrent_dht.dart';
 import 'package:convert_the_spire_reborn/src/services/app_data_location.dart';
 import 'package:convert_the_spire_reborn/src/services/network_proxy_service.dart';
 import 'package:convert_the_spire_reborn/src/vault/bittorrent/bencode.dart'
@@ -22,7 +21,6 @@ import 'package:convert_the_spire_reborn/src/vault/services/torrent_file_export.
 import 'package:convert_the_spire_reborn/src/vault/services/torrent_service.dart';
 import 'package:dtorrent_common/dtorrent_common.dart';
 import 'package:dtorrent_task_v2/dtorrent_task_v2.dart' as dt;
-import 'package:dtorrent_task_v2/src/piece/piece.dart' as dt_piece;
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -181,6 +179,7 @@ class TorrentEngineService {
     if (!isRunning(id)) return const [];
     return _call(_TorrentCommand.relativePaths, id);
   }
+
   Future<TorrentContentDeletion?> deleteTorrentContent(String id) =>
       _call(_TorrentCommand.deleteContent, id);
   Future<Uint8List?> torrentFileFor(String id) =>

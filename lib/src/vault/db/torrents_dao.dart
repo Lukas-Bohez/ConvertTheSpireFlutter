@@ -57,6 +57,20 @@ class TorrentsDao {
     await db.update('torrents', values, where: 'id = ?', whereArgs: [id]);
   }
 
+  Future<void> updateFieldsIfStatus(
+    String id,
+    String? expectedStatus,
+    Map<String, Object?> values,
+  ) async {
+    final db = await _db;
+    await db.update(
+      'torrents',
+      values,
+      where: 'id = ? AND status IS ?',
+      whereArgs: [id, expectedStatus],
+    );
+  }
+
   Future<void> deleteTorrent(String id) async {
     final db = await _db;
     await db.delete('torrents', where: 'id = ?', whereArgs: [id]);
