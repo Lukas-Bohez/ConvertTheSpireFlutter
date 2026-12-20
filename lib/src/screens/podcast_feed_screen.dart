@@ -44,12 +44,38 @@ class _PodcastFeedScreenState extends State<PodcastFeedScreen> {
   @override
   void initState() {
     super.initState();
-    _refreshSaved();
+    _refreshSaved().then((_) => _checkSavedFeeds());
   }
 
   Future<void> _refreshSaved() async {
     final saved = await widget.library?.feeds() ?? const <SavedPodcast>[];
     if (mounted) setState(() => _saved = saved);
+  }
+
+  /// New episodes per saved feed, shown as "+3" on its chip.
+  final Map<String, int> _newCounts = {};
+
+  /// Looks at the feeds opened before (a few at a time, the newest first)
+  /// for episodes that were not queued yet. Only feeds something was queued
+  /// from count: for the others everything would be "new". Nothing is
+  /// downloaded; a feed that does not answer is just left without a number.
+  Future<void> _checkSavedFeeds() async {
+    final library = widget.library;
+    if (library == null) return;
+    for (final feed in _saved.take(8)) {
+      if (!mounted) return;
+      try {
+        final queued = await library.queued(feed.url);
+        if (queued.isEmpty) continue;
+        final loaded = await widget.loader(Uri.parse(feed.url));
+        final fresh =
+            loaded.episodes.where((e) => !queued.contains(e.url)).length;
+        if (!mounted) return;
+        setState(() => _newCounts[feed.url] = fresh);
+      } catch (_) {
+        // Offline or a dead feed: no number.
+      }
+    }
   }
 
   @override
@@ -145,8 +171,11 @@ class _PodcastFeedScreenState extends State<PodcastFeedScreen> {
                   InputChip(
                     label: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 220),
-                      child: Text(f.title.isEmpty ? f.url : f.title,
-                          maxLines: 1, overflow: TextOverflow.ellipsis),
+                      child: Text(
+                          '${f.title.isEmpty ? f.url : f.title}'
+                          '${(_newCounts[f.url] ?? 0) > 0 ? '  +${_newCounts[f.url]}' : ''}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis),
                     ),
                     onPressed: () {
                       _controller.text = f.url;
