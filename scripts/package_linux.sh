@@ -102,7 +102,9 @@ GTK_LIBS=$(ldd "$STAGE/lib/libflutter_linux_gtk.so" | awk '/=> \// { print $1 }'
 # left out as "the system's" -- and the app did not start on Fedora (#55).
 # Taken along under its own name, libmpv gets this copy and GTK keeps the
 # system's.
-COMPAT_LIBS=(libxml2.so.2 libnettle.so.8 libhogweed.so.6 libbsd.so.0 libmd.so.0 libjpeg.so.8)
+# libwebp.so.7 hit the same wall: the libavcodec/libwebpmux that ship with the
+# app need it, and the guard below caught it.
+COMPAT_LIBS=(libxml2.so.2 libnettle.so.8 libhogweed.so.6 libbsd.so.0 libmd.so.0 libjpeg.so.8 libwebp.so.7)
 
 excluded() {
   local name="$1"
