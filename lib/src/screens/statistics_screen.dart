@@ -14,11 +14,17 @@ class StatisticsScreen extends StatefulWidget {
   /// Folders whose files the storage card adds up.
   final List<String> downloadDirs;
 
+  /// Adds up the folders; replaceable so a test need not touch the disk.
+  final Future<StorageUsage> Function(List<String> dirs) scanUsage;
+
   const StatisticsScreen({
     super.key,
     required this.statisticsService,
     this.downloadDirs = const [],
+    this.scanUsage = _scan,
   });
+
+  static Future<StorageUsage> _scan(List<String> dirs) => scanStorageUsage(dirs);
 
   @override
   State<StatisticsScreen> createState() => _StatisticsScreenState();
@@ -32,7 +38,7 @@ class _StatisticsScreenState extends State<StatisticsScreen>
     widget.statisticsService.load().then((_) {
       if (mounted) setState(() {});
     });
-    _usage = scanStorageUsage(widget.downloadDirs);
+    _usage = widget.scanUsage(widget.downloadDirs);
   }
 
   late Future<StorageUsage> _usage;
@@ -41,7 +47,7 @@ class _StatisticsScreenState extends State<StatisticsScreen>
   void didUpdateWidget(StatisticsScreen old) {
     super.didUpdateWidget(old);
     if (old.downloadDirs.join('\n') != widget.downloadDirs.join('\n')) {
-      _usage = scanStorageUsage(widget.downloadDirs);
+      _usage = widget.scanUsage(widget.downloadDirs);
     }
   }
 

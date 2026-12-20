@@ -1,16 +1,19 @@
-# Release Notes - v16.4.3
+# Release Notes - v16.4.4
 
-## Torrent downloads recover when peers disconnect
+## Podcasts, a Fedora fix and clearer controls
+
+### New
+
+- **Podcast feeds.** Playlists, Track lists, Podcast feed: paste a podcast's RSS address, see its episodes and add one or all of them to the download queue. The feeds you open are remembered. When you come back, a feed with new episodes shows how many (+3), and the button adds only the new ones.
+- **Storage used.** The Statistics tab shows how much room your downloads take, how many files that is and the five biggest, counting the main download folder and the MP3, M4A and MP4 folders once each.
 
 ### Fixed
 
-- Torrents keep their progress while waiting for the last pieces. When a peer reconnects or another peer has those pieces, the download continues without restarting the task.
-- Tracker timeouts and peer connection limits keep background network activity in check during long downloads, especially on slower computers.
-- DHT peer discovery limits its queue when many routing entries expire together, keeping long-running downloads responsive.
-- Pausing, resuming, or stopping a torrent releases pending work cleanly. If the download folder stops accepting writes, the torrent pauses so you can resume it when the folder is writable again.
-- A progress update that was still saving can no longer undo a pause or stop.
+- **The Linux app starts on Fedora again.** It needed a library only Debian and Ubuntu have under that name. The Linux packages now carry their own copy of it, and of two others that differ between distributions (WebP and OpenSSL 3, which Fedora 45 no longer has). Every Linux package is now started on Ubuntu, CachyOS and Fedora before it goes out.
+- A torrent peer that disconnects in the middle of a transfer no longer causes an uncaught error.
 
-### Player improvements
+### Improved
 
-- Volume leveling measures perceived loudness and true peaks in local files to reduce jumps between quiet and loud songs.
-- Video controls and seek times have clearer contrast over bright scenes.
+- **Links in the app open in the app's own browser** instead of your default browser: the website, the project page, the extension pages, the quick links and the videos on the Support page. The links that need your browser stay there: reporting a bug, the update installer, signing in to YouTube, and Buy Me a Coffee and GitHub Sponsors.
+- **Easier to read.** Orange warnings and grey secondary text were too faint on light backgrounds (the playlist screens, the Home status dot, the text of ads, the hint in the browser's address prompt, and the error text in Bulk Import). They now reach the contrast that is recommended for text, in both the light and the dark theme.
+- **Screen readers and mouse hints.** Thirty icon buttons had no name, so a screen reader said nothing and the mouse showed no hint: the browser's tabs, home and favourite buttons, find on page, the cast controls, previous and next in the player, the folder pickers in Settings and the close buttons. They all have one now, in all 18 languages.

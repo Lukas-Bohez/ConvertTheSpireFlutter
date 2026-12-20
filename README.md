@@ -167,6 +167,8 @@ Older screenshots of the other pages:
 ![Includes a guide on how to use the app](screenshots/built-in-guide.webp)
 ![Full logs so you know what's happening](screenshots/full-logs.webp)
 ![Full torrent settings](screenshots/full-torrent-settings.webp)
+![Podcast feeds: remembered, with new episodes counted](screenshots/podcast-feed.webp)
+![Storage used, with the largest files](screenshots/statistics-storage.webp)
 
 ## On Linux
 
