@@ -6,11 +6,13 @@ import 'dart:ui' as ui;
 import 'package:convert_the_spire_reborn/src/features/colour_rewards/colour_reward_service.dart';
 import 'package:convert_the_spire_reborn/src/screens/podcast_feed_screen.dart';
 import 'package:convert_the_spire_reborn/src/screens/statistics_screen.dart';
+import 'package:convert_the_spire_reborn/src/services/loose_files.dart';
 import 'package:convert_the_spire_reborn/src/services/podcast_feed.dart';
 import 'package:convert_the_spire_reborn/src/services/podcast_library.dart';
 import 'package:convert_the_spire_reborn/src/services/statistics_service.dart';
 import 'package:convert_the_spire_reborn/src/services/storage_usage.dart';
 import 'package:convert_the_spire_reborn/src/utils/l10n.dart';
+import 'package:convert_the_spire_reborn/src/widgets/loose_files_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -144,6 +146,9 @@ void main() {
     await library.saveFeed(feedUrl, feed.title);
     // The last three episodes were queued before; 41 and 40 are new.
     await library.markQueued(feedUrl, episodes.skip(2).map((e) => e.url));
+    // Automatic download is on, from the episodes there now.
+    await library.setAuto(feedUrl, true,
+        currentEpisodes: episodes.skip(2).map((e) => e.url));
 
     final screen = PodcastFeedScreen(
       library: library,
@@ -217,6 +222,45 @@ void main() {
         downloadDirs: [music.path],
         scanUsage: (_) async => usage,
       ),
+    );
+
+    // -- Loose files: listed, two ticked, nothing deleted yet ----------------
+    const mb = 1024 * 1024;
+    const loose = [
+      LooseFile('/Music/Aurora Sleeps - Long Way Home (live).f137.mp4',
+          318 * mb, LooseReason.fragment),
+      LooseFile('/Music/Moss & Marble - Quiet Rooms.mp4.part', 96 * mb,
+          LooseReason.unfinished),
+      LooseFile('/Music/Night Ferry - Slow Lights.temp.audio.opus', 6 * mb,
+          LooseReason.unfinished),
+      LooseFile('/Music/Glass Orchard - Winter Cassette.jpg', 412 * 1024,
+          LooseReason.coverImage),
+      LooseFile('/Music/Paper Kites - Harbour Lights.info.json', 38 * 1024,
+          LooseReason.infoFile),
+      LooseFile('/Music/Saltwater Choir - Tide Table (copy).mp3', 0,
+          LooseReason.empty),
+    ];
+    await shoot(
+      tester,
+      'loose-files',
+      StatisticsScreen(
+        statisticsService: stats,
+        downloadDirs: [music.path],
+        scanUsage: (_) async => usage,
+      ),
+      before: () async {
+        showDialog<int>(
+          context: tester.element(find.byType(StatisticsScreen)),
+          builder: (_) => LooseFilesDialog(
+            dirs: [music.path],
+            find: (_) async => loose,
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester
+            .tap(find.text('Aurora Sleeps - Long Way Home (live).f137.mp4'));
+        await tester.tap(find.text('Moss & Marble - Quiet Rooms.mp4.part'));
+      },
     );
   });
 }

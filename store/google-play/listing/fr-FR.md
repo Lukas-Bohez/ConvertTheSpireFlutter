@@ -56,5 +56,5 @@ Ne lisez, partagez et téléchargez que des contenus que vous avez le droit d'ut
 ## Release notes (What's new)
 
 ```text
-Corrigé : la suppression de fichiers dans le lecteur fonctionne sur téléphone. La petite fenêtre image dans l'image n'apparaît plus que pendant la lecture d'une vidéo et n'affiche que la vidéo. PDF vers JPEG et PNG fonctionne, et une conversion qui échoue le dit au lieu de donner un mauvais fichier. Le message « Repris à » disparaît tout seul. Nouveau : appui long sur la barre de lecture pour boucler un passage.
+Nouveau : fondu entre les titres, pour enchaîner les morceaux (menu du lecteur). Fichiers orphelins dans Statistiques : téléchargements inachevés et restes sont listés, et rien n'est supprimé sans que vous cochiez et confirmiez. Les flux de podcasts sont mémorisés et peuvent télécharger eux-mêmes leurs nouveaux épisodes tant que l'app est ouverte. Les statistiques montrent la place qu'occupent vos téléchargements. Plus lisible, et chaque bouton d'icône a un nom pour les lecteurs d'écran.
 ```

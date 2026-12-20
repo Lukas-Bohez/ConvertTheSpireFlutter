@@ -56,5 +56,5 @@ Harap hanya putar, bagikan, dan unduh konten yang berhak kamu gunakan.
 ## Release notes (What's new)
 
 ```text
-Diperbaiki: menghapus file di pemutar berfungsi di ponsel. Jendela kecil gambar-dalam-gambar kini hanya muncul saat video diputar dan hanya menampilkan video. PDF ke JPEG dan PNG berfungsi, dan konversi yang gagal memberi tahu, bukan memberi file yang salah. Pesan “Dilanjutkan di” hilang sendiri. Baru: tekan lama bilah pemutar untuk mengulang satu bagian.
+Baru: transisi antar lagu, agar lagu mengalir satu ke lagu berikutnya (menu pemutar). Cari berkas sisa di Statistik: unduhan yang belum selesai dan sisa lainnya didaftar, dan tidak ada yang dihapus kecuali Anda mencentang dan mengonfirmasi. Feed podcast diingat dan dapat mengunduh episode barunya sendiri selama aplikasi terbuka. Statistik menunjukkan berapa banyak ruang yang dipakai unduhan Anda. Lebih mudah dibaca, dan setiap tombol ikon punya nama untuk pembaca layar.
 ```

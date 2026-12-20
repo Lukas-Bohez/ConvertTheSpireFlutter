@@ -56,5 +56,5 @@ Toque, compartilhe e baixe apenas conteúdo que você tem o direito de usar.
 ## Release notes (What's new)
 
 ```text
-Corrigido: excluir arquivos no player funciona no celular. A pequena janela de picture-in-picture só aparece enquanto um vídeo toca e mostra apenas o vídeo. PDF para JPEG e PNG funciona, e uma conversão que falha avisa em vez de entregar o arquivo errado. A mensagem “Continuado em” some sozinha. Novo: pressione e segure a barra de progresso para repetir um trecho.
+Novo: esmaecer entre faixas, para as músicas fluírem umas nas outras (menu do leitor). Ficheiros soltos em Estatísticas: as transferências incompletas e os restos são listados e nada é apagado sem que o marque e confirme. Os feeds de podcasts são memorizados e podem transferir sozinhos os novos episódios enquanto a aplicação estiver aberta. As estatísticas mostram quanto espaço as suas transferências ocupam. Mais fácil de ler, e cada botão de ícone tem um nome para leitores de ecrã.
 ```

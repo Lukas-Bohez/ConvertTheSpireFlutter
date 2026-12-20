@@ -56,5 +56,5 @@ Odtwarzaj, udostępniaj i pobieraj tylko treści, do których korzystania masz p
 ## Release notes (What's new)
 
 ```text
-Naprawiono: usuwanie plików w odtwarzaczu działa na telefonach. Małe okno obrazu w obrazie pojawia się teraz tylko podczas odtwarzania filmu i pokazuje sam film. Zamiana PDF na JPEG i PNG działa, a nieudana konwersja informuje o tym zamiast dawać zły plik. Komunikat „Wznowiono od” znika sam. Nowość: przytrzymaj pasek postępu, aby zapętlić fragment.
+Nowość: płynne przejścia między utworami, by piosenki płynęły jedna w drugą (menu odtwarzacza). Luźne pliki w Statystykach: niedokończone pobrania i resztki są wyświetlane, a nic nie zostanie usunięte bez zaznaczenia i potwierdzenia. Kanały podcastów są zapamiętywane i mogą same pobierać nowe odcinki, gdy aplikacja jest otwarta. Statystyki pokazują, ile miejsca zajmują pobrane pliki. Łatwiejsze do czytania, a każdy przycisk z ikoną ma nazwę dla czytników ekranu.
 ```

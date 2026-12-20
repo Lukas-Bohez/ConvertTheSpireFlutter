@@ -56,5 +56,5 @@ Vui lòng chỉ phát, chia sẻ và tải nội dung bạn có quyền sử d�
 ## Release notes (What's new)
 
 ```text
-Đã sửa: xóa tệp trong trình phát hoạt động trên điện thoại. Cửa sổ hình trong hình nhỏ chỉ xuất hiện khi đang phát video và chỉ hiện video. Chuyển PDF sang JPEG và PNG hoạt động, và khi chuyển đổi thất bại sẽ báo thay vì đưa tệp sai. Thông báo “Tiếp tục từ” tự biến mất. Mới: nhấn giữ thanh tua để lặp một đoạn.
+Mới: chuyển mờ giữa các bài để các bài hát nối liền nhau (menu trình phát). Tìm tệp thừa trong Thống kê: các bản tải chưa xong và phần còn lại được liệt kê, và không có gì bị xóa nếu bạn không chọn và xác nhận. Nguồn cấp podcast được ghi nhớ và có thể tự tải các tập mới khi ứng dụng đang mở. Thống kê cho biết các bản tải của bạn chiếm bao nhiêu dung lượng. Dễ đọc hơn, và mọi nút biểu tượng đều có tên cho trình đọc màn hình.
 ```

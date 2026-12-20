@@ -56,7 +56,7 @@ Có 18 ngôn ngữ. Vui lòng chỉ tải nội dung bạn có quyền tải.
 ## What's new in this version
 
 ```text
-Đã sửa: các bài hát trùng tên không còn ghi đè hay xóa lẫn nhau. Tìm kiếm đa nguồn hoạt động trở lại. Bài hát tải trong trình duyệt giữ nguyên tiêu đề và nghệ sĩ. Chuyển PDF sang JPEG và PNG hoạt động. Torrent đã xong không còn hiện “Bị kẹt”. Kiểm tra yt-dlp không còn lỗi trên máy chậm. Mới: nhấn giữ hoặc nhấp chuột phải vào thanh tua để lặp một đoạn.
+Mới: chuyển mờ giữa các bài để các bài hát nối liền nhau (menu trình phát). Tìm tệp thừa trong Thống kê: các bản tải chưa xong và phần còn lại được liệt kê, và không có gì bị xóa nếu bạn không chọn và xác nhận. Nguồn cấp podcast được ghi nhớ và có thể tự tải các tập mới khi ứng dụng đang mở. Thống kê cho biết các bản tải của bạn chiếm bao nhiêu dung lượng. Dễ đọc hơn, và mọi nút biểu tượng đều có tên cho trình đọc màn hình.
 ```
 
 ## Product features

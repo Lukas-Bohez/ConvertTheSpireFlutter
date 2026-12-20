@@ -56,7 +56,7 @@ Tersedia dalam 18 bahasa. Harap hanya unduh konten yang berhak kamu unduh.
 ## What's new in this version
 
 ```text
-Diperbaiki: lagu dengan judul sama tidak lagi saling menimpa atau menghapus. Multi-Search berfungsi lagi. Lagu yang diunduh di browser tetap memiliki judul dan artisnya. PDF ke JPEG dan PNG berfungsi. Torrent yang selesai tidak lagi menampilkan Macet. Pemeriksaan yt-dlp tidak lagi gagal di PC yang lebih lambat. Baru: tekan lama atau klik kanan bilah pemutar untuk mengulang satu bagian.
+Baru: transisi antar lagu, agar lagu mengalir satu ke lagu berikutnya (menu pemutar). Cari berkas sisa di Statistik: unduhan yang belum selesai dan sisa lainnya didaftar, dan tidak ada yang dihapus kecuali Anda mencentang dan mengonfirmasi. Feed podcast diingat dan dapat mengunduh episode barunya sendiri selama aplikasi terbuka. Statistik menunjukkan berapa banyak ruang yang dipakai unduhan Anda. Lebih mudah dibaca, dan setiap tombol ikon punya nama untuk pembaca layar.
 ```
 
 ## Product features

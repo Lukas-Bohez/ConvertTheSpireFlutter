@@ -56,7 +56,7 @@ Dostępna w 18 językach. Pobieraj tylko treści, do których pobrania masz praw
 ## What's new in this version
 
 ```text
-Naprawiono: utwory o tym samym tytule już się nie zastępują ani nie usuwają. Wyszukiwanie wielu źródeł znów działa. Utwory pobrane w przeglądarce zachowują tytuł i wykonawcę. Zamiana PDF na JPEG i PNG działa. Ukończone torrenty nie pokazują już „Zablokowany”. Sprawdzanie yt-dlp nie kończy się już błędem na wolniejszych komputerach. Nowość: przytrzymaj pasek postępu lub kliknij go prawym przyciskiem, aby zapętlić fragment.
+Nowość: płynne przejścia między utworami, by piosenki płynęły jedna w drugą (menu odtwarzacza). Luźne pliki w Statystykach: niedokończone pobrania i resztki są wyświetlane, a nic nie zostanie usunięte bez zaznaczenia i potwierdzenia. Kanały podcastów są zapamiętywane i mogą same pobierać nowe odcinki, gdy aplikacja jest otwarta. Statystyki pokazują, ile miejsca zajmują pobrane pliki. Łatwiejsze do czytania, a każdy przycisk z ikoną ma nazwę dla czytników ekranu.
 ```
 
 ## Product features

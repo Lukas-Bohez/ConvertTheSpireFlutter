@@ -56,5 +56,5 @@ Please only play, share and download content you have the right to use.
 ## Release notes (What's new)
 
 ```text
-Fixed: deleting files in the player works on phones. The small picture-in-picture window now appears only while a video plays, and shows just the video. PDF to JPEG and PNG works, and a conversion that fails says so instead of giving you the wrong file. The “Continued at” message goes away by itself. New: press and hold the seek bar to loop a part.
+New: fade between tracks, so songs flow into each other (player menu). Find loose files in Statistics: unfinished downloads and leftovers are listed, and nothing is deleted unless you tick it and confirm. Podcast feeds are remembered and can download their new episodes by themselves while the app is open. Statistics shows how much room your downloads take. Easier to read, and every icon button has a name for screen readers.
 ```

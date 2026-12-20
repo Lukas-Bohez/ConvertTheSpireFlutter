@@ -1,19 +1,9 @@
-# Release Notes - v16.4.4
+# Release Notes - v16.4.5
 
-## Podcasts, a Fedora fix and clearer controls
+## Fade between tracks, loose files and automatic podcasts
 
 ### New
 
-- **Podcast feeds.** Playlists, Track lists, Podcast feed: paste a podcast's RSS address, see its episodes and add one or all of them to the download queue. The feeds you open are remembered. When you come back, a feed with new episodes shows how many (+3), and the button adds only the new ones.
-- **Storage used.** The Statistics tab shows how much room your downloads take, how many files that is and the five biggest, counting the main download folder and the MP3, M4A and MP4 folders once each.
-
-### Fixed
-
-- **The Linux app starts on Fedora again.** It needed a library only Debian and Ubuntu have under that name. The Linux packages now carry their own copy of it, and of two others that differ between distributions (WebP and OpenSSL 3, which Fedora 45 no longer has). Every Linux package is now started on Ubuntu, CachyOS and Fedora before it goes out.
-- A torrent peer that disconnects in the middle of a transfer no longer causes an uncaught error.
-
-### Improved
-
-- **Links in the app open in the app's own browser** instead of your default browser: the website, the project page, the extension pages, the quick links and the videos on the Support page. The links that need your browser stay there: reporting a bug, the update installer, signing in to YouTube, and Buy Me a Coffee and GitHub Sponsors.
-- **Easier to read.** Orange warnings and grey secondary text were too faint on light backgrounds (the playlist screens, the Home status dot, the text of ads, the hint in the browser's address prompt, and the error text in Bulk Import). They now reach the contrast that is recommended for text, in both the light and the dark theme.
-- **Screen readers and mouse hints.** Thirty icon buttons had no name, so a screen reader said nothing and the mouse showed no hint: the browser's tabs, home and favourite buttons, find on page, the cast controls, previous and next in the player, the folder pickers in Settings and the close buttons. They all have one now, in all 18 languages.
+- **Fade between tracks.** In the player's menu (the three dots), *Fade between tracks* lowers the volume towards the end of a song and raises it at the start of the next, so songs flow into each other. Tap it again to change the length: off, 3, 6 or 9 seconds. It is a fade on the one player, not an overlap of two songs, and a song is not cut short: the fade happens inside the song's own last and first seconds.
+- **Loose files.** In the Statistics tab, the *Storage used* card has *Find loose files*. It lists what downloads leave behind: unfinished downloads (`.part`, `.ytdl`, `.temp`), the separate video and audio parts of a download that was never merged, info files (`.info.json`, `.description`), a cover image saved next to its song, and songs or videos with nothing in them. It only shows them. Nothing is ticked, and a file is deleted only when you tick it and confirm. Files changed in the last 10 minutes are left out, since a download may be writing them, and each file is checked again just before it is removed.
+- **Podcasts download by themselves.** On a podcast's page there is a switch, *Download new episodes automatically*. When it is on, the app looks at the feed every 4 hours (and 2 minutes after it starts) and puts new episodes in the download queue, at most 5 per feed per check, oldest first. The episodes in the feed when you switch it on are not downloaded, only the ones that come after. This works while the app is open, minimized or in the tray, on every platform; it does not wake an app that is closed.

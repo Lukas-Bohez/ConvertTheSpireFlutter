@@ -56,7 +56,7 @@ Disponible en 18 idiomas. Descarga solo contenido que tengas derecho a descargar
 ## What's new in this version
 
 ```text
-Corregido: las canciones con el mismo título ya no se reemplazan ni se borran entre sí. La búsqueda múltiple vuelve a funcionar. Las canciones descargadas en el navegador conservan título y artista. PDF a JPEG y PNG funciona. Los torrents terminados ya no dicen «Detenido». La comprobación de yt-dlp ya no falla en PC más lentos. Novedad: mantén pulsada la barra de progreso o haz clic derecho para repetir una parte.
+Novedad: fundido entre canciones, para que los temas fluyan uno en otro (menú del reproductor). Archivos sueltos en Estadísticas: se listan las descargas sin terminar y otros restos, y no se borra nada sin que lo marques y confirmes. Los feeds de podcasts se recuerdan y pueden descargar solos sus episodios nuevos mientras la app está abierta. Estadísticas muestra cuánto espacio ocupan tus descargas. Más fácil de leer, y cada botón de icono tiene un nombre para lectores de pantalla.
 ```
 
 ## Product features

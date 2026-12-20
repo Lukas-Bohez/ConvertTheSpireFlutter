@@ -56,7 +56,7 @@ Disponível em 18 idiomas. Baixe apenas conteúdo que você tem o direito de bai
 ## What's new in this version
 
 ```text
-Corrigido: músicas com o mesmo título não se substituem nem se apagam mais. A busca múltipla voltou a funcionar. Músicas baixadas no navegador mantêm título e artista. PDF para JPEG e PNG funciona. Torrents concluídos não mostram mais “Parado”. A verificação do yt-dlp não falha mais em PCs mais lentos. Novo: pressione e segure ou clique com o botão direito na barra de progresso para repetir um trecho.
+Novo: esmaecer entre faixas, para as músicas fluírem umas nas outras (menu do leitor). Ficheiros soltos em Estatísticas: as transferências incompletas e os restos são listados e nada é apagado sem que o marque e confirme. Os feeds de podcasts são memorizados e podem transferir sozinhos os novos episódios enquanto a aplicação estiver aberta. As estatísticas mostram quanto espaço as suas transferências ocupam. Mais fácil de ler, e cada botão de ícone tem um nome para leitores de ecrã.
 ```
 
 ## Product features
