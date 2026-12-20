@@ -104,7 +104,12 @@ GTK_LIBS=$(ldd "$STAGE/lib/libflutter_linux_gtk.so" | awk '/=> \// { print $1 }'
 # system's.
 # libwebp.so.7 hit the same wall: the libavcodec/libwebpmux that ship with the
 # app need it, and the guard below caught it.
-COMPAT_LIBS=(libxml2.so.2 libnettle.so.8 libhogweed.so.6 libbsd.so.0 libmd.so.0 libjpeg.so.8 libwebp.so.7)
+#
+# libssl.so.3 / libcrypto.so.3: Fedora 45 moved to OpenSSL 4 (libssl.so.4) and
+# has no .3 at all, so the bundled FFmpeg that asks for it could not load.
+# They stay in the exclude patterns for everything else; as COMPAT_LIBS they
+# are shipped under a private name that only our own libraries ask for.
+COMPAT_LIBS=(libxml2.so.2 libnettle.so.8 libhogweed.so.6 libbsd.so.0 libmd.so.0 libjpeg.so.8 libwebp.so.7 libssl.so.3 libcrypto.so.3)
 
 excluded() {
   local name="$1"
@@ -213,7 +218,7 @@ fi
 # the system when something we ship asks for it by that name (#55: libjpeg.so.8).
 fragile=$(cd "$STAGE" && for f in "$APP" lib/*.so*; do
     [ -f "$f" ] && [ "$f" != lib/libapp.so ] && patchelf --print-needed "$f" 2>/dev/null \
-      | grep -E '^(libjpeg\.so\.8|libtiff\.so\.[0-9]+|libwebp\.so\.[0-9]+)$' \
+      | grep -E '^(libjpeg\.so\.8|libtiff\.so\.[0-9]+|libwebp\.so\.[0-9]+|libssl\.so\.[0-9]+|libcrypto\.so\.[0-9]+)$' \
       | sed "s|^|$f needs |"
   done || true)
 if [ -n "$fragile" ]; then
