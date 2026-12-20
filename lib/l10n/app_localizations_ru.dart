@@ -5170,4 +5170,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get looseFilesReasonEmpty => 'Пустой файл';
+
+  @override
+  String get podcastAutoDownload => 'Загружать новые выпуски автоматически';
+
+  @override
+  String get podcastAutoDownloadHint =>
+      'Проверка каждые 4 часа, пока приложение открыто, в том числе свёрнутое. Выпуски, которые уже есть в ленте, не загружаются, только появившиеся позже.';
 }

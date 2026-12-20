@@ -5162,4 +5162,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get looseFilesReasonEmpty => 'Empty file';
+
+  @override
+  String get podcastAutoDownload => 'Download new episodes automatically';
+
+  @override
+  String get podcastAutoDownloadHint =>
+      'Checked every 4 hours while the app is open, also when it is minimized. The episodes in the feed now are not downloaded, only the ones that come after.';
 }

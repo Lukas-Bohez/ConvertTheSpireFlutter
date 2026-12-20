@@ -5165,4 +5165,11 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get looseFilesReasonEmpty => 'खाली फ़ाइल';
+
+  @override
+  String get podcastAutoDownload => 'नए एपिसोड अपने-आप डाउनलोड करें';
+
+  @override
+  String get podcastAutoDownloadHint =>
+      'ऐप खुला रहने पर हर 4 घंटे में जाँच होती है, छोटा किया हुआ हो तब भी। फ़ीड में अभी मौजूद एपिसोड डाउनलोड नहीं होंगे, केवल बाद में आने वाले होंगे।';
 }

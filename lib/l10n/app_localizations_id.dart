@@ -5180,4 +5180,11 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get looseFilesReasonEmpty => 'Berkas kosong';
+
+  @override
+  String get podcastAutoDownload => 'Unduh episode baru secara otomatis';
+
+  @override
+  String get podcastAutoDownloadHint =>
+      'Diperiksa setiap 4 jam selama aplikasi terbuka, juga saat diminimalkan. Episode yang sudah ada di feed tidak diunduh, hanya yang muncul setelahnya.';
 }

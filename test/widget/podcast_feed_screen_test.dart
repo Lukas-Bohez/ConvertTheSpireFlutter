@@ -106,6 +106,38 @@ void main() {
     expect(added.last, ['Episode 3']);
   });
 
+  testWidgets('automatic download starts from the episodes there now',
+      (tester) async {
+    final library = PodcastLibrary();
+    Future<void> openFeed() async {
+      await pump(tester,
+          loader: (_) async => feed, onAdd: (_) async {}, library: library);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'https://example.com/f');
+      await tester.tap(find.byIcon(Icons.search));
+      await tester.pumpAndSettle();
+    }
+
+    await openFeed();
+    expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
+
+    expect(await library.isAuto('https://example.com/f'), isTrue);
+    // Nothing is downloaded for the episodes already in the feed.
+    expect(await library.baseline('https://example.com/f'),
+        {'https://cdn.example.com/2.mp3', 'https://cdn.example.com/1.mp3'});
+    expect(await library.queued('https://example.com/f'), isEmpty);
+
+    // Opened again later, the switch is still on; switching off is kept too.
+    await tester.pumpWidget(const SizedBox());
+    await openFeed();
+    expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
+    expect(await library.isAuto('https://example.com/f'), isFalse);
+  });
+
   testWidgets('a saved feed shows how many episodes are new', (tester) async {
     final library = PodcastLibrary();
     await library.saveFeed('https://example.com/f', 'The Show');

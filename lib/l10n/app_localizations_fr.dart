@@ -5223,4 +5223,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get looseFilesReasonEmpty => 'Fichier vide';
+
+  @override
+  String get podcastAutoDownload =>
+      'Télécharger automatiquement les nouveaux épisodes';
+
+  @override
+  String get podcastAutoDownloadHint =>
+      'Vérifié toutes les 4 heures tant que l\'application est ouverte, même réduite. Les épisodes déjà dans le flux ne sont pas téléchargés, seulement ceux qui suivent.';
 }

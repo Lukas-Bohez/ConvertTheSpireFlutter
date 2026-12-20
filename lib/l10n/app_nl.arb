@@ -1498,5 +1498,7 @@
   "looseFilesReasonFragment": "Deel van een download dat niet is samengevoegd",
   "looseFilesReasonInfo": "Infobestand",
   "looseFilesReasonCover": "Losse hoesafbeelding",
-  "looseFilesReasonEmpty": "Leeg bestand"
+  "looseFilesReasonEmpty": "Leeg bestand",
+  "podcastAutoDownload": "Nieuwe afleveringen automatisch downloaden",
+  "podcastAutoDownloadHint": "Elke 4 uur gecontroleerd zolang de app open is, ook als hij geminimaliseerd is. De afleveringen die nu in de feed staan worden niet gedownload, alleen die erna komen."
 }

@@ -1498,5 +1498,7 @@
   "looseFilesReasonFragment": "Birleştirilmemiş indirme parçası",
   "looseFilesReasonInfo": "Bilgi dosyası",
   "looseFilesReasonCover": "Artık kapak resmi",
-  "looseFilesReasonEmpty": "Boş dosya"
+  "looseFilesReasonEmpty": "Boş dosya",
+  "podcastAutoDownload": "Yeni bölümleri otomatik indir",
+  "podcastAutoDownloadHint": "Uygulama açıkken, küçültülmüş olsa bile her 4 saatte bir kontrol edilir. Akıştaki mevcut bölümler indirilmez, yalnızca sonradan gelenler indirilir."
 }

@@ -5039,4 +5039,11 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get looseFilesReasonEmpty => '빈 파일';
+
+  @override
+  String get podcastAutoDownload => '새 에피소드 자동 다운로드';
+
+  @override
+  String get podcastAutoDownloadHint =>
+      '앱이 열려 있는 동안(최소화 상태 포함) 4시간마다 확인합니다. 지금 피드에 있는 에피소드는 받지 않고, 이후에 올라오는 것만 받습니다.';
 }

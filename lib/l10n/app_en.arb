@@ -3227,5 +3227,7 @@
   "looseFilesReasonFragment": "Part of a download that was not merged",
   "looseFilesReasonInfo": "Info file",
   "looseFilesReasonCover": "Loose cover image",
-  "looseFilesReasonEmpty": "Empty file"
+  "looseFilesReasonEmpty": "Empty file",
+  "podcastAutoDownload": "Download new episodes automatically",
+  "podcastAutoDownloadHint": "Checked every 4 hours while the app is open, also when it is minimized. The episodes in the feed now are not downloaded, only the ones that come after."
 }

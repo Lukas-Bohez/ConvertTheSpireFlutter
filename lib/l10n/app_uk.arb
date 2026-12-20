@@ -1498,5 +1498,7 @@
   "looseFilesReasonFragment": "Частина завантаження, яку не було об'єднано",
   "looseFilesReasonInfo": "Інформаційний файл",
   "looseFilesReasonCover": "Окрема обкладинка",
-  "looseFilesReasonEmpty": "Порожній файл"
+  "looseFilesReasonEmpty": "Порожній файл",
+  "podcastAutoDownload": "Завантажувати нові випуски автоматично",
+  "podcastAutoDownloadHint": "Перевірка кожні 4 години, поки застосунок відкрито, зокрема згорнутий. Випуски, які вже є в стрічці, не завантажуються, лише ті, що з'являться пізніше."
 }

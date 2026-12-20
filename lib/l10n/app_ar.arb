@@ -1498,5 +1498,7 @@
   "looseFilesReasonFragment": "جزء من تنزيل لم يتم دمجه",
   "looseFilesReasonInfo": "ملف معلومات",
   "looseFilesReasonCover": "غلاف منفصل",
-  "looseFilesReasonEmpty": "ملف فارغ"
+  "looseFilesReasonEmpty": "ملف فارغ",
+  "podcastAutoDownload": "تنزيل الحلقات الجديدة تلقائيًا",
+  "podcastAutoDownloadHint": "يتم الفحص كل 4 ساعات طالما التطبيق مفتوح، حتى لو كان مصغّرًا. الحلقات الموجودة الآن في الخلاصة لا تُنزَّل، فقط ما يأتي بعدها."
 }

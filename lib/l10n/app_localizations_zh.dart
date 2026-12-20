@@ -4979,4 +4979,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get looseFilesReasonEmpty => '空文件';
+
+  @override
+  String get podcastAutoDownload => '自动下载新一集';
+
+  @override
+  String get podcastAutoDownloadHint =>
+      '应用打开期间（包括最小化时）每 4 小时检查一次。订阅源中现有的节目不会下载，只下载之后发布的。';
 }

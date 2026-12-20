@@ -9126,6 +9126,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Empty file'**
   String get looseFilesReasonEmpty;
+
+  /// No description provided for @podcastAutoDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download new episodes automatically'**
+  String get podcastAutoDownload;
+
+  /// No description provided for @podcastAutoDownloadHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked every 4 hours while the app is open, also when it is minimized. The episodes in the feed now are not downloaded, only the ones that come after.'**
+  String get podcastAutoDownloadHint;
 }
 
 class _AppLocalizationsDelegate

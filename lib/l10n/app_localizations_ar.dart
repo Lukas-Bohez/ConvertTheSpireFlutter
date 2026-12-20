@@ -5137,4 +5137,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get looseFilesReasonEmpty => 'ملف فارغ';
+
+  @override
+  String get podcastAutoDownload => 'تنزيل الحلقات الجديدة تلقائيًا';
+
+  @override
+  String get podcastAutoDownloadHint =>
+      'يتم الفحص كل 4 ساعات طالما التطبيق مفتوح، حتى لو كان مصغّرًا. الحلقات الموجودة الآن في الخلاصة لا تُنزَّل، فقط ما يأتي بعدها.';
 }

@@ -1498,5 +1498,7 @@
   "looseFilesReasonFragment": "Część pobrania, która nie została scalona",
   "looseFilesReasonInfo": "Plik informacyjny",
   "looseFilesReasonCover": "Luźna okładka",
-  "looseFilesReasonEmpty": "Pusty plik"
+  "looseFilesReasonEmpty": "Pusty plik",
+  "podcastAutoDownload": "Pobieraj nowe odcinki automatycznie",
+  "podcastAutoDownloadHint": "Sprawdzane co 4 godziny, gdy aplikacja jest otwarta, także zminimalizowana. Odcinki obecne teraz w kanale nie są pobierane, tylko te, które pojawią się później."
 }

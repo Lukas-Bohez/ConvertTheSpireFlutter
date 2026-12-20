@@ -5164,4 +5164,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get looseFilesReasonEmpty => 'Tệp trống';
+
+  @override
+  String get podcastAutoDownload => 'Tự động tải tập mới';
+
+  @override
+  String get podcastAutoDownloadHint =>
+      'Kiểm tra mỗi 4 giờ khi ứng dụng đang mở, kể cả khi thu nhỏ. Các tập hiện có trong nguồn cấp sẽ không được tải, chỉ những tập đến sau.';
 }

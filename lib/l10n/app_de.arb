@@ -1498,5 +1498,7 @@
   "looseFilesReasonFragment": "Teil eines Downloads, der nicht zusammengefügt wurde",
   "looseFilesReasonInfo": "Infodatei",
   "looseFilesReasonCover": "Loses Titelbild",
-  "looseFilesReasonEmpty": "Leere Datei"
+  "looseFilesReasonEmpty": "Leere Datei",
+  "podcastAutoDownload": "Neue Folgen automatisch herunterladen",
+  "podcastAutoDownloadHint": "Wird alle 4 Stunden geprüft, solange die App geöffnet ist, auch minimiert. Die Folgen, die jetzt im Feed stehen, werden nicht geladen, nur die danach erscheinenden."
 }

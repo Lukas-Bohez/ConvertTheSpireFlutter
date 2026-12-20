@@ -1498,5 +1498,7 @@
   "looseFilesReasonFragment": "結合されなかったダウンロードの一部",
   "looseFilesReasonInfo": "情報ファイル",
   "looseFilesReasonCover": "単独のカバー画像",
-  "looseFilesReasonEmpty": "空のファイル"
+  "looseFilesReasonEmpty": "空のファイル",
+  "podcastAutoDownload": "新しいエピソードを自動でダウンロード",
+  "podcastAutoDownloadHint": "アプリが開いている間（最小化中も）4時間ごとに確認します。現在フィードにあるエピソードはダウンロードされず、その後に追加されたものだけが対象です。"
 }

@@ -1498,5 +1498,7 @@
   "looseFilesReasonFragment": "Parte di un download non unita",
   "looseFilesReasonInfo": "File informativo",
   "looseFilesReasonCover": "Copertina isolata",
-  "looseFilesReasonEmpty": "File vuoto"
+  "looseFilesReasonEmpty": "File vuoto",
+  "podcastAutoDownload": "Scarica automaticamente i nuovi episodi",
+  "podcastAutoDownloadHint": "Controllato ogni 4 ore finché l'app è aperta, anche ridotta a icona. Gli episodi già presenti nel feed non vengono scaricati, solo quelli successivi."
 }

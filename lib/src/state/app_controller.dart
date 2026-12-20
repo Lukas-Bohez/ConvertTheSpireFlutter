@@ -33,6 +33,9 @@ import '../services/notification_service.dart';
 import '../services/platform_dirs.dart';
 import '../services/play_store_update_service.dart';
 import '../services/playlist_service.dart';
+import '../services/podcast_auto_downloader.dart';
+import '../services/podcast_feed.dart';
+import '../services/podcast_library.dart';
 import '../services/preview_player_service.dart';
 import '../services/review_service.dart';
 import '../services/settings_store.dart';
@@ -324,6 +327,7 @@ class AppController extends ChangeNotifier {
 
     // Start periodic watched playlist checks while app is alive.
     watchedPlaylistService.startAutoCheck(interval: const Duration(hours: 4));
+    podcastAutoDownloader.start();
 
     if (!kIsWeb && Platform.isAndroid && kPlayStoreBuild) {
       _playStoreUpdateTimer?.cancel();
@@ -636,6 +640,45 @@ class AppController extends ChangeNotifier {
     scheduleNotify();
     unawaited(_saveQueue());
   }
+
+  /// Puts podcast [episodes] in the download queue as mp3 and returns how many
+  /// were added (an episode that is already queued is not added twice).
+  int queuePodcastEpisodes(Iterable<PodcastEpisode> episodes) {
+    final before = queue.length;
+    for (final e in episodes) {
+      addToQueue(
+        PreviewItem(
+          id: e.url,
+          title: e.title,
+          url: e.url,
+          uploader: '',
+          duration: e.duration,
+          thumbnailUrl: null,
+        ),
+        'mp3',
+      );
+    }
+    return queue.length - before;
+  }
+
+  /// Downloads the new episodes of the podcast feeds that are switched to do
+  /// so, while the app is open.
+  late final PodcastAutoDownloader podcastAutoDownloader =
+      PodcastAutoDownloader(
+    library: PodcastLibrary(),
+    onNewEpisodes: (feedTitle, episodes) async {
+      final added = queuePodcastEpisodes(episodes);
+      // A full queue drops the episodes: say so, so they are tried again at
+      // the next check instead of counting as handled.
+      if (added == 0 && queue.length >= _maxQueueCap) {
+        throw StateError('The download queue is full');
+      }
+      if (added > 0) {
+        logs.add('Podcast "$feedTitle": $added new episode(s) queued.');
+        unawaited(downloadAll());
+      }
+    },
+  );
 
   void removeFromQueue(QueueItem item) {
     final key = item.key;
@@ -1665,6 +1708,7 @@ class AppController extends ChangeNotifier {
     _torrentKeepAliveTimer?.cancel();
     FullModeAccess.instance.removeListener(_fullModeListener);
     watchedPlaylistService.dispose();
+    podcastAutoDownloader.dispose();
     previewPlayer.dispose();
     TorrentService.instance.dispose();
     // `instance` would create the engine - and start DHT - just to dispose it

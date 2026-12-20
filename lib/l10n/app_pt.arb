@@ -1498,5 +1498,7 @@
   "looseFilesReasonFragment": "Parte de uma transferência que não foi unida",
   "looseFilesReasonInfo": "Ficheiro de informação",
   "looseFilesReasonCover": "Capa solta",
-  "looseFilesReasonEmpty": "Ficheiro vazio"
+  "looseFilesReasonEmpty": "Ficheiro vazio",
+  "podcastAutoDownload": "Transferir novos episódios automaticamente",
+  "podcastAutoDownloadHint": "Verificado a cada 4 horas enquanto a aplicação estiver aberta, mesmo minimizada. Os episódios que já estão no feed não são transferidos, apenas os seguintes."
 }

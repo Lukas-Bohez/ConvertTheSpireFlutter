@@ -40,6 +40,7 @@ class _PodcastFeedScreenState extends State<PodcastFeedScreen> {
   Set<String> _queued = {};
   bool _loading = false;
   bool _failed = false;
+  bool _auto = false;
 
   @override
   void initState() {
@@ -98,11 +99,13 @@ class _PodcastFeedScreenState extends State<PodcastFeedScreen> {
       final url = uri.toString();
       final queued = await library?.queued(url) ?? <String>{};
       if (library != null) await library.saveFeed(url, feed.title);
+      final auto = await library?.isAuto(url) ?? false;
       if (!mounted) return;
       setState(() {
         _feed = feed;
         _feedUrl = url;
         _queued = queued;
+        _auto = auto;
       });
       unawaited(_refreshSaved());
     } catch (_) {
@@ -114,6 +117,15 @@ class _PodcastFeedScreenState extends State<PodcastFeedScreen> {
     } finally {
       if (mounted) setState(() => _loading = false);
     }
+  }
+
+  Future<void> _setAuto(bool on) async {
+    final library = widget.library;
+    final feed = _feed;
+    if (library == null || feed == null) return;
+    setState(() => _auto = on);
+    await library.setAuto(_feedUrl, on,
+        currentEpisodes: feed.episodes.map((e) => e.url));
   }
 
   Future<void> _add(List<PodcastEpisode> episodes) async {
@@ -219,6 +231,14 @@ class _PodcastFeedScreenState extends State<PodcastFeedScreen> {
                     label: Text(_queued.isEmpty
                         ? l10n.podcastAddAll
                         : l10n.podcastAddNew(fresh.length)),
+                  ),
+                if (widget.library != null)
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    value: _auto,
+                    onChanged: _setAuto,
+                    title: Text(l10n.podcastAutoDownload),
+                    subtitle: Text(l10n.podcastAutoDownloadHint),
                   ),
               ],
             ),

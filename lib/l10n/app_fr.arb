@@ -1498,5 +1498,7 @@
   "looseFilesReasonFragment": "Partie d'un téléchargement non fusionnée",
   "looseFilesReasonInfo": "Fichier d'informations",
   "looseFilesReasonCover": "Pochette orpheline",
-  "looseFilesReasonEmpty": "Fichier vide"
+  "looseFilesReasonEmpty": "Fichier vide",
+  "podcastAutoDownload": "Télécharger automatiquement les nouveaux épisodes",
+  "podcastAutoDownloadHint": "Vérifié toutes les 4 heures tant que l'application est ouverte, même réduite. Les épisodes déjà dans le flux ne sont pas téléchargés, seulement ceux qui suivent."
 }

@@ -5181,4 +5181,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get looseFilesReasonEmpty => 'Boş dosya';
+
+  @override
+  String get podcastAutoDownload => 'Yeni bölümleri otomatik indir';
+
+  @override
+  String get podcastAutoDownloadHint =>
+      'Uygulama açıkken, küçültülmüş olsa bile her 4 saatte bir kontrol edilir. Akıştaki mevcut bölümler indirilmez, yalnızca sonradan gelenler indirilir.';
 }

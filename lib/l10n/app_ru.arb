@@ -1498,5 +1498,7 @@
   "looseFilesReasonFragment": "Часть загрузки, которая не была объединена",
   "looseFilesReasonInfo": "Информационный файл",
   "looseFilesReasonCover": "Отдельная обложка",
-  "looseFilesReasonEmpty": "Пустой файл"
+  "looseFilesReasonEmpty": "Пустой файл",
+  "podcastAutoDownload": "Загружать новые выпуски автоматически",
+  "podcastAutoDownloadHint": "Проверка каждые 4 часа, пока приложение открыто, в том числе свёрнутое. Выпуски, которые уже есть в ленте, не загружаются, только появившиеся позже."
 }

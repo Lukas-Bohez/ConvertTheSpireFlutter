@@ -1498,5 +1498,7 @@
   "looseFilesReasonFragment": "未合并的下载片段",
   "looseFilesReasonInfo": "信息文件",
   "looseFilesReasonCover": "多余的封面图片",
-  "looseFilesReasonEmpty": "空文件"
+  "looseFilesReasonEmpty": "空文件",
+  "podcastAutoDownload": "自动下载新一集",
+  "podcastAutoDownloadHint": "应用打开期间（包括最小化时）每 4 小时检查一次。订阅源中现有的节目不会下载，只下载之后发布的。"
 }

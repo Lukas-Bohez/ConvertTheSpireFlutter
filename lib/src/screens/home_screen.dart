@@ -16,7 +16,6 @@ import '../config/build_flags.dart';
 import '../config/full_mode_access.dart';
 import '../models/app_languages.dart';
 import '../models/app_settings.dart';
-import '../models/preview_item.dart';
 import '../models/queue_item.dart';
 import '../services/ad_service.dart';
 import '../services/android_saf.dart';
@@ -2047,21 +2046,7 @@ class HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         body: PodcastFeedScreen(
           library: PodcastLibrary(),
           onAdd: (episodes) async {
-            final before = widget.controller.queue.length;
-            for (final e in episodes) {
-              widget.controller.addToQueue(
-                PreviewItem(
-                  id: e.url,
-                  title: e.title,
-                  url: e.url,
-                  uploader: '',
-                  duration: e.duration,
-                  thumbnailUrl: null,
-                ),
-                'mp3',
-              );
-            }
-            final added = widget.controller.queue.length - before;
+            final added = widget.controller.queuePodcastEpisodes(episodes);
             if (added > 0) unawaited(widget.controller.downloadAll());
             if (!routeContext.mounted) return;
             Snack.show(routeContext, routeContext.l10n.addedItemsQueue(added),

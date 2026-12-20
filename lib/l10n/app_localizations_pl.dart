@@ -5187,4 +5187,11 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get looseFilesReasonEmpty => 'Pusty plik';
+
+  @override
+  String get podcastAutoDownload => 'Pobieraj nowe odcinki automatycznie';
+
+  @override
+  String get podcastAutoDownloadHint =>
+      'Sprawdzane co 4 godziny, gdy aplikacja jest otwarta, także zminimalizowana. Odcinki obecne teraz w kanale nie są pobierane, tylko te, które pojawią się później.';
 }

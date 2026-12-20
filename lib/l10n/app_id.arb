@@ -1498,5 +1498,7 @@
   "looseFilesReasonFragment": "Bagian unduhan yang tidak digabung",
   "looseFilesReasonInfo": "Berkas info",
   "looseFilesReasonCover": "Sampul lepas",
-  "looseFilesReasonEmpty": "Berkas kosong"
+  "looseFilesReasonEmpty": "Berkas kosong",
+  "podcastAutoDownload": "Unduh episode baru secara otomatis",
+  "podcastAutoDownloadHint": "Diperiksa setiap 4 jam selama aplikasi terbuka, juga saat diminimalkan. Episode yang sudah ada di feed tidak diunduh, hanya yang muncul setelahnya."
 }
