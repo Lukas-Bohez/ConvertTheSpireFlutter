@@ -5099,4 +5099,15 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get loopAroundHere => 'Um diese Stelle wiederholen';
+
+  @override
+  String get storageUsed => 'Belegter Speicher';
+
+  @override
+  String storageFilesCount(int count) {
+    return '$count Dateien';
+  }
+
+  @override
+  String get storageLargestFiles => 'Größte Dateien';
 }

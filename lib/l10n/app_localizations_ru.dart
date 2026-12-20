@@ -5068,4 +5068,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get loopAroundHere => 'Повторять вокруг этого места';
+
+  @override
+  String get storageUsed => 'Занято места';
+
+  @override
+  String storageFilesCount(int count) {
+    return 'Файлов: $count';
+  }
+
+  @override
+  String get storageLargestFiles => 'Самые большие файлы';
 }

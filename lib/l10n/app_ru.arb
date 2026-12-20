@@ -1469,5 +1469,8 @@
   "searchSourceNeedsYtDlp": "нужен yt-dlp",
   "searchNoSourceAnswered": "Ни один источник не ответил. Проверьте подключение и попробуйте снова.",
   "torrentStatusStarting": "Запуск",
-  "loopAroundHere": "Повторять вокруг этого места"
+  "loopAroundHere": "Повторять вокруг этого места",
+  "storageUsed": "Занято места",
+  "storageFilesCount": "Файлов: {count}",
+  "storageLargestFiles": "Самые большие файлы"
 }

@@ -5084,4 +5084,15 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get loopAroundHere => 'Zapętl wokół tego miejsca';
+
+  @override
+  String get storageUsed => 'Zajęte miejsce';
+
+  @override
+  String storageFilesCount(int count) {
+    return 'Liczba plików: $count';
+  }
+
+  @override
+  String get storageLargestFiles => 'Największe pliki';
 }

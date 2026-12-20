@@ -1469,5 +1469,8 @@
   "searchSourceNeedsYtDlp": "يتطلب yt-dlp",
   "searchNoSourceAnswered": "لم يستجب أي مصدر. تحقّق من اتصالك وحاول مرة أخرى.",
   "torrentStatusStarting": "جارٍ البدء",
-  "loopAroundHere": "كرّر ما حول هذه النقطة"
+  "loopAroundHere": "كرّر ما حول هذه النقطة",
+  "storageUsed": "المساحة المستخدمة",
+  "storageFilesCount": "{count} ملفات",
+  "storageLargestFiles": "أكبر الملفات"
 }

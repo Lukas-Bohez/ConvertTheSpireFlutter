@@ -1469,5 +1469,8 @@
   "searchSourceNeedsYtDlp": "yt-dlp gerekli",
   "searchNoSourceAnswered": "Hiçbir kaynak yanıt vermedi. Bağlantınızı kontrol edip tekrar deneyin.",
   "torrentStatusStarting": "Başlıyor",
-  "loopAroundHere": "Buranın çevresini döngüye al"
+  "loopAroundHere": "Buranın çevresini döngüye al",
+  "storageUsed": "Kullanılan depolama",
+  "storageFilesCount": "{count} dosya",
+  "storageLargestFiles": "En büyük dosyalar"
 }

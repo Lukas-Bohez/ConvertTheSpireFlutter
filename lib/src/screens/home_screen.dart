@@ -461,6 +461,12 @@ class HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         return StatisticsScreen(
           key: const ValueKey('statistics'),
           statisticsService: widget.controller.statisticsService,
+          downloadDirs: [
+            settings?.downloadDir ?? '',
+            settings?.downloadDirMp3 ?? '',
+            settings?.downloadDirM4a ?? '',
+            settings?.downloadDirMp4 ?? '',
+          ],
         );
       case 7:
         return _buildSettingsTab(settings);

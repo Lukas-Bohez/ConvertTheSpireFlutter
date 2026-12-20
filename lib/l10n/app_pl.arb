@@ -1469,5 +1469,8 @@
   "searchSourceNeedsYtDlp": "wymaga yt-dlp",
   "searchNoSourceAnswered": "Żadne źródło nie odpowiedziało. Sprawdź połączenie i spróbuj ponownie.",
   "torrentStatusStarting": "Uruchamianie",
-  "loopAroundHere": "Zapętl wokół tego miejsca"
+  "loopAroundHere": "Zapętl wokół tego miejsca",
+  "storageUsed": "Zajęte miejsce",
+  "storageFilesCount": "Liczba plików: {count}",
+  "storageLargestFiles": "Największe pliki"
 }
