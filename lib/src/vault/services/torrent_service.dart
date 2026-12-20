@@ -619,7 +619,9 @@ class TorrentService {
         ..addEntries(merged.map((s) => MapEntry(s.id, s)));
       _torrentStatesController.add(merged);
 
-      unawaited(_persistAllReconciled(merged));
+      unawaited(_persistAllReconciled(merged, {
+        for (final torrent in torrents) torrent.id: torrent.status,
+      }));
     } catch (e, st) {
       debugPrint('TorrentService snapshot error: $e\n$st');
     } finally {
@@ -627,15 +629,17 @@ class TorrentService {
     }
   }
 
-  Future<void> _persistAllReconciled(List<TorrentViewState> states) async {
+  Future<void> _persistAllReconciled(List<TorrentViewState> states,
+      Map<String, String?> observedStatuses) async {
     for (final view in states) {
-      await _persistReconciledTorrent(view);
+      await _persistReconciledTorrent(view, observedStatuses[view.id]);
     }
   }
 
-  Future<void> _persistReconciledTorrent(TorrentViewState view) async {
+  Future<void> _persistReconciledTorrent(
+      TorrentViewState view, String? observedStatus) async {
     final existing = await TorrentsDao.instance.getTorrentById(view.id);
-    if (existing == null) return;
+    if (existing == null || existing.status != observedStatus) return;
 
     final updatedStatus = view.state;
     final completedAt = view.isComplete
@@ -655,7 +659,9 @@ class TorrentService {
 
     if (!shouldUpdate) return;
 
-    await TorrentsDao.instance.updateFields(existing.id, {
+    // A snapshot can outlive a pause, stop or restart. Guard the write itself
+    // so a state change between reading and writing the row wins as well.
+    await TorrentsDao.instance.updateFieldsIfStatus(existing.id, observedStatus, {
       'bytes_down': view.downloaded,
       'bytes_up': view.uploaded,
       'status': updatedStatus,

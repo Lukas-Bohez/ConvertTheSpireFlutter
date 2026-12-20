@@ -8,6 +8,7 @@
 - Tracker timeouts and peer connection limits keep background network activity in check during long downloads, especially on slower computers.
 - DHT peer discovery limits its queue when many routing entries expire together, keeping long-running downloads responsive.
 - Pausing, resuming, or stopping a torrent releases pending work cleanly. If the download folder stops accepting writes, the torrent pauses so you can resume it when the folder is writable again.
+- A progress update that was still saving can no longer undo a pause or stop.
 
 ### Player improvements
 

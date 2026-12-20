@@ -241,4 +241,26 @@ void main() {
     expect(engine.activeDownloadIds, isNot(contains(id)));
     expect((await TorrentsDao.instance.getTorrentById(id))?.status, 'paused');
   });
+
+  test('an outdated progress snapshot cannot resume a paused torrent', () async {
+    const id = 'fedcba9876543210fedcba9876543210fedcba98';
+    final dao = TorrentsDao.instance;
+    await dao.insertTorrent(TorrentModel(
+      id: id,
+      name: 'Paused download',
+      type: 'torrent_file',
+      status: 'downloading',
+    ));
+    final observed = await dao.getTorrentById(id);
+    await dao.updateFields(id, {'status': 'paused'});
+
+    await dao.updateFieldsIfStatus(id, observed!.status, {
+      'status': 'downloading',
+      'bytes_down': 1048576,
+    });
+
+    final persisted = await dao.getTorrentById(id);
+    expect(persisted?.status, 'paused');
+    expect(persisted?.bytesDown, 0);
+  });
 }
