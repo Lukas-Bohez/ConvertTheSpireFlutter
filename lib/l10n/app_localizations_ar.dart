@@ -5066,4 +5066,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get podcastAddAll => 'إضافة الكل إلى قائمة الانتظار';
+
+  @override
+  String podcastAddNew(int count) {
+    return 'إضافة $count حلقات جديدة';
+  }
 }

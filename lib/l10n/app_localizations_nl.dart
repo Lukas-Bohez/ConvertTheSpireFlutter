@@ -5119,4 +5119,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get podcastAddAll => 'Alles aan de wachtrij toevoegen';
+
+  @override
+  String podcastAddNew(int count) {
+    return '$count nieuwe afleveringen toevoegen';
+  }
 }

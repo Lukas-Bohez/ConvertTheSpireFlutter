@@ -1478,5 +1478,6 @@
   "podcastLoadEpisodes": "Carregar episódios",
   "podcastNoEpisodes": "Nenhum episódio com áudio encontrado neste feed",
   "podcastCouldNotLoad": "Não foi possível carregar este feed",
-  "podcastAddAll": "Adicionar tudo à fila"
+  "podcastAddAll": "Adicionar tudo à fila",
+  "podcastAddNew": "Adicionar {count} episódios novos"
 }

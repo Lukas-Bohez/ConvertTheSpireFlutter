@@ -1478,5 +1478,6 @@
   "podcastLoadEpisodes": "Tải các tập",
   "podcastNoEpisodes": "Không tìm thấy tập có âm thanh nào trong nguồn cấp này",
   "podcastCouldNotLoad": "Không thể tải nguồn cấp này",
-  "podcastAddAll": "Thêm tất cả vào hàng đợi"
+  "podcastAddAll": "Thêm tất cả vào hàng đợi",
+  "podcastAddNew": "Thêm {count} tập mới"
 }

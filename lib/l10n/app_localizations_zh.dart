@@ -4909,4 +4909,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get podcastAddAll => '全部加入队列';
+
+  @override
+  String podcastAddNew(int count) {
+    return '添加 $count 个新节目';
+  }
 }

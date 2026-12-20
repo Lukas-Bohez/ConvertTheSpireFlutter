@@ -1,17 +1,22 @@
 import 'package:convert_the_spire_reborn/src/screens/podcast_feed_screen.dart';
 import 'package:convert_the_spire_reborn/src/services/podcast_feed.dart';
+import 'package:convert_the_spire_reborn/src/services/podcast_library.dart';
 import 'package:convert_the_spire_reborn/src/utils/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  const feed = PodcastFeed(title: 'The Show', episodes: [
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  const feedEpisodes = [
     PodcastEpisode(
         title: 'Episode 2',
         url: 'https://cdn.example.com/2.mp3',
         duration: Duration(minutes: 62, seconds: 3)),
     PodcastEpisode(title: 'Episode 1', url: 'https://cdn.example.com/1.mp3'),
-  ]);
+  ];
+  const feed = PodcastFeed(title: 'The Show', episodes: feedEpisodes);
 
   Future<void> pump(
     WidgetTester tester, {
@@ -19,6 +24,7 @@ void main() {
     required Future<void> Function(List<PodcastEpisode>) onAdd,
     Size size = const Size(360, 740),
     Locale locale = const Locale('en'),
+    PodcastLibrary? library,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -27,7 +33,9 @@ void main() {
       locale: locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: Scaffold(body: PodcastFeedScreen(loader: loader, onAdd: onAdd)),
+      home: Scaffold(
+          body: PodcastFeedScreen(
+              loader: loader, onAdd: onAdd, library: library)),
     ));
   }
 
@@ -58,6 +66,44 @@ void main() {
       ['Episode 2'],
       ['Episode 2', 'Episode 1'],
     ]);
+  });
+
+  testWidgets('a feed is remembered; reopening it adds only new episodes',
+      (tester) async {
+    final library = PodcastLibrary();
+    final added = <List<String>>[];
+    var current = feed;
+    Future<void> openFeed() async {
+      await pump(tester,
+          loader: (_) async => current,
+          onAdd: (eps) async => added.add(eps.map((e) => e.title).toList()),
+          library: library);
+      await tester.pumpAndSettle();
+    }
+
+    await openFeed();
+    await tester.enterText(find.byType(TextField), 'https://example.com/f');
+    await tester.tap(find.byIcon(Icons.search));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add all to queue'));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.check_circle), findsNWidgets(2));
+    expect(find.byType(FilledButton), findsNothing);
+
+    // A new episode appears in the feed; the page is opened again later.
+    current = const PodcastFeed(title: 'The Show', episodes: [
+      PodcastEpisode(title: 'Episode 3', url: 'https://cdn.example.com/3.mp3'),
+      ...feedEpisodes,
+    ]);
+    await tester.pumpWidget(const SizedBox());
+    await openFeed();
+    expect(find.byType(InputChip), findsOneWidget);
+    await tester.tap(find.byType(InputChip));
+    await tester.pumpAndSettle();
+    expect(find.text('Add 1 new episodes'), findsOneWidget);
+    await tester.tap(find.text('Add 1 new episodes'));
+    await tester.pumpAndSettle();
+    expect(added.last, ['Episode 3']);
   });
 
   testWidgets('a feed that fails says so', (tester) async {

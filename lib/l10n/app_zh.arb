@@ -1478,5 +1478,6 @@
   "podcastLoadEpisodes": "加载节目",
   "podcastNoEpisodes": "在此订阅源中没有找到带音频的节目",
   "podcastCouldNotLoad": "无法加载此订阅源",
-  "podcastAddAll": "全部加入队列"
+  "podcastAddAll": "全部加入队列",
+  "podcastAddNew": "添加 {count} 个新节目"
 }

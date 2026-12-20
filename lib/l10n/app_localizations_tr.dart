@@ -5110,4 +5110,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get podcastAddAll => 'Tümünü kuyruğa ekle';
+
+  @override
+  String podcastAddNew(int count) {
+    return '$count yeni bölümü ekle';
+  }
 }

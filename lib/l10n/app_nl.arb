@@ -1478,5 +1478,6 @@
   "podcastLoadEpisodes": "Afleveringen laden",
   "podcastNoEpisodes": "Geen afleveringen met audio gevonden in deze feed",
   "podcastCouldNotLoad": "Deze feed kon niet worden geladen",
-  "podcastAddAll": "Alles aan de wachtrij toevoegen"
+  "podcastAddAll": "Alles aan de wachtrij toevoegen",
+  "podcastAddNew": "{count} nieuwe afleveringen toevoegen"
 }

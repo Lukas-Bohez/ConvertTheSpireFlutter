@@ -1478,5 +1478,6 @@
   "podcastLoadEpisodes": "Завантажити випуски",
   "podcastNoEpisodes": "У цій стрічці не знайдено випусків зі звуком",
   "podcastCouldNotLoad": "Не вдалося завантажити цю стрічку",
-  "podcastAddAll": "Додати все до черги"
+  "podcastAddAll": "Додати все до черги",
+  "podcastAddNew": "Додати нові випуски: {count}"
 }

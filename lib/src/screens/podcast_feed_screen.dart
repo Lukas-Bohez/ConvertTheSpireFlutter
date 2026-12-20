@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../services/podcast_feed.dart';
+import '../services/podcast_library.dart';
 import '../utils/l10n.dart';
 
 /// Loads the feed at an address.
@@ -13,7 +16,12 @@ class PodcastFeedScreen extends StatefulWidget {
     super.key,
     required this.onAdd,
     this.loader = _defaultLoader,
+    this.library,
   });
+
+  /// Remembers opened feeds and what was queued from them. Without it the
+  /// page still works, it just forgets.
+  final PodcastLibrary? library;
 
   final PodcastFeedLoader loader;
   final Future<void> Function(List<PodcastEpisode> episodes) onAdd;
@@ -27,8 +35,22 @@ class PodcastFeedScreen extends StatefulWidget {
 class _PodcastFeedScreenState extends State<PodcastFeedScreen> {
   final _controller = TextEditingController();
   PodcastFeed? _feed;
+  String _feedUrl = '';
+  List<SavedPodcast> _saved = const [];
+  Set<String> _queued = {};
   bool _loading = false;
   bool _failed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _refreshSaved();
+  }
+
+  Future<void> _refreshSaved() async {
+    final saved = await widget.library?.feeds() ?? const <SavedPodcast>[];
+    if (mounted) setState(() => _saved = saved);
+  }
 
   @override
   void dispose() {
@@ -46,8 +68,17 @@ class _PodcastFeedScreenState extends State<PodcastFeedScreen> {
     try {
       final uri = Uri.parse(text.contains('://') ? text : 'https://$text');
       final feed = await widget.loader(uri);
+      final library = widget.library;
+      final url = uri.toString();
+      final queued = await library?.queued(url) ?? <String>{};
+      if (library != null) await library.saveFeed(url, feed.title);
       if (!mounted) return;
-      setState(() => _feed = feed);
+      setState(() {
+        _feed = feed;
+        _feedUrl = url;
+        _queued = queued;
+      });
+      unawaited(_refreshSaved());
     } catch (_) {
       if (!mounted) return;
       setState(() {
@@ -57,6 +88,13 @@ class _PodcastFeedScreenState extends State<PodcastFeedScreen> {
     } finally {
       if (mounted) setState(() => _loading = false);
     }
+  }
+
+  Future<void> _add(List<PodcastEpisode> episodes) async {
+    await widget.onAdd(episodes);
+    await widget.library?.markQueued(_feedUrl, episodes.map((e) => e.url));
+    if (!mounted) return;
+    setState(() => _queued = {..._queued, ...episodes.map((e) => e.url)});
   }
 
   static String _duration(Duration d) {
@@ -71,6 +109,10 @@ class _PodcastFeedScreenState extends State<PodcastFeedScreen> {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final feed = _feed;
+    final fresh = [
+      for (final e in feed?.episodes ?? const <PodcastEpisode>[])
+        if (!_queued.contains(e.url)) e,
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -92,6 +134,32 @@ class _PodcastFeedScreenState extends State<PodcastFeedScreen> {
             ),
           ),
         ),
+        if (_saved.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                for (final f in _saved)
+                  InputChip(
+                    label: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 220),
+                      child: Text(f.title.isEmpty ? f.url : f.title,
+                          maxLines: 1, overflow: TextOverflow.ellipsis),
+                    ),
+                    onPressed: () {
+                      _controller.text = f.url;
+                      _load();
+                    },
+                    onDeleted: () async {
+                      await widget.library?.removeFeed(f.url);
+                      await _refreshSaved();
+                    },
+                  ),
+              ],
+            ),
+          ),
         if (_loading) const LinearProgressIndicator(),
         if (_failed)
           Padding(
@@ -115,11 +183,14 @@ class _PodcastFeedScreenState extends State<PodcastFeedScreen> {
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.titleMedium),
                 const SizedBox(height: 8),
-                FilledButton.icon(
-                  onPressed: () => widget.onAdd(feed.episodes),
-                  icon: const Icon(Icons.playlist_add),
-                  label: Text(l10n.podcastAddAll),
-                ),
+                if (fresh.isNotEmpty)
+                  FilledButton.icon(
+                    onPressed: () => _add(fresh),
+                    icon: const Icon(Icons.playlist_add),
+                    label: Text(_queued.isEmpty
+                        ? l10n.podcastAddAll
+                        : l10n.podcastAddNew(fresh.length)),
+                  ),
               ],
             ),
           ),
@@ -139,11 +210,14 @@ class _PodcastFeedScreenState extends State<PodcastFeedScreen> {
                       ? null
                       : Text(detail,
                           maxLines: 1, overflow: TextOverflow.ellipsis),
-                  trailing: IconButton(
-                    tooltip: l10n.addQueue,
-                    icon: const Icon(Icons.add),
-                    onPressed: () => widget.onAdd([e]),
-                  ),
+                  trailing: _queued.contains(e.url)
+                      ? Icon(Icons.check_circle,
+                          color: theme.colorScheme.primary)
+                      : IconButton(
+                          tooltip: l10n.addQueue,
+                          icon: const Icon(Icons.add),
+                          onPressed: () => _add([e]),
+                        ),
                 );
               },
             ),

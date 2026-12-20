@@ -4968,4 +4968,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get podcastAddAll => '모두 대기열에 추가';
+
+  @override
+  String podcastAddNew(int count) {
+    return '새 에피소드 $count개 추가';
+  }
 }

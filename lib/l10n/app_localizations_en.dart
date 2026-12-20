@@ -5090,4 +5090,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get podcastAddAll => 'Add all to queue';
+
+  @override
+  String podcastAddNew(int count) {
+    return 'Add $count new episodes';
+  }
 }
