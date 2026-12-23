@@ -54,6 +54,8 @@ void webview_value_unref(WValue* value);
 WValueType webview_value_get_type(WValue* value);
 bool webview_value_equals(WValue* value1, WValue* value2);
 void webview_value_append(WValue* parent, WValue* child);
+// As above, but takes over the caller's reference to the child.
+void webview_value_append_take(WValue* parent, WValue* child);
 void webview_value_set(WValue* parent, WValue* key, WValue* child);
 void webview_value_set_string(WValue* parent, const char* key, WValue* child);
 bool webview_value_get_bool(WValue* value);

@@ -6,6 +6,7 @@
 #include <include/cef_base.h>
 
 #include <functional>
+#include <mutex>
 namespace webview_cef {
     class WebviewTexture{
     public:
@@ -57,13 +58,19 @@ namespace webview_cef {
 	    std::function<std::shared_ptr<WebviewTexture>()> m_createTextureFunc;
         CefRefPtr<WebviewHandler> m_handler;
 	    CefRefPtr<WebviewApp> m_app;
+        // Changed on the platform thread; CEF's thread looks a renderer up for
+        // every frame and draws into it, so both hold the mutex for that.
+        std::mutex m_renderersMutex;
     	std::unordered_map<int, std::shared_ptr<WebviewTexture>> m_renderers;
 	    bool m_init = false;
     };
 
     int initCEFProcesses(CefMainArgs args);
     int initCEFProcesses();
-    void startCEF();
+    // False when CEF could not start.
+    bool startCEF();
+    // The folder CEF keeps its files in; call it before startCEF().
+    void setRootCachePath(const std::string& path);
 #ifdef OS_MAC
     // macOS multi-process: the platform layer (Obj-C) resolves these from the
     // app bundle and sets them before startCEF() so CEF can launch the bundled

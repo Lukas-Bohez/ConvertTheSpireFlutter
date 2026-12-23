@@ -14,6 +14,7 @@ namespace webview_cef {
 	CefMainArgs mainArgs;
 	CefRefPtr<WebviewApp> app;
 	CefString userAgent;
+	std::string rootCachePath;
 	bool isCefInitialized = false;
 #ifdef OS_MAC
 	std::string g_macSubprocessPath;
@@ -46,14 +47,18 @@ namespace webview_cef {
 		if (!m_init)
 		{
 			m_handler->onPaintCallback = [=, this](int browserId, const void* buffer, int32_t width, int32_t height) {
-				if (m_renderers.find(browserId) != m_renderers.end() && m_renderers[browserId] != nullptr) {
-					m_renderers[browserId]->onFrame(buffer, width, height);
+				std::lock_guard<std::mutex> lock(m_renderersMutex);
+				auto it = m_renderers.find(browserId);
+				if (it != m_renderers.end() && it->second != nullptr) {
+					it->second->onFrame(buffer, width, height);
 				}
 			};
 
 			m_handler->onAcceleratedPaintCallback = [=, this](int browserId, const void* sharedHandle, int32_t width, int32_t height, int32_t format) {
-				if (m_renderers.find(browserId) != m_renderers.end() && m_renderers[browserId] != nullptr) {
-					m_renderers[browserId]->onAcceleratedFrame(sharedHandle, width, height, format);
+				std::lock_guard<std::mutex> lock(m_renderersMutex);
+				auto it = m_renderers.find(browserId);
+				if (it != m_renderers.end() && it->second != nullptr) {
+					it->second->onAcceleratedFrame(sharedHandle, width, height, format);
 				}
 			};
 
@@ -171,10 +176,13 @@ namespace webview_cef {
 				// raw character keys to the OS IME while a web input is focused
 				// (the IME/delta path handles text). Focus moving to a new node
 				// also ends any prior composition for that browser.
-				auto rit = m_renderers.find(nBrowserId);
-				if (rit != m_renderers.end() && rit->second) {
-					rit->second->editableFocused = bEditable;
-					rit->second->composing = false;
+				{
+					std::lock_guard<std::mutex> lock(m_renderersMutex);
+					auto rit = m_renderers.find(nBrowserId);
+					if (rit != m_renderers.end() && rit->second) {
+						rit->second->editableFocused = bEditable;
+						rit->second->composing = false;
+					}
 				}
 				if (m_invokeFunc)
 				{
@@ -270,7 +278,13 @@ namespace webview_cef {
 				if(values != nullptr){
 					userAgent = CefString(webview_value_get_string(values));
 				}
-				startCEF();
+				isCefInitialized = startCEF();
+				if(!isCefInitialized){
+					WValue* reason = webview_value_new_string("Chromium (CEF) did not start");
+					result(-1, reason);
+					webview_value_unref(reason);
+					return;
+				}
 			}
 			initCallback();
 			result(1, nullptr);
@@ -284,10 +298,13 @@ namespace webview_cef {
 			std::string url = webview_value_get_string(values);
 			m_handler->createBrowser(url, [=, this](int browserId) {
 				std::shared_ptr<WebviewTexture> renderer = m_createTextureFunc();
-				m_renderers[browserId] = renderer;
+				{
+					std::lock_guard<std::mutex> lock(m_renderersMutex);
+					m_renderers[browserId] = renderer;
+				}
 				WValue	*response = webview_value_new_list();
-				webview_value_append(response, webview_value_new_int(browserId));
-				webview_value_append(response, webview_value_new_int(renderer->textureId));
+				webview_value_append_take(response, webview_value_new_int(browserId));
+				webview_value_append_take(response, webview_value_new_int(renderer->textureId));
 				result(1, response);
 				webview_value_unref(response);
 			});
@@ -295,8 +312,16 @@ namespace webview_cef {
 		else if (name.compare("close") == 0) {
 			int browserId = int(webview_value_get_int(values));
 			m_handler->closeBrowser(browserId);
-			if(m_renderers.find(browserId) != m_renderers.end() && m_renderers[browserId] != nullptr) {
-				m_renderers[browserId].reset();
+			// Out of the table under the lock, so CEF's thread is done with it;
+			// it ends here, on the platform thread, where textures belong.
+			std::shared_ptr<WebviewTexture> closed;
+			{
+				std::lock_guard<std::mutex> lock(m_renderersMutex);
+				auto it = m_renderers.find(browserId);
+				if (it != m_renderers.end()) {
+					closed = it->second;
+					m_renderers.erase(it);
+				}
 			}
 			result(1, nullptr);
 		}
@@ -528,13 +553,13 @@ namespace webview_cef {
                                 CefRefPtr<CefValue> listItem = list->GetValue(i);
 
                                 if (type == VTYPE_INT) {
-                                    webview_value_append(retValue, webview_value_new_int(listItem->GetInt()));
+                                    webview_value_append_take(retValue, webview_value_new_int(listItem->GetInt()));
                                 } else if (type == VTYPE_BOOL) {
-                                    webview_value_append(retValue, webview_value_new_bool(listItem->GetBool()));
+                                    webview_value_append_take(retValue, webview_value_new_bool(listItem->GetBool()));
                                 } else if (type == VTYPE_STRING) {
-                                    webview_value_append(retValue, webview_value_new_string(listItem->GetString().ToString().c_str()));
+                                    webview_value_append_take(retValue, webview_value_new_string(listItem->GetString().ToString().c_str()));
                                 } else if (type == VTYPE_DOUBLE) {
-                                    webview_value_append(retValue, webview_value_new_double(listItem->GetDouble()));
+                                    webview_value_append_take(retValue, webview_value_new_double(listItem->GetDouble()));
                                 } else {
                                     continue;
                                 }
@@ -553,7 +578,7 @@ namespace webview_cef {
 			});
 		}
 		else {
-			result = 0;
+			result(0, nullptr);
 		}
 	}
 
@@ -694,7 +719,12 @@ namespace webview_cef {
 		return CefExecuteProcess(mainArgs, app, nullptr);
 	}
 
-	void startCEF()
+	void setRootCachePath(const std::string& path)
+	{
+		rootCachePath = path;
+	}
+
+	bool startCEF()
 	{
 		CefSettings cefs;
 		cefs.windowless_rendering_enabled = true;
@@ -722,7 +752,12 @@ namespace webview_cef {
 		//cef message run in another thread on windows/linux
 		cefs.multi_threaded_message_loop = true;
 #endif
-		CefInitialize(mainArgs, cefs, app.get(), nullptr);
+		// Only the folder: without a cache_path the pages' own data (cookies,
+		// logins, cache) stays in memory and is gone when the app closes.
+		if (!rootCachePath.empty()) {
+			CefString(&cefs.root_cache_path) = rootCachePath;
+		}
+		return CefInitialize(mainArgs, cefs, app.get(), nullptr);
 	}
 
 	void doMessageLoopWork(){

@@ -6,6 +6,7 @@
 
 #include <cstring>
 #include <unordered_map>
+#include <vector>
 #include <webview_plugin.h>
 #include "webview_cef_keyevent.h"
 #include "webview_cef_texture.h"
@@ -26,13 +27,28 @@ G_DEFINE_TYPE(WebviewCefPlugin, webview_cef_plugin, g_object_get_type())
 
 std::unordered_map<int64_t, std::shared_ptr<webview_cef::WebviewPlugin>> webviewPlugins;
 
+// The textures of closed tabs, for the next tabs to use. Letting go of one
+// would delete its OpenGL texture from this thread, where Flutter's OpenGL
+// context is not current, and perhaps while the render thread is drawing it;
+// and one that is only unregistered leaks its picture, several MB for every tab
+// that was ever opened. Only used on the main thread.
+static std::vector<WebviewCefTexture *> idleTextures;
+
 class WebviewTextureRenderer : public webview_cef::WebviewTexture
 {
 public:
   WebviewTextureRenderer(FlTextureRegistrar *texture_register)
   {
     register_ = texture_register;
-    texture = webview_cef_texture_new();
+    if (idleTextures.empty())
+    {
+      texture = webview_cef_texture_new();
+    }
+    else
+    {
+      texture = idleTextures.back();
+      idleTextures.pop_back();
+    }
     fl_texture_registrar_register_texture(register_, FL_TEXTURE(texture));
     textureId = (int64_t)texture;
   }
@@ -40,17 +56,16 @@ public:
   virtual ~WebviewTextureRenderer()
   {
     fl_texture_registrar_unregister_texture(register_, FL_TEXTURE(texture));
+    texture->frames->Clear();
+    idleTextures.push_back(texture);
     register_ = nullptr;
   }
 
   virtual void onFrame(const void *buffer, int32_t width, int32_t height) override
   {
-    texture->width = width;
-    texture->height = height;
-    const auto size = width * height * 4;
-    delete texture->buffer;
-    texture->buffer = new uint8_t[size];
-    webview_cef::SwapBufferFromBgraToRgba((void *)texture->buffer, buffer, width, height);
+    texture->frames->Write(width, height, [&](uint8_t *pixels) {
+      webview_cef::SwapBufferFromBgraToRgba(pixels, buffer, width, height);
+    });
     fl_texture_registrar_mark_texture_frame_available(register_, FL_TEXTURE(texture));
   }
   FlTextureRegistrar *register_;
@@ -216,11 +231,13 @@ static void webview_cef_plugin_handle_method_call(
   WValue *encodeArgs = encode_flvalue_to_wvalue(fl_method_call_get_args(method_call));
   g_object_ref(method_call);
   self->m_plugin->HandleMethodCall(method, encodeArgs, [=](int ret, WValue *responseArgs){
+    // The response takes its own reference to the value.
+    g_autoptr(FlValue) value = encode_wavlue_to_flvalue(responseArgs);
     if (ret > 0){
-      fl_method_call_respond_success(method_call, encode_wavlue_to_flvalue(responseArgs), nullptr);
+      fl_method_call_respond_success(method_call, value, nullptr);
     }
     else if (ret < 0){
-      fl_method_call_respond_error(method_call, "error", "error", encode_wavlue_to_flvalue(responseArgs), nullptr);
+      fl_method_call_respond_error(method_call, "error", "error", value, nullptr);
     }
     else{
       fl_method_call_respond_not_implemented(method_call, nullptr);
@@ -249,6 +266,24 @@ static void webview_cef_plugin_init(WebviewCefPlugin *self) {
   self->m_plugin = std::make_shared<webview_cef::WebviewPlugin>();
 }
 
+// CEF's own folder for this app. Without one it uses ~/.config/cef_user_data,
+// which it warns about: every app with CEF that does not choose shares it, and
+// only one of them can have it open.
+static void set_browser_folder()
+{
+  GApplication *application = g_application_get_default();
+  const gchar *id = application != nullptr ? g_application_get_application_id(application) : nullptr;
+  if (id == nullptr)
+  {
+    return;
+  }
+  g_autofree gchar *folder = g_build_filename(g_get_user_cache_dir(), id, "browser", nullptr);
+  if (g_mkdir_with_parents(folder, 0700) == 0)
+  {
+    webview_cef::setRootCachePath(folder);
+  }
+}
+
 static void method_call_cb(FlMethodChannel *channel, FlMethodCall *method_call,
                            gpointer user_data)
 {
@@ -260,6 +295,8 @@ void webview_cef_plugin_register_with_registrar(FlPluginRegistrar *registrar)
 {
   WebviewCefPlugin *plugin = WEBVIEW_CEF_PLUGIN(
       g_object_new(webview_cef_plugin_get_type(), nullptr));
+
+  set_browser_folder();
 
   plugin->m_window = int64_t(fl_plugin_registrar_get_view(registrar));
   webviewPlugins.emplace(plugin->m_window, plugin->m_plugin);

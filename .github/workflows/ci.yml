@@ -173,6 +173,10 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      # Seconds, so before the build: the C++ around the browser (#69).
+      - name: Test the Linux C++
+        run: bash scripts/test_linux_native.sh
+
       - name: Build Linux
         run: flutter build linux --release --no-tree-shake-icons
 

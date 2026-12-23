@@ -34,6 +34,13 @@ BUNDLE="$ROOT/build/linux/$FLUTTER_ARCH/release/bundle"
 [ -x "$BUNDLE/$APP" ] || { echo "No release build at $BUNDLE: run flutter build linux --release first" >&2; exit 1; }
 VERSION=$(sed -n 's/^version:[[:space:]]*//p' "$ROOT/pubspec.yaml" | tr -d '\r' | cut -d+ -f1)
 
+# Without its own mallinfo() the program closes when the in-app browser reports
+# on a heap of more than 2 GiB (#69).
+if ! nm -D --defined-only "$BUNDLE/$APP" | grep -E ' T mallinfo$' >/dev/null; then
+  echo "$APP does not export mallinfo: see linux/runner/CMakeLists.txt" >&2
+  exit 1
+fi
+
 STAGE="$OUT/$NAME"
 rm -rf "$STAGE"
 cp -a "$BUNDLE" "$STAGE"

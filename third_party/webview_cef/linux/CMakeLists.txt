@@ -49,6 +49,7 @@ add_library(${PLUGIN_NAME} SHARED
   "webview_cef_plugin.cc"
   "webview_cef_keyevent.h"
   "webview_cef_texture.h"
+  "webview_cef_frame_buffer.h"
   "${CMAKE_CURRENT_SOURCE_DIR}/../common/webview_app.cc"
   "${CMAKE_CURRENT_SOURCE_DIR}/../common/webview_app.h"
   "${CMAKE_CURRENT_SOURCE_DIR}/../common/webview_handler.cc"

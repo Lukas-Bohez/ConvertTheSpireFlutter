@@ -51,6 +51,7 @@ class WebviewManager extends ValueNotifier<bool> {
   void removeWebView(int browserId) {
     if (browserId > 0) {
       _webViews.remove(browserId);
+      _injectUserScripts.remove(browserId);
     }
   }
 
@@ -150,9 +151,11 @@ class WebviewManager extends ValueNotifier<bool> {
 
         await _injectUserScriptIfNeeds(browserId, _injectUserScripts[browserId]?.retrieveLoadStartInjectScripts() ?? []);
 
-        WebViewController controller =
-        _webViews[browserId] as WebViewController;
-        _webViews[browserId]?.listener?.onLoadStart?.call(controller, urlId);
+        // Null when the tab was closed while its page was loading.
+        final controller = _webViews[browserId];
+        if (controller != null) {
+          controller.listener?.onLoadStart?.call(controller, urlId);
+        }
         return;
       case 'onLoadEnd':
         int browserId = call.arguments["browserId"] as int;
@@ -160,9 +163,10 @@ class WebviewManager extends ValueNotifier<bool> {
 
         await _injectUserScriptIfNeeds(browserId, _injectUserScripts[browserId]?.retrieveLoadEndInjectScripts() ?? []);
 
-        WebViewController controller =
-        _webViews[browserId] as WebViewController;
-        _webViews[browserId]?.listener?.onLoadEnd?.call(controller, urlId);
+        final controller = _webViews[browserId];
+        if (controller != null) {
+          controller.listener?.onLoadEnd?.call(controller, urlId);
+        }
         return;
       default:
     }

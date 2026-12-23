@@ -391,7 +391,14 @@ class BrowserCefWebViewAdapter implements BrowserWebviewController {
     if (_disposed) return;
     _disposed = true;
     try {
-      if (_ready != null) await _controller.dispose();
+      final ready = _ready;
+      if (ready != null) {
+        // A tab closed while its browser is still starting: that browser
+        // exists only after the start, and closing it before then left a page
+        // running that nothing could close any more.
+        await ready;
+        await _controller.dispose();
+      }
     } catch (_) {}
     for (final c in <StreamController<Object?>>[
       _pageEvents,

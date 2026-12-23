@@ -9,6 +9,7 @@
 
 #include <functional>
 #include <list>
+#include <mutex>
 #include <unordered_map>
 
 #include "webview_cookieVisitor.h"
@@ -196,10 +197,21 @@ public:
     void executeJavaScript(int browserId, const std::string code, std::function<void(CefRefPtr<CefValue>)> callback = nullptr);
     
 private:
-    // List of existing browser windows. Only accessed on the CEF UI thread.
+    // A script whose answer has not come yet.
+    struct PendingScript {
+        int browser_id;
+        std::function<void(CefRefPtr<CefValue>)> callback;
+    };
+
+    // Both tables are used by the app's platform thread (method calls) and by
+    // CEF's UI thread (what the pages do), so only with this mutex. Recursive:
+    // CEF can call back into this class from a call made while it is held.
+    std::recursive_mutex mutex_;
+
+    // List of existing browser windows.
     std::unordered_map<int, browser_info> browser_map_;
 
-    std::unordered_map<std::string, std::function<void(CefRefPtr<CefValue>)>> js_callbacks_;
+    std::unordered_map<std::string, PendingScript> js_callbacks_;
 
 #ifdef WEBVIEW_CEF_GPU_TEXTURE
     // GPU diagnostic state: whether any accelerated-paint frame has arrived, and
