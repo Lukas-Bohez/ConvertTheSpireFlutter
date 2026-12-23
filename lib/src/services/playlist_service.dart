@@ -15,6 +15,7 @@ import 'package:youtube_explode_dart/youtube_explode_dart.dart'
 import '../models/search_result.dart';
 import 'download_naming.dart';
 import 'log_service.dart';
+import 'loose_files.dart';
 import 'metadata_god_init.dart';
 import 'platform_dirs.dart';
 import 'yt_dlp_service.dart' show YtDlpService;
@@ -1844,9 +1845,8 @@ class PlaylistService {
   /// `Song.temp.mp4` / `Song.temp.audio.opus`, and yt-dlp's `.part` files.
   static bool _isIncompleteDownload(String fileName, String extension) {
     final name = fileName.toLowerCase();
-    return name.contains('.temp.') ||
+    return isTempMediaName(name) ||
         name.endsWith('.temp') ||
-        extension.contains('.temp.') ||
         _partialExtensions.contains(extension);
   }
 

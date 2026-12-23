@@ -37,6 +37,15 @@ const Set<String> _mediaExtensions = {
 };
 const Set<String> _imageExtensions = {'.jpg', '.jpeg', '.png', '.webp'};
 const Set<String> _unfinishedExtensions = {'.part', '.ytdl', '.temp', '.tmp'};
+
+final RegExp _tempMedia = RegExp(
+    r'\.temp(\.(video|audio))?\.(mp3|m4a|mp4|webm|mkv|opus|ogg|flac|wav|aac|mov|avi|m4v|wma)$');
+
+/// Whether [name] is what the app and yt-dlp call a file they are still
+/// working on: `Song.temp.mp4`, `Song.temp.audio.opus`. Only at the end of the
+/// name, as "Room.Temp.Sessions.mp3" is a song.
+bool isTempMediaName(String name) => _tempMedia.hasMatch(name.toLowerCase());
+
 final RegExp _fragment = RegExp(r'\.f\d{2,4}\.(mp4|webm|m4a|opus|mkv)$');
 
 /// Why [name] is loose, or null when it is not.
@@ -56,7 +65,7 @@ LooseReason? looseReasonFor(
   final lower = name.toLowerCase();
   final ext = p.extension(lower);
 
-  if (_unfinishedExtensions.contains(ext) || lower.contains('.temp.')) {
+  if (_unfinishedExtensions.contains(ext) || isTempMediaName(lower)) {
     return LooseReason.unfinished;
   }
   if (_fragment.hasMatch(lower)) return LooseReason.fragment;

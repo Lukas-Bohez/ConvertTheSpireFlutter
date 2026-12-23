@@ -44,6 +44,8 @@ void main() {
       expect(r('Song.mp3'), isNull);
       expect(r('Song.flac'), isNull);
       expect(r('Song.fx.mp4'), isNull);
+      expect(r('Room.Temp.Sessions.mp3'), isNull);
+      expect(r('Low.Temp.Live.2024.mkv'), isNull);
     });
   });
 
