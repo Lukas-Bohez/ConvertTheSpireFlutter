@@ -43,6 +43,22 @@ void main() {
     expect(await lib.feeds(), isEmpty);
   });
 
+  test('changes made at the same time are all kept', () async {
+    // The screen and the automatic downloader each have their own library.
+    final screen = PodcastLibrary();
+    final downloader = PodcastLibrary();
+    const url = 'https://a.example/feed';
+    await screen.saveFeed(url, 'A');
+    await screen.setAuto(url, true);
+    await Future.wait([
+      downloader.markQueued(url, ['1.mp3']),
+      screen.setAuto(url, false),
+      downloader.markQueued(url, ['2.mp3']),
+    ]);
+    expect(await screen.isAuto(url), isFalse);
+    expect(await screen.queued(url), {'1.mp3', '2.mp3'});
+  });
+
   test('damaged stored data is treated as empty', () async {
     SharedPreferences.setMockInitialValues({'podcast_library_v1': '{not json'});
     final lib = PodcastLibrary();

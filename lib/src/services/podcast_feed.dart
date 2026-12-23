@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:http/http.dart' as http;
 import 'package:xml/xml.dart';
 
@@ -6,6 +8,7 @@ class PodcastEpisode {
   const PodcastEpisode({
     required this.title,
     required this.url,
+    this.guid,
     this.duration,
     this.published,
   });
@@ -14,8 +17,21 @@ class PodcastEpisode {
 
   /// Where the audio file is (the enclosure), always http or https.
   final String url;
+
+  /// The feed's own id for the episode, or null when it gives none that sets
+  /// this episode apart.
+  final String? guid;
   final Duration? duration;
   final String? published;
+
+  /// What to remember an episode by. Many hosts put a date or a token in the
+  /// audio link and change it later, which would make every old episode look
+  /// new; the id stays. The link is remembered too, for feeds without ids and
+  /// for what was remembered before ids were.
+  Iterable<String> get keys => [url, if (guid != null) 'id:$guid'];
+
+  /// Whether this episode is among the remembered [keys].
+  bool isIn(Set<String> remembered) => keys.any(remembered.contains);
 }
 
 class PodcastFeed {
@@ -47,6 +63,17 @@ PodcastFeed parsePodcastFeed(String source) {
     return null;
   }
 
+  // An id that several episodes share does not tell them apart.
+  Set<String> uniqueIds(Iterable<XmlElement> items, String name) {
+    final seen = <String>{};
+    final twice = <String>{};
+    for (final item in items) {
+      final id = text(item, name);
+      if (id != null && !seen.add(id)) twice.add(id);
+    }
+    return seen.difference(twice);
+  }
+
   final root = doc.rootElement;
   final episodes = <PodcastEpisode>[];
   String? title;
@@ -56,8 +83,11 @@ PodcastFeed parsePodcastFeed(String source) {
         root.childElements.where((e) => e.name.local == 'channel').firstOrNull;
     if (channel == null) throw const FormatException('The feed has no channel');
     title = text(channel, 'title');
-    for (final item
-        in channel.childElements.where((e) => e.name.local == 'item')) {
+    final items =
+        channel.childElements.where((e) => e.name.local == 'item').toList();
+    final ids = uniqueIds(items, 'guid');
+    for (final item in items) {
+      final guid = text(item, 'guid');
       final enclosure = item.childElements
           .where((e) => e.name.local == 'enclosure')
           .firstOrNull;
@@ -66,14 +96,18 @@ PodcastFeed parsePodcastFeed(String source) {
       episodes.add(PodcastEpisode(
         title: text(item, 'title') ?? url,
         url: url,
+        guid: ids.contains(guid) ? guid : null,
         duration: _parseDuration(text(item, 'duration')),
         published: text(item, 'pubDate'),
       ));
     }
   } else if (root.name.local == 'feed') {
     title = text(root, 'title');
-    for (final entry
-        in root.childElements.where((e) => e.name.local == 'entry')) {
+    final entries =
+        root.childElements.where((e) => e.name.local == 'entry').toList();
+    final ids = uniqueIds(entries, 'id');
+    for (final entry in entries) {
+      final id = text(entry, 'id');
       final link = entry.childElements
           .where((e) =>
               e.name.local == 'link' && e.getAttribute('rel') == 'enclosure')
@@ -83,6 +117,7 @@ PodcastFeed parsePodcastFeed(String source) {
       episodes.add(PodcastEpisode(
         title: text(entry, 'title') ?? url,
         url: url,
+        guid: ids.contains(id) ? id : null,
         published: text(entry, 'published') ?? text(entry, 'updated'),
       ));
     }
@@ -118,6 +153,24 @@ Duration? _parseDuration(String? raw) {
   return Duration(seconds: seconds);
 }
 
+/// The text of a feed. Most servers do not say which encoding it has, and
+/// `response.body` then takes Latin-1, which turns "Café" into "CafÃ©" in the
+/// titles and the file names. XML says it itself, and is UTF-8 when it does not.
+String decodeFeed(http.Response response) {
+  final bytes = response.bodyBytes;
+  final header = RegExp(r'charset="?([\w-]+)', caseSensitive: false)
+      .firstMatch(response.headers['content-type'] ?? '')
+      ?.group(1);
+  final declared = RegExp(r'''^[^<]*<\?xml[^>]*encoding=["']([\w-]+)''')
+      .firstMatch(latin1.decode(bytes.take(200).toList()))
+      ?.group(1);
+  final name = (header ?? declared ?? 'utf-8').toLowerCase();
+  if (name.startsWith('iso-8859') || name.startsWith('windows-125')) {
+    return latin1.decode(bytes);
+  }
+  return utf8.decode(bytes, allowMalformed: true);
+}
+
 /// Downloads and parses the feed at [url].
 Future<PodcastFeed> fetchPodcastFeed(Uri url, {http.Client? client}) async {
   if (url.scheme != 'http' && url.scheme != 'https') {
@@ -131,7 +184,7 @@ Future<PodcastFeed> fetchPodcastFeed(Uri url, {http.Client? client}) async {
       throw http.ClientException(
           'The feed answered ${response.statusCode}', url);
     }
-    return parsePodcastFeed(response.body);
+    return parsePodcastFeed(decodeFeed(response));
   } finally {
     if (client == null) c.close();
   }

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
@@ -19,8 +20,31 @@ class PodcastLibrary {
   /// Feeds are kept most recent first, and only this many.
   static const maxFeeds = 30;
 
-  /// Episode links remembered per feed (the newest are the ones that matter).
-  static const maxQueuedPerFeed = 2000;
+  /// Episode keys ([PodcastEpisode.keys], up to two each) remembered per feed
+  /// (the newest are the ones that matter).
+  static const maxQueuedPerFeed = 4000;
+
+  /// Every change reads the whole store, changes it and writes it back, so
+  /// they go one after the other: a check that finished just as a feed was
+  /// switched off would otherwise switch it on again. Shared, as the screen
+  /// and the automatic downloader each have their own library.
+  static Completer<void>? _changing;
+
+  Future<void> _change(
+      FutureOr<void> Function(Map<String, dynamic> data) change) async {
+    while (_changing != null) {
+      await _changing!.future;
+    }
+    final done = _changing = Completer<void>();
+    try {
+      final data = await _read();
+      await change(data);
+      await _write(data);
+    } finally {
+      _changing = null;
+      done.complete();
+    }
+  }
 
   Future<Map<String, dynamic>> _read() async {
     try {
@@ -53,32 +77,32 @@ class PodcastLibrary {
   }
 
   Future<void> saveFeed(String url, String title) async {
-    final data = await _read();
-    final current = await feeds();
-    final next = [
-      SavedPodcast(url: url, title: title),
-      ...current.where((f) => f.url != url),
-    ].take(maxFeeds);
-    data['feeds'] = [
-      for (final f in next) {'url': f.url, 'title': f.title},
-    ];
-    await _write(data);
+    await _change((data) async {
+      final current = await feeds();
+      final next = [
+        SavedPodcast(url: url, title: title),
+        ...current.where((f) => f.url != url),
+      ].take(maxFeeds);
+      data['feeds'] = [
+        for (final f in next) {'url': f.url, 'title': f.title},
+      ];
+    });
   }
 
   Future<void> removeFeed(String url) async {
-    final data = await _read();
-    final current = await feeds();
-    data['feeds'] = [
-      for (final f in current)
-        if (f.url != url) {'url': f.url, 'title': f.title},
-    ];
-    final queued = data['queued'];
-    if (queued is Map) queued.remove(url);
-    for (final key in ['baseline', 'auto']) {
-      final v = data[key];
-      if (v is Map) v.remove(url);
-    }
-    await _write(data);
+    await _change((data) async {
+      final current = await feeds();
+      data['feeds'] = [
+        for (final f in current)
+          if (f.url != url) {'url': f.url, 'title': f.title},
+      ];
+      final queued = data['queued'];
+      if (queued is Map) queued.remove(url);
+      for (final key in ['baseline', 'auto']) {
+        final v = data[key];
+        if (v is Map) v.remove(url);
+      }
+    });
   }
 
   /// Whether new episodes of [feedUrl] are downloaded without asking.
@@ -106,26 +130,42 @@ class PodcastLibrary {
     bool on, {
     Iterable<String> currentEpisodes = const [],
   }) async {
-    final data = await _read();
-    final auto = data['auto'] is Map
-        ? Map<String, dynamic>.from(data['auto'] as Map)
-        : <String, dynamic>{};
-    if (on) {
-      auto[feedUrl] = true;
+    await _change((data) async {
+      final auto = data['auto'] is Map
+          ? Map<String, dynamic>.from(data['auto'] as Map)
+          : <String, dynamic>{};
+      if (on) {
+        auto[feedUrl] = true;
+        final baseline = data['baseline'] is Map
+            ? Map<String, dynamic>.from(data['baseline'] as Map)
+            : <String, dynamic>{};
+        final before = baseline[feedUrl];
+        baseline[feedUrl] = <String>{
+          if (before is List) ...before.whereType<String>(),
+          ...currentEpisodes,
+        }.toList();
+        data['baseline'] = baseline;
+      } else {
+        auto.remove(feedUrl);
+      }
+      data['auto'] = auto;
+    });
+  }
+
+  /// Also skips the episodes with these keys, as if they were there when
+  /// automatic download was switched on.
+  Future<void> addToBaseline(String feedUrl, Iterable<String> keys) async {
+    await _change((data) {
       final baseline = data['baseline'] is Map
           ? Map<String, dynamic>.from(data['baseline'] as Map)
           : <String, dynamic>{};
       final before = baseline[feedUrl];
       baseline[feedUrl] = <String>{
         if (before is List) ...before.whereType<String>(),
-        ...currentEpisodes,
+        ...keys,
       }.toList();
       data['baseline'] = baseline;
-    } else {
-      auto.remove(feedUrl);
-    }
-    data['auto'] = auto;
-    await _write(data);
+    });
   }
 
   /// Episodes of [feedUrl] that were there when automatic download was
@@ -144,20 +184,20 @@ class PodcastLibrary {
   }
 
   Future<void> markQueued(String feedUrl, Iterable<String> episodeUrls) async {
-    final data = await _read();
-    final queued = data['queued'] is Map
-        ? Map<String, dynamic>.from(data['queued'] as Map)
-        : <String, dynamic>{};
-    final before = queued[feedUrl];
-    final merged = <String>{
-      if (before is List) ...before.whereType<String>(),
-      ...episodeUrls,
-    }.toList();
-    // Keep the most recently added when the list gets long.
-    queued[feedUrl] = merged.length > maxQueuedPerFeed
-        ? merged.sublist(merged.length - maxQueuedPerFeed)
-        : merged;
-    data['queued'] = queued;
-    await _write(data);
+    await _change((data) async {
+      final queued = data['queued'] is Map
+          ? Map<String, dynamic>.from(data['queued'] as Map)
+          : <String, dynamic>{};
+      final before = queued[feedUrl];
+      final merged = <String>{
+        if (before is List) ...before.whereType<String>(),
+        ...episodeUrls,
+      }.toList();
+      // Keep the most recently added when the list gets long.
+      queued[feedUrl] = merged.length > maxQueuedPerFeed
+          ? merged.sublist(merged.length - maxQueuedPerFeed)
+          : merged;
+      data['queued'] = queued;
+    });
   }
 }

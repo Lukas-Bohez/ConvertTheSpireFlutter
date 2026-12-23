@@ -69,8 +69,7 @@ class _PodcastFeedScreenState extends State<PodcastFeedScreen> {
         final queued = await library.queued(feed.url);
         if (queued.isEmpty) continue;
         final loaded = await widget.loader(Uri.parse(feed.url));
-        final fresh =
-            loaded.episodes.where((e) => !queued.contains(e.url)).length;
+        final fresh = loaded.episodes.where((e) => !e.isIn(queued)).length;
         if (!mounted) return;
         setState(() => _newCounts[feed.url] = fresh);
       } catch (_) {
@@ -125,14 +124,14 @@ class _PodcastFeedScreenState extends State<PodcastFeedScreen> {
     if (library == null || feed == null) return;
     setState(() => _auto = on);
     await library.setAuto(_feedUrl, on,
-        currentEpisodes: feed.episodes.map((e) => e.url));
+        currentEpisodes: feed.episodes.expand((e) => e.keys));
   }
 
   Future<void> _add(List<PodcastEpisode> episodes) async {
     await widget.onAdd(episodes);
-    await widget.library?.markQueued(_feedUrl, episodes.map((e) => e.url));
+    await widget.library?.markQueued(_feedUrl, episodes.expand((e) => e.keys));
     if (!mounted) return;
-    setState(() => _queued = {..._queued, ...episodes.map((e) => e.url)});
+    setState(() => _queued = {..._queued, ...episodes.expand((e) => e.keys)});
   }
 
   static String _duration(Duration d) {
@@ -149,7 +148,7 @@ class _PodcastFeedScreenState extends State<PodcastFeedScreen> {
     final feed = _feed;
     final fresh = [
       for (final e in feed?.episodes ?? const <PodcastEpisode>[])
-        if (!_queued.contains(e.url)) e,
+        if (!e.isIn(_queued)) e,
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -259,7 +258,7 @@ class _PodcastFeedScreenState extends State<PodcastFeedScreen> {
                       ? null
                       : Text(detail,
                           maxLines: 1, overflow: TextOverflow.ellipsis),
-                  trailing: _queued.contains(e.url)
+                  trailing: e.isIn(_queued)
                       ? Icon(Icons.check_circle,
                           color: theme.colorScheme.primary)
                       : IconButton(

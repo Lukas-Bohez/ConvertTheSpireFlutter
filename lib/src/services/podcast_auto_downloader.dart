@@ -82,16 +82,24 @@ class PodcastAutoDownloader {
       ...await library.queued(saved.url),
       ...await library.baseline(saved.url),
     };
+    // Episodes remembered by their link alone (before ids were kept) get their
+    // id too, for when the host changes that link.
+    final missing = [
+      for (final e in feed.episodes)
+        if (e.isIn(known)) ...e.keys.where((k) => !known.contains(k)),
+    ];
+    if (missing.isNotEmpty) await library.addToBaseline(saved.url, missing);
+
     // Feeds list the newest first; hand them on oldest first, so they play
     // in the order they came out.
     final fresh = [
       for (final e in feed.episodes.reversed)
-        if (!known.contains(e.url)) e,
+        if (!e.isIn(known)) e,
     ];
     if (fresh.isEmpty) return 0;
     final batch = fresh.take(maxPerFeedPerCheck).toList();
     await onNewEpisodes(feed.title.isEmpty ? saved.title : feed.title, batch);
-    await library.markQueued(saved.url, batch.map((e) => e.url));
+    await library.markQueued(saved.url, batch.expand((e) => e.keys));
     return batch.length;
   }
 }

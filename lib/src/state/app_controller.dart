@@ -667,12 +667,12 @@ class AppController extends ChangeNotifier {
       PodcastAutoDownloader(
     library: PodcastLibrary(),
     onNewEpisodes: (feedTitle, episodes) async {
-      final added = queuePodcastEpisodes(episodes);
-      // A full queue drops the episodes: say so, so they are tried again at
-      // the next check instead of counting as handled.
-      if (added == 0 && queue.length >= _maxQueueCap) {
+      // A full queue drops what does not fit: say so before adding any, so
+      // they are tried again at the next check instead of counting as handled.
+      if (queue.length + episodes.length > _maxQueueCap) {
         throw StateError('The download queue is full');
       }
+      final added = queuePodcastEpisodes(episodes);
       if (added > 0) {
         logs.add('Podcast "$feedTitle": $added new episode(s) queued.');
         unawaited(downloadAll());

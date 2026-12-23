@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:convert_the_spire_reborn/src/services/podcast_feed.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -56,6 +58,41 @@ void main() {
     expect(feed.episodes, hasLength(1));
     expect(feed.episodes.single.url, 'https://cdn.example.com/one.mp3');
     expect(feed.episodes.single.published, '2023-01-01');
+  });
+
+  test('an episode keeps its own id, unless others have the same one', () {
+    String item(int n, String guid) => '<item><title>$n</title>'
+        '<guid isPermaLink="false">$guid</guid>'
+        '<enclosure url="https://x.example/$n.mp3"/></item>';
+    final feed = parsePodcastFeed('<rss><channel><title>S</title>'
+        '${item(1, 'one')}${item(2, 'same')}${item(3, 'same')}'
+        '</channel></rss>');
+    expect(feed.episodes.map((e) => e.guid), ['one', null, null]);
+    expect(feed.episodes.first.keys, ['https://x.example/1.mp3', 'id:one']);
+    expect(feed.episodes.last.keys, ['https://x.example/3.mp3']);
+  });
+
+  group('the text of a feed', () {
+    http.Response served(List<int> bytes, String type) =>
+        http.Response.bytes(bytes, 200, headers: {'content-type': type});
+    const text = '<rss><channel><title>Café</title></channel></rss>';
+
+    test('is UTF-8 when the server does not say', () async {
+      final client = MockClient(
+          (_) async => served(utf8.encode(text), 'application/rss+xml'));
+      final feed = await fetchPodcastFeed(Uri.parse('https://x.example/feed'),
+          client: client);
+      expect(feed.title, 'Café');
+    });
+
+    test('is what the server or the feed says it is', () {
+      expect(
+          decodeFeed(
+              served(latin1.encode(text), 'text/xml; charset=ISO-8859-1')),
+          text);
+      const declared = '<?xml version="1.0" encoding="ISO-8859-1"?>$text';
+      expect(decodeFeed(served(latin1.encode(declared), 'text/xml')), declared);
+    });
   });
 
   test('something that is not a feed is a FormatException', () {

@@ -144,6 +144,31 @@ void main() {
     expect(await library.autoFeeds(), isEmpty);
   });
 
+  test('old episodes with a new audio link are not downloaded again', () async {
+    PodcastFeed served(String token, List<int> numbers) =>
+        PodcastFeed(title: 'Show', episodes: [
+          for (final n in numbers)
+            PodcastEpisode(
+                title: 'Episode $n',
+                url: 'https://x.example/$n.mp3?t=$token',
+                guid: 'show-$n'),
+        ]);
+    await library.saveFeed(url, 'Show');
+    // Remembered by link only, as 16.4.5 did.
+    await library.setAuto(url, true,
+        currentEpisodes: served('a', [2, 1]).episodes.map((e) => e.url));
+    var feed = served('a', [2, 1]);
+    final d = make((_) async => feed);
+    expect(await d.checkAll(), 0);
+    feed = served('b', [3, 2, 1]);
+    expect(await d.checkAll(), 1);
+    feed = served('c', [3, 2, 1]);
+    expect(await d.checkAll(), 0);
+    expect(handed, [
+      ['Episode 3'],
+    ]);
+  });
+
   test('switching off stops the downloads', () async {
     await library.saveFeed(url, 'Show');
     await library.setAuto(url, true);
