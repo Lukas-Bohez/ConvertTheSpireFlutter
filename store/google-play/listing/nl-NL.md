@@ -56,5 +56,5 @@ Speel, deel en download alleen inhoud die je mag gebruiken.
 ## Release notes (What's new)
 
 ```text
-Nieuw: overvloeien tussen nummers, zodat liedjes in elkaar overlopen (spelermenu). Losse bestanden zoeken in Statistieken: onvoltooide downloads en restjes staan in een lijst, en er wordt niets verwijderd tenzij je het aanvinkt en bevestigt. Podcastfeeds worden onthouden en kunnen hun nieuwe afleveringen zelf downloaden zolang de app open is. Statistieken toont hoeveel ruimte je downloads innemen. Makkelijker te lezen, en elke icoonknop heeft een naam voor schermlezers.
+Opgelost: met overvloeien tussen nummers kon het volgende nummer even op vol volume beginnen. Oude podcastafleveringen worden niet opnieuw gedownload als een podcast zijn links verandert, en accenten in podcasttitels kloppen. Nummers met "temp" in de naam staan niet meer bij de onvoltooide downloads. Nieuw sinds 16.4.5: overvloeien tussen nummers, losse bestanden zoeken in Statistieken, en podcasts die nieuwe afleveringen downloaden zolang de app open is.
 ```

@@ -56,7 +56,7 @@ Có 18 ngôn ngữ. Vui lòng chỉ tải nội dung bạn có quyền tải.
 ## What's new in this version
 
 ```text
-Mới: chuyển mờ giữa các bài để các bài hát nối liền nhau (menu trình phát). Tìm tệp thừa trong Thống kê: các bản tải chưa xong và phần còn lại được liệt kê, và không có gì bị xóa nếu bạn không chọn và xác nhận. Nguồn cấp podcast được ghi nhớ và có thể tự tải các tập mới khi ứng dụng đang mở. Thống kê cho biết các bản tải của bạn chiếm bao nhiêu dung lượng. Dễ đọc hơn, và mọi nút biểu tượng đều có tên cho trình đọc màn hình.
+Đã sửa: khi bật chuyển tiếp mượt giữa các bài, bài tiếp theo có thể bắt đầu với âm lượng tối đa trong chốc lát. Tập cũ không bị tải lại khi podcast đổi liên kết, và dấu trong tiêu đề podcast hiển thị đúng. Bài hát có "temp" trong tên không còn bị coi là tải dở. Mới từ 16.4.5: chuyển tiếp mượt giữa các bài, tìm tệp rời trong Thống kê, và podcast tự tải tập mới khi ứng dụng đang mở.
 ```
 
 ## Product features

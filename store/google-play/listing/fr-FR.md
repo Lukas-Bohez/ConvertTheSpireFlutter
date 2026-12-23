@@ -56,5 +56,5 @@ Ne lisez, partagez et téléchargez que des contenus que vous avez le droit d'ut
 ## Release notes (What's new)
 
 ```text
-Nouveau : fondu entre les titres, pour enchaîner les morceaux (menu du lecteur). Fichiers orphelins dans Statistiques : téléchargements inachevés et restes sont listés, et rien n'est supprimé sans que vous cochiez et confirmiez. Les flux de podcasts sont mémorisés et peuvent télécharger eux-mêmes leurs nouveaux épisodes tant que l'app est ouverte. Les statistiques montrent la place qu'occupent vos téléchargements. Plus lisible, et chaque bouton d'icône a un nom pour les lecteurs d'écran.
+Corrigé : avec le fondu entre les titres, le morceau suivant pouvait débuter un instant à plein volume. Les anciens épisodes ne sont plus retéléchargés quand un podcast change ses liens, et les accents des titres de podcasts sont corrects. Les morceaux avec « temp » dans leur nom ne passent plus pour des téléchargements inachevés. Nouveau depuis 16.4.5 : fondu entre les titres, recherche de fichiers isolés, podcasts téléchargés automatiquement quand l'appli est ouverte.
 ```

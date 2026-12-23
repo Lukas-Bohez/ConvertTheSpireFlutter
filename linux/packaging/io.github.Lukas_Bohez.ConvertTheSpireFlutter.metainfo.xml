@@ -70,6 +70,16 @@
   </provides>
 
   <releases>
+    <release version="16.4.6" date="2026-12-23">
+      <description>
+        <p>
+          The app no longer closes by itself after using the in-app browser, and
+          browser tabs give their memory back when you close them. Podcasts do not
+          download old episodes again when their links change, and the next song no
+          longer starts with a burst at full volume when tracks fade.
+        </p>
+      </description>
+    </release>
     <release version="16.4.1" date="2026-11-20">
       <description>
         <p>

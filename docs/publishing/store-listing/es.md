@@ -56,7 +56,7 @@ Disponible en 18 idiomas. Descarga solo contenido que tengas derecho a descargar
 ## What's new in this version
 
 ```text
-Novedad: fundido entre canciones, para que los temas fluyan uno en otro (menú del reproductor). Archivos sueltos en Estadísticas: se listan las descargas sin terminar y otros restos, y no se borra nada sin que lo marques y confirmes. Los feeds de podcasts se recuerdan y pueden descargar solos sus episodios nuevos mientras la app está abierta. Estadísticas muestra cuánto espacio ocupan tus descargas. Más fácil de leer, y cada botón de icono tiene un nombre para lectores de pantalla.
+Corregido: con el fundido entre canciones, la siguiente podía empezar un instante a todo volumen. Los episodios antiguos ya no se descargan de nuevo cuando un pódcast cambia sus enlaces, y los acentos de sus títulos se ven bien. Las canciones con «temp» en el nombre ya no aparecen como descargas sin terminar. Nuevo desde 16.4.5: fundido entre canciones, buscar archivos sueltos en Estadísticas y pódcasts que descargan episodios nuevos con la app abierta.
 ```
 
 ## Product features

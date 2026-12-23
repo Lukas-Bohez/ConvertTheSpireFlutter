@@ -56,5 +56,5 @@ Toque, compartilhe e baixe apenas conteúdo que você tem o direito de usar.
 ## Release notes (What's new)
 
 ```text
-Novo: esmaecer entre faixas, para as músicas fluírem umas nas outras (menu do leitor). Ficheiros soltos em Estatísticas: as transferências incompletas e os restos são listados e nada é apagado sem que o marque e confirme. Os feeds de podcasts são memorizados e podem transferir sozinhos os novos episódios enquanto a aplicação estiver aberta. As estatísticas mostram quanto espaço as suas transferências ocupam. Mais fácil de ler, e cada botão de ícone tem um nome para leitores de ecrã.
+Corrigido: com a transição suave entre faixas, a próxima música podia começar por um instante no volume máximo. Episódios antigos não são mais baixados de novo quando um podcast muda os links, e os acentos nos títulos de podcasts aparecem corretamente. Músicas com "temp" no nome não aparecem mais como downloads incompletos. Novo desde a 16.4.5: transição entre faixas, busca de arquivos soltos e podcasts que baixam episódios novos com o app aberto.
 ```

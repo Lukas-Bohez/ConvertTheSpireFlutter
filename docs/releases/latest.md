@@ -1,9 +1,12 @@
-# Release Notes - v16.4.5
+# Release Notes - v16.4.6
 
-## Fade between tracks, loose files and automatic podcasts
+## A Linux crash fixed, steadier podcasts and fades
 
-### New
+### Fixed
 
-- **Fade between tracks.** In the player's menu (the three dots), *Fade between tracks* lowers the volume towards the end of a song and raises it at the start of the next, so songs flow into each other. Tap it again to change the length: off, 3, 6 or 9 seconds. It is a fade on the one player, not an overlap of two songs, and a song is not cut short: the fade happens inside the song's own last and first seconds.
-- **Loose files.** In the Statistics tab, the *Storage used* card has *Find loose files*. It lists what downloads leave behind: unfinished downloads (`.part`, `.ytdl`, `.temp`), the separate video and audio parts of a download that was never merged, info files (`.info.json`, `.description`), a cover image saved next to its song, and songs or videos with nothing in them. It only shows them. Nothing is ticked, and a file is deleted only when you tick it and confirm. Files changed in the last 10 minutes are left out, since a download may be writing them, and each file is checked again just before it is removed.
-- **Podcasts download by themselves.** On a podcast's page there is a switch, *Download new episodes automatically*. When it is on, the app looks at the feed every 4 hours (and 2 minutes after it starts) and puts new episodes in the download queue, at most 5 per feed per check, oldest first. The episodes in the feed when you switch it on are not downloaded, only the ones that come after. This works while the app is open, minimized or in the tray, on every platform; it does not wake an app that is closed.
+- **Linux: the app no longer closes by itself after using the in-app browser.** Once the app used more than 2 GB of memory, a memory check inside the browser's engine stopped the whole app without a message, and playback and downloads with it. That check now gets a number it can handle. Reported in [#69](https://github.com/Lukas-Bohez/ConvertTheSpireFlutter/issues/69).
+- **Linux: browser tabs give their memory back when you close them.** Before, every closed tab kept some. Closing a tab while it is loading can no longer crash the app either.
+- **Windows and Linux: a browser tab closed while it was still opening is really closed.** It could stay running in the background, out of sight.
+- **Fade between tracks:** the next song could start with a short burst at full volume before its fade. It now fades in from the first moment.
+- **Podcasts:** old episodes are no longer seen as new, and downloaded again, when a podcast changes the links to its audio. Accents in titles and file names are right for feeds that do not say how their text is written ("Café" came out as "CafÃ©"). Switching automatic download off just as the app was checking a feed now always sticks.
+- **Songs with "temp" in their name** ("Room.Temp.Sessions.mp3") are no longer listed as unfinished downloads, in *Find loose files* and when comparing a playlist with a folder.

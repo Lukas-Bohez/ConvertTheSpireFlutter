@@ -56,5 +56,5 @@ Bitte spiele, teile und lade nur Inhalte, zu deren Nutzung du berechtigt bist.
 ## Release notes (What's new)
 
 ```text
-Neu: Überblenden zwischen Titeln, damit Lieder ineinander übergehen (Player-Menü). Lose Dateien finden unter Statistik: unfertige Downloads und Reste werden aufgelistet, und nichts wird gelöscht, solange du es nicht ankreuzt und bestätigst. Podcast-Feeds werden gemerkt und können neue Folgen selbst herunterladen, solange die App geöffnet ist. Die Statistik zeigt, wie viel Platz deine Downloads belegen. Besser lesbar, und jede Symbolschaltfläche hat einen Namen für Screenreader.
+Behoben: Beim Überblenden zwischen Titeln konnte der nächste Song kurz mit voller Lautstärke beginnen. Alte Podcast-Folgen werden nicht erneut geladen, wenn ein Podcast seine Links ändert, und Umlaute in Podcast-Titeln stimmen. Songs mit „temp“ im Namen gelten nicht mehr als unfertige Downloads. Neu seit 16.4.5: Überblenden zwischen Titeln, lose Dateien finden (Statistik) und Podcasts, die neue Folgen laden, solange die App offen ist.
 ```

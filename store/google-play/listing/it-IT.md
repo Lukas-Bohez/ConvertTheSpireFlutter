@@ -56,5 +56,5 @@ Riproduci, condividi e scarica solo contenuti che hai il diritto di usare.
 ## Release notes (What's new)
 
 ```text
-Novità: dissolvenza tra i brani, così le canzoni scorrono una nell'altra (menu del lettore). File sparsi in Statistiche: download incompleti e resti vengono elencati e non viene eliminato nulla senza che tu lo selezioni e confermi. I feed dei podcast vengono ricordati e possono scaricare da soli i nuovi episodi finché l'app è aperta. Le statistiche mostrano quanto spazio occupano i tuoi download. Più facile da leggere, e ogni pulsante con icona ha un nome per gli screen reader.
+Risolto: con la dissolvenza tra i brani, quello successivo poteva iniziare per un attimo a volume pieno. I vecchi episodi non vengono più riscaricati quando un podcast cambia i link, e gli accenti nei titoli dei podcast sono corretti. I brani con "temp" nel nome non risultano più download incompleti. Novità dalla 16.4.5: dissolvenza tra i brani, ricerca dei file sparsi in Statistiche e podcast che scaricano i nuovi episodi mentre l'app è aperta.
 ```

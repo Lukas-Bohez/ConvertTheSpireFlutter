@@ -5,7 +5,7 @@ description: >-
   All-in-one media app: download from 1800+ sites, convert 27+ formats,
   play, cast to DLNA/UPnP, and download torrents.
 publish_to: 'none'
-version: 16.4.5+1315
+version: 16.4.6+1316
 
 environment:
   sdk: ">=3.0.0 <4.0.0"

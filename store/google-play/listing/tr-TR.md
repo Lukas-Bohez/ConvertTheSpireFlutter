@@ -56,5 +56,5 @@ Lütfen yalnızca kullanma hakkına sahip olduğun içerikleri oynat, paylaş ve
 ## Release notes (What's new)
 
 ```text
-Yeni: parçalar arasında geçiş, şarkılar birbirine aksın diye (oynatıcı menüsü). İstatistikler'de artık dosyalar: tamamlanmamış indirmeler ve kalıntılar listelenir, siz işaretleyip onaylamadıkça hiçbir şey silinmez. Podcast akışları hatırlanır ve uygulama açıkken yeni bölümlerini kendisi indirebilir. İstatistikler, indirmelerinizin ne kadar yer kapladığını gösterir. Okunması daha kolay ve her simge düğmesinin ekran okuyucular için bir adı var.
+Düzeltildi: parçalar arası geçiş açıkken sonraki şarkı bir an tam sesle başlayabiliyordu. Podcast bağlantılarını değiştirince eski bölümler yeniden indirilmiyor ve podcast başlıklarındaki özel harfler doğru görünüyor. Adında "temp" geçen şarkılar artık yarım kalmış indirme sayılmıyor. 16.4.5'ten beri yeni: parçalar arası yumuşak geçiş, İstatistikler'de dağınık dosyaları bulma ve uygulama açıkken yeni bölümleri indiren podcast'ler.
 ```

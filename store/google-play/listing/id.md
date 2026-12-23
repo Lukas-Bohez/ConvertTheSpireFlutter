@@ -56,5 +56,5 @@ Harap hanya putar, bagikan, dan unduh konten yang berhak kamu gunakan.
 ## Release notes (What's new)
 
 ```text
-Baru: transisi antar lagu, agar lagu mengalir satu ke lagu berikutnya (menu pemutar). Cari berkas sisa di Statistik: unduhan yang belum selesai dan sisa lainnya didaftar, dan tidak ada yang dihapus kecuali Anda mencentang dan mengonfirmasi. Feed podcast diingat dan dapat mengunduh episode barunya sendiri selama aplikasi terbuka. Statistik menunjukkan berapa banyak ruang yang dipakai unduhan Anda. Lebih mudah dibaca, dan setiap tombol ikon punya nama untuk pembaca layar.
+Diperbaiki: dengan transisi halus antar lagu, lagu berikutnya bisa sesaat mulai dengan volume penuh. Episode lama tidak diunduh ulang saat podcast mengganti tautannya, dan huruf khusus di judul podcast tampil benar. Lagu dengan "temp" di namanya tidak lagi dianggap unduhan yang belum selesai. Baru sejak 16.4.5: transisi halus antar lagu, cari file lepas di Statistik, dan podcast yang mengunduh episode baru selama aplikasi terbuka.
 ```
