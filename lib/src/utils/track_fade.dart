@@ -3,13 +3,18 @@
 ///
 /// [fade] is the length of each fade. A track shorter than two fades gets
 /// shorter ones, so it still rises and falls without a silent middle.
-/// With no [fade], or when the length is not known yet, the factor is 1.
+/// With no [fade] the factor is 1. While the length is not known yet (a song
+/// that is still opening) it only fades in: at full volume, the next song
+/// began with a burst of sound before its fade.
 double trackFadeFactor({
   required Duration position,
   required Duration duration,
   required Duration fade,
 }) {
-  if (fade <= Duration.zero || duration <= Duration.zero) return 1.0;
+  if (fade <= Duration.zero) return 1.0;
+  if (duration <= Duration.zero) {
+    return (position.inMicroseconds / fade.inMicroseconds).clamp(0.0, 1.0);
+  }
   final total = duration.inMicroseconds;
   var f = fade.inMicroseconds;
   if (f * 2 > total) f = total ~/ 2;

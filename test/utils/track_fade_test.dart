@@ -8,9 +8,16 @@ void main() {
   double at(Duration p, {Duration d = song, Duration f = fade}) =>
       trackFadeFactor(position: p, duration: d, fade: f);
 
-  test('off, or an unknown length, never changes the volume', () {
+  test('off never changes the volume', () {
     expect(at(const Duration(seconds: 1), f: Duration.zero), 1.0);
-    expect(at(const Duration(seconds: 1), d: Duration.zero), 1.0);
+  });
+
+  test('a song that is still opening fades in like one that is open', () {
+    // At full volume, the next song began with a burst before its fade.
+    for (final ms in [0, 200, 2000, 4000, 60000]) {
+      final position = Duration(milliseconds: ms);
+      expect(at(position, d: Duration.zero), at(position));
+    }
   });
 
   test('rises over the first seconds and is full in the middle', () {
