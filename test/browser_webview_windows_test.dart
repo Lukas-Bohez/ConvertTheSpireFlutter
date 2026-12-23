@@ -152,6 +152,30 @@ void main() {
     });
   });
 
+  group('BrowserWindowsWebViewAdapter closing', () {
+    test('a tab closed while WebView2 starts leaves no web view open',
+        () async {
+      final factory = _FactoryCounter(_InitGate(failPersistently: false));
+      final adapter = BrowserWindowsWebViewAdapter(
+        controllerFactory: factory.make,
+      );
+      // The first attempt fails, so the start takes 750 ms and then makes
+      // another controller: well after the tab is closed.
+      final load = adapter.loadUrl('https://example.org/');
+      await adapter.dispose();
+      await load;
+      await Future<void>.delayed(const Duration(milliseconds: 900));
+
+      final open = factory.controllers
+          .where((c) => c.value.isInitialized && !c.disposed);
+      expect(open, isEmpty);
+
+      final created = factory.created;
+      await adapter.debugEnsureReady();
+      expect(factory.created, created, reason: 'a closed tab does not start');
+    });
+  });
+
   group('BrowserWindowsWebViewAdapter userscripts', () {
     test('runs matching userscripts at document start and end', () async {
       // The adapter used to ignore this hook, so userscripts never ran on
@@ -279,9 +303,12 @@ class _FakeWebviewController extends WebviewController {
     value = const WebviewValue(isInitialized: true);
   }
 
+  bool disposed = false;
+
   @override
   // ignore: must_call_super
   Future<void> dispose() async {
+    disposed = true;
     // Intentionally not calling super.dispose(): the real implementation
     // awaits _creatingCompleter.future, which is never completed for a fake
     // that overrides initialize(). The adapter's own _nativeSubs teardown

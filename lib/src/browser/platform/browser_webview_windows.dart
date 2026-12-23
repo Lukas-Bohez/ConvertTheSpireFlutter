@@ -60,6 +60,7 @@ class BrowserWindowsWebViewAdapter
   final ValueNotifier<int> _generation = ValueNotifier<int>(0);
   Future<void>? _readyFuture;
   bool _initializing = false;
+  bool _disposed = false;
   static final Object _initZoneKey = Object();
   bool _desktopMode = false;
   String _lastUrl = '';
@@ -108,6 +109,12 @@ class BrowserWindowsWebViewAdapter
       // document-start scripts were in, so the remote's Enter went to the
       // page instead of clicking, and the user agent and the ad blocker
       // might not be applied yet either.
+      return;
+    }
+    if (_disposed) {
+      // Closing: wait for a start still under way, but never begin one. Nobody
+      // would close that web view again.
+      await _readyFuture;
       return;
     }
     _initState.value = null;
@@ -686,6 +693,17 @@ class BrowserWindowsWebViewAdapter
 
   @override
   Future<void> dispose() async {
+    if (_disposed) return;
+    _disposed = true;
+    // Closed while WebView2 was still starting (the first time takes a few
+    // seconds): the start makes its web view later on, and closing before that
+    // left one behind that loaded and played its page with nothing to close it.
+    try {
+      await _readyFuture;
+    } catch (_) {
+      // It did not start; _spawnAndInitializeController's last one is closed
+      // below all the same.
+    }
     for (final s in _nativeSubs) {
       await s.cancel();
     }
