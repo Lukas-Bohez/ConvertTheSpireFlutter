@@ -150,6 +150,9 @@ public:
                                int y) override;
     virtual void OnImeCompositionRangeChanged(CefRefPtr<CefBrowser> browser,const CefRange& selection_range,const CefRenderHandler::RectList& character_bounds) override;
 
+    // JavaScript that runs in every frame of every page, iframes included.
+    void setFrameScript(const std::string& code);
+
     // Request that all existing browser windows close.
     void CloseAllBrowsers(bool force_close);
 
@@ -207,6 +210,9 @@ private:
     // CEF's UI thread (what the pages do), so only with this mutex. Recursive:
     // CEF can call back into this class from a call made while it is held.
     std::recursive_mutex mutex_;
+
+    std::string frame_script_;
+    void runFrameScript(CefRefPtr<CefFrame> frame);
 
     // List of existing browser windows.
     std::unordered_map<int, browser_info> browser_map_;

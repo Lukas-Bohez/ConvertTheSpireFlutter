@@ -76,6 +76,11 @@ class WebviewManager extends ValueNotifier<bool> {
     return _creatingCompleter.future;
   }
 
+  /// Runs [code] in every frame of every page from now on, iframes included
+  /// ([WebViewController.executeJavaScript] reaches only the page itself).
+  Future<void> setFrameScript(String code) =>
+      pluginChannel.invokeMethod('setFrameScript', [code]);
+
   @override
   Future<void> dispose() async {
     super.dispose();

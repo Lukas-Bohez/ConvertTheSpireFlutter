@@ -665,6 +665,9 @@ class WebviewController extends ValueNotifier<WebviewValue> {
     return _methodChannel.invokeMethod('tapAt', [position.dx, position.dy]);
   }
 
+  /// Moves the mouse over the page to [position], as [tapAt] takes it.
+  Future<void> hoverAt(Offset position) => _setCursorPos(position);
+
   /// Sets the surface size to the provided [size].
   Future<void> _setSize(Size size, double scaleFactor) async {
     if (_isDisposed) {

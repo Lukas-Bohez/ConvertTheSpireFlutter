@@ -237,6 +237,9 @@ class WebViewController extends ValueNotifier<bool> {
         .invokeMethod('evaluateJavascript', [_browserId, code]);
   }
 
+  /// Moves the mouse over the page to [position].
+  Future<void> hoverAt(Offset position) => _cursorMove(position);
+
   /// Moves the virtual cursor to [position].
   Future<void> _cursorMove(Offset position) async {
     if (_isDisposed) {

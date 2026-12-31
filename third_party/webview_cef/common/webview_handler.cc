@@ -245,8 +245,29 @@ void WebviewHandler::OnLoadError(CefRefPtr<CefBrowser> browser,
     frame->LoadURL(GetDataURI(ss.str(), "text/html"));
 }
 
+void WebviewHandler::setFrameScript(const std::string& code) {
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
+    frame_script_ = code;
+}
+
+void WebviewHandler::runFrameScript(CefRefPtr<CefFrame> frame) {
+    std::string code;
+    {
+        std::lock_guard<std::recursive_mutex> lock(mutex_);
+        code = frame_script_;
+    }
+    if(!code.empty() && frame.get()){
+        frame->ExecuteJavaScript(code, frame->GetURL(), 0);
+    }
+}
+
 void WebviewHandler::OnLoadStart(CefRefPtr<CefBrowser> browser, CefRefPtr<CefFrame> frame,
                                  CefLoadHandler::TransitionType transition_type) {
+    runFrameScript(frame);
+    // Every iframe loads too; only the page itself is a page load.
+    if(!frame->IsMain()){
+        return;
+    }
     if(onLoadStart){
         onLoadStart(browser->GetIdentifier(), frame->GetURL());
     }
@@ -255,6 +276,11 @@ void WebviewHandler::OnLoadStart(CefRefPtr<CefBrowser> browser, CefRefPtr<CefFra
 
 void WebviewHandler::OnLoadEnd(CefRefPtr<CefBrowser> browser, CefRefPtr<CefFrame> frame,
                                int httpStatusCode) {
+    // Again: the first one can reach the document being replaced.
+    runFrameScript(frame);
+    if(!frame->IsMain()){
+        return;
+    }
     if(onLoadEnd){
         onLoadEnd(browser->GetIdentifier(), frame->GetURL());
     }
