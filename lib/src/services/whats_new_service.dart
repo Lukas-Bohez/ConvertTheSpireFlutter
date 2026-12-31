@@ -139,13 +139,14 @@ class WhatsNewService {
     return 0;
   }
 
-  /// Strips a build number and any leading `v`, so `v14.3.1+1295` is `14.3.1`.
+  /// Strips a build number or suffix and any leading `v`, so `v14.3.1+1295` is `14.3.1`.
   static String _normaliseVersion(String raw) {
     var value = raw.trim();
     if (value.startsWith('v') || value.startsWith('V')) {
       value = value.substring(1);
     }
-    final plus = value.indexOf('+');
+    // Also the "-github" of the Android build from GitHub.
+    final plus = value.indexOf(RegExp(r'[-+]'));
     if (plus != -1) value = value.substring(0, plus);
     return value.trim();
   }

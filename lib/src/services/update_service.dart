@@ -136,7 +136,7 @@ class UpdateService {
         linuxAssetUrl: linuxUrl,
         linuxAppImageUrl: linuxAppImageUrl,
         linuxAppImageName: linuxAppImageName,
-        updateAvailable: _isNewer(tagName, current),
+        updateAvailable: isNewer(tagName, current),
         releaseNotes: releaseNotesPreview(body),
       );
     } catch (_) {
@@ -174,9 +174,18 @@ class UpdateService {
     return text.length > 300 ? '${text.substring(0, 300)}…' : text;
   }
 
-  static bool _isNewer(String latest, String current) {
-    final l = latest.split('.').map(int.tryParse).toList();
-    final c = current.split('.').map(int.tryParse).toList();
+  /// Whether version [latest] comes after [current]. The Android build from
+  /// GitHub calls itself 16.4.6-github; read as 16.4.0, that offered everyone
+  /// the version they already had.
+  static bool isNewer(String latest, String current) {
+    List<int?> numbers(String version) => version
+        .split(RegExp(r'[-+]'))
+        .first
+        .split('.')
+        .map(int.tryParse)
+        .toList();
+    final l = numbers(latest);
+    final c = numbers(current);
     for (int i = 0; i < 3; i++) {
       final lv = i < l.length ? (l[i] ?? 0) : 0;
       final cv = i < c.length ? (c[i] ?? 0) : 0;
