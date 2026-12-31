@@ -1900,6 +1900,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get exitFullscreen => '全画面を終了';
 
   @override
+  String get videoFullScreen => '動画を全画面表示';
+
+  @override
+  String get webVideoKeysHint =>
+      '決定: 再生・一時停止  ·  左 / 右: 10秒  ·  上 / 下: ポインター  ·  戻る: 全画面表示を終了';
+
+  @override
+  String get leaveFullScreenHint => 'Esc または F11 キーで全画面表示を終了します';
+
+  @override
   String get fullscreen => '全画面';
 
   @override

@@ -1974,6 +1974,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get exitFullscreen => 'Salir de pantalla completa';
 
   @override
+  String get videoFullScreen => 'Vídeo a pantalla completa';
+
+  @override
+  String get webVideoKeysHint =>
+      'OK: reproducir o pausar  ·  Izquierda / Derecha: 10 segundos  ·  Arriba / Abajo: puntero  ·  Atrás: salir de pantalla completa';
+
+  @override
+  String get leaveFullScreenHint =>
+      'Pulsa Esc o F11 para salir de pantalla completa';
+
+  @override
   String get fullscreen => 'Pantalla completa';
 
   @override

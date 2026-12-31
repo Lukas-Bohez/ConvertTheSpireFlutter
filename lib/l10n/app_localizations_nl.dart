@@ -1967,6 +1967,17 @@ class AppLocalizationsNl extends AppLocalizations {
   String get exitFullscreen => 'Volledig scherm sluiten';
 
   @override
+  String get videoFullScreen => 'Video op volledig scherm';
+
+  @override
+  String get webVideoKeysHint =>
+      'OK: afspelen of pauzeren  ·  Links / Rechts: 10 seconden  ·  Omhoog / Omlaag: aanwijzer  ·  Terug: volledig scherm verlaten';
+
+  @override
+  String get leaveFullScreenHint =>
+      'Druk op Esc of F11 om volledig scherm te verlaten';
+
+  @override
   String get fullscreen => 'Volledig scherm';
 
   @override

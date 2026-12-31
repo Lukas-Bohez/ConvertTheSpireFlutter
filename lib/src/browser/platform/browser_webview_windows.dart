@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:webview_windows/webview_windows.dart';
 
+import '../video/web_video_script.dart';
 import 'browser_webview_controller.dart';
 import 'webview2_environment.dart';
 
@@ -22,7 +23,11 @@ import 'webview2_environment.dart';
 ///  - No tab-preview screenshots (`takeScreenshot` always returns null).
 ///  - Incognito mode is a no-op (WebView2 shares one profile).
 class BrowserWindowsWebViewAdapter
-    implements BrowserWebviewController, NativeTapSupport {
+    implements
+        BrowserWebviewController,
+        NativeTapSupport,
+        NativeHoverSupport,
+        SiteFullscreenSupport {
   BrowserWindowsWebViewAdapter({
     BrowserWebViewHooks? hooks,
     WebviewController Function()? controllerFactory,
@@ -78,6 +83,10 @@ class BrowserWindowsWebViewAdapter
   final _errorEvents = StreamController<BrowserErrorEvent>.broadcast();
   final _historyEvents = StreamController<BrowserHistoryState>.broadcast();
   final _scrollEvents = StreamController<int>.broadcast();
+  final _fullscreenEvents = StreamController<bool>.broadcast();
+
+  @override
+  Stream<bool> get fullscreenEvents => _fullscreenEvents.stream;
 
   List<StreamSubscription> _nativeSubs = [];
 
@@ -169,6 +178,8 @@ class BrowserWindowsWebViewAdapter
       }
       // The shared JS bridge runs before any page script on every document.
       await _native.addScriptToExecuteOnDocumentCreated(_documentCreatedJs());
+      await _native.addScriptToExecuteOnDocumentCreated(
+          webVideoScript(relayKeys: true));
       _blockingScriptId = null;
       _requestBlocking = false;
       await _applyContentBlocking();
@@ -257,6 +268,9 @@ class BrowserWindowsWebViewAdapter
             canGoBack: h.canGoBack, canGoForward: h.canGoForward));
       }),
       _native.webMessage.listen(_handleWebMessage),
+      _native.containsFullScreenElementChanged.listen((on) {
+        if (!_fullscreenEvents.isClosed) _fullscreenEvents.add(on);
+      }),
       _native.remoteKeys.listen((k) {
         final name = _remoteKeyNames[k.virtualKey];
         if (name == null) return;
@@ -281,6 +295,11 @@ class BrowserWindowsWebViewAdapter
     if (!_native.value.isInitialized) return false;
     await _native.tapAt(position);
     return true;
+  }
+
+  @override
+  Future<void> hoverAt(Offset position) async {
+    if (_native.value.isInitialized) await _native.hoverAt(position);
   }
 
   static const _remoteKeyNames = {
@@ -386,7 +405,7 @@ class BrowserWindowsWebViewAdapter
       if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)\$/.test(t.tagName))) return;
       e.preventDefault();
       e.stopImmediatePropagation();
-      window.__bbCall('remoteKey', 'Enter:down');
+      if (!e.repeat) window.__bbCall('remoteKey', 'Enter:down');
     }, true);
   }
 })();
@@ -718,6 +737,7 @@ class BrowserWindowsWebViewAdapter
     await _jsMessages.close();
     await _urlEvents.close();
     await _titleEvents.close();
+    await _fullscreenEvents.close();
     await _consoleEvents.close();
     await _errorEvents.close();
     await _historyEvents.close();

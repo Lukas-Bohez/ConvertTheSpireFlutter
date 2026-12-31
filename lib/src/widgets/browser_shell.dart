@@ -11,7 +11,6 @@ import '../config/build_flags.dart';
 import '../screens/browser_screen.dart';
 import '../screens/player.dart'
     show
-        PlayerScreen,
         PlayerState,
         PositionUiState,
         MediaItem,
@@ -20,6 +19,7 @@ import '../screens/player.dart'
 import '../utils/l10n.dart';
 import '../vault/services/torrent_service.dart';
 import '../widgets/quick_links_service.dart';
+import 'immersive.dart';
 
 const _kRoutes = {
   'multisearch': (
@@ -473,16 +473,15 @@ class _BrowserShellState extends State<BrowserShell> {
         top: false,
         child: Column(
           children: [
-            PlayerScreen.hiddenWhileImmersive(
+            Immersive.hide(
                 FocusTraversalGroup(child: _buildNavBar(cs, isDesktop))),
             Expanded(
               // The bar above already makes room for the status bar: the
               // pages under it made it again, an empty band at the top of
               // every page on a phone. A video filling the screen hides the
               // bar, so it keeps the room.
-              child: ValueListenableBuilder<bool>(
-                valueListenable: PlayerScreen.immersive,
-                builder: (context, immersive, page) {
+              child: Immersive.listen(
+                (context, immersive, page) {
                   final mq = MediaQuery.of(context);
                   return MediaQuery(
                     data: immersive ? mq : mq.removePadding(removeTop: true),
@@ -493,11 +492,11 @@ class _BrowserShellState extends State<BrowserShell> {
                     ? Row(
                         children: [
                           if (!widget.queueOnRight && _showQueueDesktop)
-                            PlayerScreen.hiddenWhileImmersive(
+                            Immersive.hide(
                                 _buildDesktopQueuePanel(cs)),
                           Expanded(child: widget.child),
                           if (widget.queueOnRight && _showQueueDesktop)
-                            PlayerScreen.hiddenWhileImmersive(
+                            Immersive.hide(
                                 _buildDesktopQueuePanel(cs)),
                         ],
                       )
@@ -508,8 +507,8 @@ class _BrowserShellState extends State<BrowserShell> {
         ),
       ),
       bottomNavigationBar: showPlayerOverlay
-          ? _buildPlayerOverlay(
-              playerState, currentItem, isPlaying, cs, overlayHeight)
+          ? Immersive.hide(_buildPlayerOverlay(
+              playerState, currentItem, isPlaying, cs, overlayHeight))
           : null,
     );
   }

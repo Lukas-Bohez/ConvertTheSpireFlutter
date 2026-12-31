@@ -111,7 +111,6 @@ abstract class BrowserWebviewController {
   Future<void> dispose();
 }
 
-/// What the ad blocker hands a webview.
 /// A web view that clicks with real input at a point of the page (the
 /// TV-remote cursor's OK), rather than the page-script click every web view
 /// can do: browsers ignore a script's click for whatever needs a person to
@@ -123,6 +122,20 @@ abstract class NativeTapSupport {
   Future<bool> tapAt(Offset position);
 }
 
+/// A web view that can have the mouse move over the page, without a click:
+/// many video players show their controls only to a moving mouse. [hoverAt]
+/// takes the same point [NativeTapSupport.tapAt] does.
+abstract class NativeHoverSupport {
+  Future<void> hoverAt(Offset position);
+}
+
+/// A web view that says when a page goes to or leaves its own full screen (a
+/// video site's button).
+abstract class SiteFullscreenSupport {
+  Stream<bool> get fullscreenEvents;
+}
+
+/// What the ad blocker hands a webview.
 class ContentBlocking {
   ContentBlocking({
     required this.id,

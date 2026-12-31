@@ -1901,6 +1901,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get exitFullscreen => '전체 화면 종료';
 
   @override
+  String get videoFullScreen => '동영상 전체 화면';
+
+  @override
+  String get webVideoKeysHint =>
+      '확인: 재생 또는 일시중지  ·  왼쪽 / 오른쪽: 10초  ·  위 / 아래: 포인터  ·  뒤로: 전체 화면 종료';
+
+  @override
+  String get leaveFullScreenHint => '전체 화면을 종료하려면 Esc 또는 F11을 누르세요';
+
+  @override
   String get fullscreen => '전체 화면';
 
   @override

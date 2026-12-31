@@ -44,6 +44,7 @@ import '../vault/services/torrent_engine_service.dart';
 import '../vault/services/torrent_service.dart';
 import '../vault/widgets/torrent_settings_card.dart';
 import '../widgets/browser_shell.dart';
+import '../widgets/immersive.dart';
 import '../widgets/onboarding_tooltip_service.dart';
 import '../widgets/quick_links_page.dart';
 import '../widgets/quick_links_service.dart';
@@ -54,7 +55,7 @@ import '../widgets/whats_new_dialog.dart';
 import 'browser_screen.dart';
 import 'bulk_import_screen.dart';
 import 'guide_screen.dart';
-import 'player.dart' show PlayerPage, PlayerScreen, PlayerState, MediaType;
+import 'player.dart' show PlayerPage, PlayerState, MediaType;
 import 'playlist_screen.dart';
 import 'podcast_feed_screen.dart';
 import 'search_screen.dart';
@@ -797,11 +798,15 @@ class HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         final popWrapped = PopScope(
           canPop: _selectedPageIndex == 13,
           onPopInvokedWithResult: (didPop, result) {
-            if (!didPop && _selectedPageIndex != 13) {
-              AdService.instance.registerInteraction();
-              setState(() => _selectedPageIndex = 13);
-              _maybeShowBreakAd();
+            // The page first, as in any browser: out of full screen, then
+            // back a page. Only then Home.
+            if (!didPop &&
+                _selectedPageIndex == _browserTabIndex &&
+                BrowserScreen.handleBack()) {
+              return;
             }
+            // By way of the controller: it put the old page back otherwise.
+            if (!didPop) _navigateHome();
           },
           child: shell,
         );
@@ -866,7 +871,7 @@ class HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         !_updateBannerDismissed) {
       return Column(
         children: [
-          PlayerScreen.hiddenWhileImmersive(UpdateBanner(
+          Immersive.hide(UpdateBanner(
             info: _updateInfo!,
             installsInPlace: _canInstallUpdateInPlace(_updateInfo!),
             onDismiss: () async {
@@ -896,7 +901,7 @@ class HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
             },
           )),
           if (showBanner && description != null)
-            PlayerScreen.hiddenWhileImmersive(OnboardingBanner(
+            Immersive.hide(OnboardingBanner(
               message: description,
               onDismiss: () {
                 _onboarding.markScreenVisited(route);
@@ -911,7 +916,7 @@ class HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     if (showBanner && description != null) {
       return Column(
         children: [
-          PlayerScreen.hiddenWhileImmersive(OnboardingBanner(
+          Immersive.hide(OnboardingBanner(
             message: description,
             onDismiss: () {
               _onboarding.markScreenVisited(route);

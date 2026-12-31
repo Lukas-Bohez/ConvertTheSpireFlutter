@@ -31,13 +31,17 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import com.ryanheise.audioservice.AudioServiceActivity
+import io.flutter.embedding.android.FlutterView
 import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.embedding.engine.mutatorsstack.FlutterMutatorView
 import io.flutter.plugin.common.MethodChannel
 import io.flutter.plugin.common.MethodCall
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
 import android.webkit.WebView
+import android.widget.FrameLayout
 import android.provider.Settings
 import java.io.File
 import java.io.FileInputStream
@@ -516,7 +520,10 @@ class MainActivity : AudioServiceActivity() {
                             }
                         }
 
-                        Log.d("CursorBridge", "injectTap x=$x y=$y url=${webView?.url}")
+                        // In the page's own full screen Chromium shows the
+                        // page in another view, and that one gets the touch.
+                        val target: View = fullscreenView ?: webView
+                        Log.d("CursorBridge", "injectTap x=$x y=$y fullscreen=${fullscreenView != null}")
                         // A finger's touch, from the touchscreen: without the
                         // tool type and source the page sees a pointer of no
                         // kind (pointerType ""), which some sites skip.
@@ -540,13 +547,48 @@ class MainActivity : AudioServiceActivity() {
                         }
                         val down = touch(MotionEvent.ACTION_DOWN, downTime)
                         val up = touch(MotionEvent.ACTION_UP, downTime + 100)
-                        webView.post {
-                            webView.dispatchTouchEvent(down)
-                            webView.dispatchTouchEvent(up)
+                        target.post {
+                            target.dispatchTouchEvent(down)
+                            target.dispatchTouchEvent(up)
                             down.recycle()
                             up.recycle()
                             result.success(null)
                         }
+                    }
+                    // The cursor as a mouse over the page: video players show
+                    // their controls only to one that moves.
+                    "injectHover" -> {
+                        val target: View? = fullscreenView ?: browserWebView
+                        val x = (call.argument<Double>("x") ?: 0.0).toFloat()
+                        val y = (call.argument<Double>("y") ?: 0.0).toFloat()
+                        if (target != null) {
+                            val props = arrayOf(MotionEvent.PointerProperties().apply {
+                                id = 0
+                                toolType = MotionEvent.TOOL_TYPE_MOUSE
+                            })
+                            val coords = arrayOf(MotionEvent.PointerCoords().apply {
+                                this.x = x
+                                this.y = y
+                            })
+                            val now = SystemClock.uptimeMillis()
+                            val hover = MotionEvent.obtain(
+                                now, now, MotionEvent.ACTION_HOVER_MOVE, 1, props, coords,
+                                0, 0, 1f, 1f, 0, 0, InputDevice.SOURCE_MOUSE, 0
+                            )
+                            target.dispatchGenericMotionEvent(hover)
+                            hover.recycle()
+                        }
+                        result.success(null)
+                    }
+                    "enterWebFullscreen" -> result.success(enterWebFullscreen())
+                    "exitWebFullscreen" -> {
+                        exitWebFullscreen()
+                        result.success(null)
+                    }
+                    "setWebVideo" -> {
+                        webMediaKeys = call.argument<Boolean>("mediaKeys") ?: false
+                        setKeepScreenOn(call.argument<Boolean>("playing") ?: false)
+                        result.success(null)
                     }
                     "injectScroll" -> {
                         val deltaY = (call.argument<Double>("deltaY") ?: 0.0)
@@ -638,7 +680,29 @@ class MainActivity : AudioServiceActivity() {
                     if (event.action == KeyEvent.ACTION_DOWN || event.action == KeyEvent.ACTION_UP) {
                         keyEventChannel?.invokeMethod("onDpadKey", mapOf(
                             "keyCode" to event.keyCode,
-                            "action" to if (event.action == KeyEvent.ACTION_DOWN) "down" else "up"
+                            "action" to if (event.action == KeyEvent.ACTION_DOWN) "down" else "up",
+                            "repeat" to event.repeatCount
+                        ))
+                    }
+                    return true
+                }
+                // The page's video, while it has one that has played. Without
+                // it they stay with the app's own player.
+                KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE,
+                KeyEvent.KEYCODE_MEDIA_PLAY,
+                KeyEvent.KEYCODE_MEDIA_PAUSE,
+                KeyEvent.KEYCODE_MEDIA_STOP,
+                KeyEvent.KEYCODE_MEDIA_FAST_FORWARD,
+                KeyEvent.KEYCODE_MEDIA_REWIND,
+                KeyEvent.KEYCODE_MEDIA_NEXT,
+                KeyEvent.KEYCODE_MEDIA_PREVIOUS,
+                KeyEvent.KEYCODE_MENU -> if (webMediaKeys) {
+                    if (event.repeatCount == 0 &&
+                        (event.action == KeyEvent.ACTION_DOWN || event.action == KeyEvent.ACTION_UP)) {
+                        keyEventChannel?.invokeMethod("onDpadKey", mapOf(
+                            "keyCode" to event.keyCode,
+                            "action" to if (event.action == KeyEvent.ACTION_DOWN) "down" else "up",
+                            "repeat" to 0
                         ))
                     }
                     return true
@@ -646,6 +710,65 @@ class MainActivity : AudioServiceActivity() {
             }
         }
         return super.dispatchKeyEvent(event)
+    }
+
+    // The page's full-screen view while it sits in the web view's place.
+    private var fullscreenView: View? = null
+    private var webMediaKeys = false
+    private var keepsScreenOn = false
+
+    /**
+     * A page going full screen (a video site's own button) puts a view over
+     * the whole app. On a TV that hid the cursor and everything else the
+     * remote works with, and only Back did anything. Here the view moves into
+     * the web view's own place, which Flutter makes as large as the screen,
+     * so the app's cursor and controls stay on top of it. Phones and tablets
+     * keep it as it is: there it takes the touches itself. Returns whether it
+     * was moved.
+     */
+    private fun enterWebFullscreen(): Boolean {
+        if (!isTelevision) return false
+        val content = findViewById<ViewGroup>(android.R.id.content) ?: return false
+        val webView = browserWebView?.takeIf { it.isAttachedToWindow }
+            ?: findWebView(window.decorView.rootView)?.also { browserWebView = it }
+            ?: return false
+        // The view Flutter clips and places the web view with.
+        var holder = webView.parent as? ViewGroup ?: return false
+        while (holder !is FlutterMutatorView) {
+            holder = holder.parent as? ViewGroup ?: return false
+        }
+        val view = content.getChildAt(content.childCount - 1) ?: return false
+        if (content.childCount < 2 || view is FlutterView) return false
+        content.removeView(view)
+        // Flutter brings the web view to the front with every frame. Height
+        // goes before that order, or its black page would cover the video.
+        view.outlineProvider = null
+        view.translationZ = 1f
+        holder.addView(
+            view,
+            FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
+            )
+        )
+        fullscreenView = view
+        return true
+    }
+
+    /** The web view plugin looks for the view where it put it, so it is
+     *  taken away here. */
+    private fun exitWebFullscreen() {
+        val view = fullscreenView ?: return
+        fullscreenView = null
+        (view.parent as? ViewGroup)?.removeView(view)
+    }
+
+    /** No screen saver over a video that plays; only this one's own wish is
+     *  ever taken back. */
+    private fun setKeepScreenOn(on: Boolean) {
+        if (on == keepsScreenOn) return
+        keepsScreenOn = on
+        if (on) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
 
     private fun findWebView(view: View): WebView? {

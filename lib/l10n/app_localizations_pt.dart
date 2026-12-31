@@ -1970,6 +1970,17 @@ class AppLocalizationsPt extends AppLocalizations {
   String get exitFullscreen => 'Sair da tela cheia';
 
   @override
+  String get videoFullScreen => 'Vídeo em tela cheia';
+
+  @override
+  String get webVideoKeysHint =>
+      'OK: reproduzir ou pausar  ·  Esquerda / Direita: 10 segundos  ·  Cima / Baixo: ponteiro  ·  Voltar: sair da tela cheia';
+
+  @override
+  String get leaveFullScreenHint =>
+      'Pressione Esc ou F11 para sair da tela cheia';
+
+  @override
   String get fullscreen => 'Tela cheia';
 
   @override

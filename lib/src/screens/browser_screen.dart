@@ -4,13 +4,15 @@ import 'dart:io';
 
 // 'dart:typed_data' is not required; Uint8List is available via flutter services import
 
-import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode, kIsWeb;
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:window_manager/window_manager.dart';
 
 import '../browser/adblock/adblock_service.dart';
 import '../browser/cast/cast_service.dart';
@@ -26,6 +28,8 @@ import '../browser/tabs/tab_manager.dart';
 import '../browser/userscripts/userscript.dart';
 import '../browser/userscripts/userscript_service.dart';
 import '../browser/video/video_detector_service.dart';
+import '../browser/video/web_video_remote.dart';
+import '../browser/video/web_video_script.dart';
 import '../config/build_flags.dart';
 import '../data/browser_db.dart';
 import '../models/search_result.dart';
@@ -34,8 +38,10 @@ import '../utils/l10n.dart';
 import '../utils/screenshot_helper.dart';
 import '../utils/snack.dart';
 import '../utils/youtube_link.dart';
+import '../vault/platform/desktop_window.dart';
 import '../widgets/browser_shell.dart';
 import '../widgets/global_cursor_overlay.dart';
+import '../widgets/immersive.dart';
 import '../widgets/video_or_playlist_dialog.dart';
 import 'browser/browser_bottom_bar.dart';
 import 'browser/browser_chrome.dart';
@@ -50,6 +56,7 @@ import 'browser/intent_url.dart';
 import 'browser/mobile_addons_screen.dart';
 import 'browser/new_tab_page.dart';
 import 'browser/userscripts_screen.dart';
+import 'browser/web_video_hud.dart';
 
 /// Full-featured browser screen with ad-blocking, video detection, and casting.
 class BrowserLocationState {
@@ -158,6 +165,15 @@ class BrowserScreen extends StatefulWidget {
     return true;
   }
 
+  /// The system's Back, while the browser is on screen: out of full screen,
+  /// then a page back. False when there is nothing to go back to.
+  static bool handleBack() => browserKey.currentState?._handleBack() ?? false;
+
+  /// F11: the page without the app's bars, and back. False when no page is on
+  /// screen.
+  static bool toggleFullScreen() =>
+      browserKey.currentState?._togglePageFullscreen() ?? false;
+
   @override
   State<BrowserScreen> createState() => _BrowserScreenState();
 }
@@ -222,6 +238,41 @@ class _BrowserScreenState extends State<BrowserScreen>
   // Whether the Tab Switcher sheet is currently visible.
   bool _isTabSwitcherVisible = false;
 
+  // -- The page's video and full screen --
+
+  late final WebVideoRemote _video = WebVideoRemote(
+    send: (command, [value = 0]) => unawaited(
+        _webViewController?.evaluateJs(webVideoCommand(command, value))),
+    onToggleFill: _toggleVideoFullscreen,
+    onTap: GlobalCursorOverlay.click,
+  );
+  bool _isTv = false;
+  bool _hadVideo = false;
+
+  /// The page fills the window, without the app's bars.
+  bool _immersive = false;
+
+  /// It does so for a video, and stops when the video stops filling the page.
+  bool _immersiveForVideo = false;
+  bool _windowFullscreenIsOurs = false;
+  bool _landscapeIsOurs = false;
+  bool _exitButtonShown = false;
+  Timer? _exitButtonTimer;
+  DateTime? _leaveAskedAt;
+
+  /// The next episode is a new page: its video fills the screen again.
+  bool _fillNextVideo = false;
+  Timer? _fillNextTimer;
+  DateTime? _videoFullscreenLeftAt;
+
+  /// Where the cursor was before full screen. It goes back there after, or
+  /// the next OK would click whatever bar came up under it.
+  Offset? _cursorBefore;
+  Offset? _hoverPoint;
+  Timer? _hoverTimer;
+  ({bool mediaKeys, bool playing}) _toldAndroid =
+      (mediaKeys: false, playing: false);
+
   // Cast badge animation
   late final AnimationController _castBadgeController;
 
@@ -249,13 +300,32 @@ class _BrowserScreenState extends State<BrowserScreen>
       if (mounted) _consumePendingUrl();
     });
     _syncCursorCallbacks();
+    _video.addListener(_onVideoChanged);
+    HardwareKeyboard.instance.addHandler(_onKeyWhileFullscreen);
+    if (!kIsWeb && Platform.isAndroid) {
+      unawaited(_platformChannel
+          .invokeMethod<bool>('isAndroidTV')
+          .then((tv) => _isTv = tv ?? false, onError: (Object _) => false));
+    }
   }
+
+  static const MethodChannel _platformChannel =
+      MethodChannel('convert_the_spire/saf');
 
   @override
   void didUpdateWidget(covariant BrowserScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     _consumePendingUrl();
     _syncCursorCallbacks();
+    if (oldWidget.isActive != widget.isActive) {
+      // Another tab of the app: its bars come back, and the media keys go to
+      // the app's own player. After this build, which others listen in on.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        if (!widget.isActive) _leaveFullscreen();
+        _tellAndroidAboutVideo();
+      });
+    }
   }
 
   @override
@@ -368,6 +438,18 @@ class _BrowserScreenState extends State<BrowserScreen>
   @override
   void dispose() {
     _playbackScreenshotTimer?.cancel();
+    HardwareKeyboard.instance.removeHandler(_onKeyWhileFullscreen);
+    _exitButtonTimer?.cancel();
+    _fillNextTimer?.cancel();
+    _hoverTimer?.cancel();
+    _video.removeListener(_onVideoChanged);
+    if (_immersive) {
+      _immersive = false;
+      _restoreSystemScreen();
+      WidgetsBinding.instance
+          .addPostFrameCallback((_) => Immersive.browser.value = false);
+    }
+    _video.dispose();
     _castBadgeController.dispose();
     _videoDetector.removeListener(_onVideoDetectorChanged);
     _adBlock.removeListener(_pushContentBlocking);
@@ -502,6 +584,8 @@ class _BrowserScreenState extends State<BrowserScreen>
         unawaited(_webViewController
             ?.evaluateJs(withJsBridge(VideoDetectorService.injectionJs)));
       }),
+      if (adapter case final SiteFullscreenSupport site)
+        site.fullscreenEvents.listen(_onSiteFullscreen),
     ]);
 
     _pushContentBlocking();
@@ -568,7 +652,19 @@ class _BrowserScreenState extends State<BrowserScreen>
         if (key != null) {
           GlobalCursorOverlay.handleRemoteKey(key,
               isDown: parts.length < 2 || parts[1] != 'up');
+          // The page reports Enter once, as it goes down.
+          if (key == LogicalKeyboardKey.enter) {
+            GlobalCursorOverlay.handleRemoteKey(key, isDown: false);
+          }
+        } else if (parts.first == 'F11') {
+          _togglePageFullscreen();
+        } else if (parts.first == 'Escape') {
+          _leaveFullscreen();
+        } else if (parts.first == 'Space') {
+          _video.toggle();
         }
+      case webVideoHandler:
+        _onVideoMessage(message.payload);
       case 'onVideoFound':
         if (message.payload.isNotEmpty) {
           _videoDetector.handleJsCallback(message.payload);
@@ -641,6 +737,7 @@ class _BrowserScreenState extends State<BrowserScreen>
     _videoDetector.clearForPage();
     // Ignore about:blank navigations caused by WebView initialisation.
     if (urlStr == 'about:blank') return;
+    _onVideoPageLeft(urlStr);
     setState(() {
       _isLoading = true;
       _addressController.text = urlStr;
@@ -683,6 +780,8 @@ class _BrowserScreenState extends State<BrowserScreen>
       _tabManager.updateTab(activeTab.id,
           url: urlStr, title: title, isLoading: false);
     }
+
+    if (_immersive) _video.send('keys', 1);
 
     // Check favourite state.
     unawaited(_checkFavouriteState());
@@ -760,6 +859,21 @@ class _BrowserScreenState extends State<BrowserScreen>
       _tabManager.updateTab(activeTab.id, url: urlStr);
     }
     _checkFavouriteState();
+    unawaited(_refreshHistoryState());
+  }
+
+  /// Sites that change page without loading one add to the history too, and
+  /// Back and the arrows did not know.
+  Future<void> _refreshHistoryState() async {
+    final controller = _webViewController;
+    if (controller == null) return;
+    final back = await controller.canGoBack();
+    final forward = await controller.canGoForward();
+    if (!mounted || (back == _canGoBack && forward == _canGoForward)) return;
+    setState(() {
+      _canGoBack = back;
+      _canGoForward = forward;
+    });
   }
 
   /// Keeps the title up to date on sites that change page without loading
@@ -1009,6 +1123,8 @@ class _BrowserScreenState extends State<BrowserScreen>
       GlobalCursorOverlay.registerWebViewCallbacks(
         onTap: _injectTap,
         onScroll: _injectScroll,
+        onMove: _onCursorMove,
+        onKey: _onCursorKey,
       );
     } else {
       GlobalCursorOverlay.registerWebViewCallbacks();
@@ -1085,11 +1201,344 @@ class _BrowserScreenState extends State<BrowserScreen>
 
   Future<bool> _injectScroll(double deltaY, Offset cursorPosition) async {
     if (!_pageUnderCursor) return false;
+    // Not the page behind a video that fills the screen.
+    if (_video.fillsScreen) return true;
     // At the cursor's place in the page (the window's point would be off by
     // the toolbar above the page); the page itself when it is off the page.
     final point = _pagePoint(cursorPosition) ?? Offset.zero;
     await _scroller.scroll(deltaY, point);
     return true;
+  }
+
+  // ---------------- The page's video, full screen ----------------
+
+  CursorKeyUse _onCursorKey(CursorKey key,
+      {required bool isDown,
+      required bool cursorVisible,
+      required Offset position}) {
+    // The end of a press goes with its start, even if a dialog opened.
+    if (isDown && !_pageUnderCursor) return CursorKeyUse.pass;
+    return _video.handleKey(key,
+        isDown: isDown,
+        cursorVisible: cursorVisible,
+        onVideo: _video.covers(_pagePoint(position)));
+  }
+
+  /// The cursor as a mouse over the page, so a player shows its controls.
+  void _onCursorMove(Offset position) {
+    if (_immersive && !_video.fillsScreen && position.dy < 60) {
+      _showExitButton();
+    }
+    if (!_pageUnderCursor) return;
+    _hoverPoint = _pagePoint(position);
+    if (_hoverPoint == null || _hoverTimer != null) return;
+    _hoverTimer = Timer(const Duration(milliseconds: 60), () {
+      _hoverTimer = null;
+      final point = _hoverPoint;
+      if (point == null || !mounted) return;
+      if (_webViewController case final NativeHoverSupport native) {
+        native.hoverAt(point).catchError(
+            (Object e) => debugPrint('[BROWSER] hover failed: $e'));
+      }
+    });
+  }
+
+  void _onVideoMessage(String payload) {
+    final wasSiteFullscreen = _video.siteFullscreen;
+    final wasFilled = _video.filled;
+    final event = _video.handleMessage(payload);
+    if (event == 'blocked') {
+      // The browser plays this one only after a real click.
+      final rect = _video.state?.rect;
+      if (_webViewController case final NativeTapSupport native
+          when rect != null && _pageUnderCursor) {
+        unawaited(native.tapAt(rect.center).then((_) {},
+            onError: (Object e) => debugPrint('[BROWSER] play click: $e')));
+      }
+      return;
+    }
+    if (_webViewController is! SiteFullscreenSupport &&
+        _video.siteFullscreen != wasSiteFullscreen) {
+      unawaited(_onSiteFullscreen(_video.siteFullscreen));
+    }
+    if (_video.filled && !wasFilled) _video.showHud(hint: true);
+    if (_fillNextVideo && _video.state != null && !_video.siteFullscreen) {
+      _fillNextVideo = false;
+      _fillNextTimer?.cancel();
+      _video.send('fill', 1);
+      _video.send('keys', 1);
+    }
+  }
+
+  void _onVideoChanged() {
+    _tellAndroidAboutVideo();
+    final has = _video.state != null;
+    if (has == _hadVideo || !mounted) return;
+    setState(() => _hadVideo = has);
+  }
+
+  /// Which media keys are the page's, and that the screen stays on.
+  void _tellAndroidAboutVideo() {
+    if (kIsWeb || !Platform.isAndroid) return;
+    final now = (
+      mediaKeys: widget.isActive && !_showNewTabPage && _video.wantsMediaKeys,
+      playing: widget.isActive && (_video.state?.playing ?? false),
+    );
+    if (now == _toldAndroid) return;
+    _toldAndroid = now;
+    unawaited(_webviewInputChannel.invokeMethod<void>('setWebVideo', {
+      'mediaKeys': now.mediaKeys,
+      'playing': now.playing,
+    }).then<void>((_) {}, onError: (Object _) {}));
+  }
+
+  /// The site went to its own full screen, or left it.
+  Future<void> _onSiteFullscreen(bool on) async {
+    if (!kIsWeb && Platform.isAndroid) {
+      var moved = false;
+      try {
+        moved = await _webviewInputChannel.invokeMethod<bool>(
+                on ? 'enterWebFullscreen' : 'exitWebFullscreen') ??
+            false;
+      } catch (e) {
+        debugPrint('[BROWSER] full screen: $e');
+      }
+      if (!mounted) return;
+      if (!_isTv) {
+        // The site's full screen covers the app here, and takes the touches.
+        if (on) {
+          _turnToLandscape();
+        } else if (!_immersive) {
+          _restoreOrientation();
+        }
+        return;
+      }
+      if (on && !moved) return;
+    } else if (!kIsWeb && (Platform.isIOS || Platform.isMacOS)) {
+      return; // The system shows it in a window of its own.
+    }
+    if (on) {
+      _video.send('fill', 0);
+      _enterFullscreen(forVideo: true);
+      _video.showHud(hint: true);
+    } else {
+      _videoFullscreenLeftAt = DateTime.now();
+      if (_immersiveForVideo && !_video.filled && !_fillNextVideo) {
+        _leaveImmersive();
+      }
+    }
+  }
+
+  void _toggleVideoFullscreen() {
+    if (_video.siteFullscreen || _video.filled || _immersiveForVideo) {
+      _leaveFullscreen();
+      return;
+    }
+    if (_video.state == null) return;
+    _video.send('fill', 1);
+    _enterFullscreen(forVideo: true);
+  }
+
+  bool _togglePageFullscreen() {
+    if (!mounted || !widget.isActive) return false;
+    if (_leaveFullscreen()) return true;
+    if (_showNewTabPage || _webViewController == null) return false;
+    _enterFullscreen(forVideo: false);
+    return true;
+  }
+
+  void _enterFullscreen({required bool forVideo}) {
+    if (!mounted) return;
+    if (!_immersive) {
+      setState(() {
+        _immersive = true;
+        _immersiveForVideo = forVideo;
+      });
+      _cursorBefore = GlobalCursorOverlay.position;
+      Immersive.browser.value = true;
+      GlobalCursorOverlay.hideDelay = const Duration(seconds: 4);
+      if (!kIsWeb) {
+        if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
+          unawaited(_windowFullscreen(true));
+        } else {
+          unawaited(SystemChrome.setEnabledSystemUIMode(
+              SystemUiMode.immersiveSticky));
+        }
+      }
+    }
+    if (forVideo) _turnToLandscape();
+    _video.send('keys', 1);
+    // On a TV the bar with the video's keys says how to leave.
+    if (!(forVideo && _isTv)) _showExitButton();
+  }
+
+  /// One step out of full screen. False when nothing was full screen.
+  bool _leaveFullscreen() {
+    _fillNextVideo = false;
+    _fillNextTimer?.cancel();
+    if (_video.siteFullscreen) {
+      final asked = _leaveAskedAt;
+      _leaveAskedAt = DateTime.now();
+      _videoFullscreenLeftAt = null;
+      _video.send('leaveFullscreen');
+      // A page that did not listen the first time is left all the same.
+      if (asked == null ||
+          DateTime.now().difference(asked) > const Duration(seconds: 4)) {
+        return true;
+      }
+      _inputChannel('exitWebFullscreen');
+      _video.reset();
+    }
+    if (!_immersive) return false;
+    _leaveImmersive();
+    return true;
+  }
+
+  void _leaveImmersive() {
+    if (!_immersive) return;
+    _immersive = false;
+    _immersiveForVideo = false;
+    _exitButtonShown = false;
+    _exitButtonTimer?.cancel();
+    if (_cursorBefore case final before?) GlobalCursorOverlay.moveTo(before);
+    _cursorBefore = null;
+    _video.send('fill', 0);
+    _video.send('keys', 0);
+    _video.hideHud();
+    Immersive.browser.value = false;
+    _restoreSystemScreen();
+    if (mounted) setState(() {});
+  }
+
+  void _restoreSystemScreen() {
+    GlobalCursorOverlay.hideDelay = GlobalCursorOverlay.defaultHideDelay;
+    if (kIsWeb) return;
+    if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
+      unawaited(_windowFullscreen(false));
+      return;
+    }
+    unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
+    _restoreOrientation();
+  }
+
+  /// The window along with the page; a window that was full screen already
+  /// stays so.
+  Future<void> _windowFullscreen(bool on) async {
+    try {
+      if (on) {
+        if (await windowManager.isFullScreen()) return;
+        _windowFullscreenIsOurs = true;
+        await toggleDesktopFullScreen();
+        // Left again before the window got there.
+        if (!_immersive) await _windowFullscreen(false);
+      } else if (_windowFullscreenIsOurs) {
+        if (!await windowManager.isFullScreen()) return;
+        _windowFullscreenIsOurs = false;
+        await toggleDesktopFullScreen();
+      }
+    } catch (e) {
+      debugPrint('[BROWSER] window full screen: $e');
+    }
+  }
+
+  /// A wide video on an upright phone.
+  void _turnToLandscape() {
+    if (kIsWeb || _isTv || !(Platform.isAndroid || Platform.isIOS)) return;
+    if (!(_video.state?.isLandscape ?? false)) return;
+    _landscapeIsOurs = true;
+    unawaited(SystemChrome.setPreferredOrientations([
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]));
+  }
+
+  void _restoreOrientation() {
+    if (!_landscapeIsOurs) return;
+    _landscapeIsOurs = false;
+    unawaited(SystemChrome.setPreferredOrientations(DeviceOrientation.values));
+  }
+
+  /// A new page starts. When its predecessor's video filled the screen (the
+  /// next episode, on most sites), so will this one's.
+  void _onVideoPageLeft(String url) {
+    final left = _videoFullscreenLeftAt;
+    _videoFullscreenLeftAt = null;
+    final justLeft = left != null &&
+        DateTime.now().difference(left) < const Duration(milliseconds: 1500);
+    final filled = _immersiveForVideo || justLeft;
+    final sameSite =
+        Uri.tryParse(url)?.host == Uri.tryParse(_addressController.text)?.host;
+    _video.reset();
+    if (!filled || (_isTv && !widget.isActive)) return;
+    if (!sameSite) {
+      _leaveImmersive();
+      return;
+    }
+    _fillNextVideo = true;
+    _fillNextTimer?.cancel();
+    _fillNextTimer = Timer(const Duration(seconds: 20), () {
+      // No video here after all: a page with its bars, as usual.
+      if (_fillNextVideo) _leaveFullscreen();
+    });
+    if (!_immersive) _enterFullscreen(forVideo: true);
+  }
+
+  void _showExitButton() {
+    if (!_immersive || !mounted) return;
+    _exitButtonTimer?.cancel();
+    _exitButtonTimer = Timer(const Duration(seconds: 4), () {
+      if (mounted) setState(() => _exitButtonShown = false);
+    });
+    if (!_exitButtonShown) setState(() => _exitButtonShown = true);
+  }
+
+  /// Esc and Space while the app has the keyboard; while the page has it,
+  /// they come through [_onJsMessage].
+  bool _onKeyWhileFullscreen(KeyEvent event) {
+    if (!_immersive || event is! KeyDownEvent || !_pageUnderCursor) {
+      return false;
+    }
+    if (event.logicalKey == LogicalKeyboardKey.escape) {
+      return _leaveFullscreen();
+    }
+    if (event.logicalKey == LogicalKeyboardKey.space && _video.fillsScreen) {
+      _video.toggle();
+      return true;
+    }
+    return false;
+  }
+
+  bool _handleBack() {
+    if (!mounted) return false;
+    if (_leaveFullscreen()) return true;
+    if (_showFindBar) {
+      _closeFindInPage();
+      return true;
+    }
+    if (_showNewTabPage || !_canGoBack) return false;
+    _goBack();
+    return true;
+  }
+
+  Widget _buildExitButton() {
+    final desktop = !kIsWeb &&
+        (Platform.isWindows || Platform.isLinux || Platform.isMacOS);
+    return Align(
+      alignment: Alignment.topRight,
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Tooltip(
+            message: desktop ? context.l10n.leaveFullScreenHint : '',
+            child: FilledButton.tonalIcon(
+              onPressed: _leaveFullscreen,
+              icon: const Icon(Icons.fullscreen_exit_rounded),
+              label: Text(context.l10n.exitFullscreen),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   Future<void> _injectTextAndSubmit(String value) async {
@@ -1286,8 +1735,13 @@ class _BrowserScreenState extends State<BrowserScreen>
       if (opening) {
         _isFavourited = false;
         _addressController.clear();
+      } else {
+        // Back to the page that was there all along, with its address.
+        _addressController.text = _tabManager.activeTab?.url ?? '';
       }
     });
+    if (!_showNewTabPage) unawaited(_checkFavouriteState());
+    _tellAndroidAboutVideo();
     _publishBrowserLocation();
   }
 
@@ -1601,14 +2055,7 @@ class _BrowserScreenState extends State<BrowserScreen>
     final isIncognito = _tabManager.activeTab?.isIncognito ?? false;
     final viewPadding = MediaQuery.of(context).viewPadding;
 
-    return PopScope(
-      canPop: true,
-      onPopInvokedWithResult: (didPop, result) {
-        if (!didPop) {
-          _handleBackPressed();
-        }
-      },
-      child: Scaffold(
+    return Scaffold(
         resizeToAvoidBottomInset: false,
         body: SafeArea(
           top: false,
@@ -1618,7 +2065,7 @@ class _BrowserScreenState extends State<BrowserScreen>
               Column(
                 children: [
                   // -- Top toolbar --
-                  BrowserToolbar(
+                  if (!_immersive) BrowserToolbar(
                     isLoading: _isLoading,
                     isSecure: _isSecure,
                     isIncognito: isIncognito,
@@ -1648,17 +2095,26 @@ class _BrowserScreenState extends State<BrowserScreen>
                     isFavourited: _isFavourited,
                     onFavouriteTap: _showNewTabPage ? null : _toggleFavourite,
                     onAddressBarTap: BrowserScreen.focusAddressBar,
+                    onFullscreen: _showNewTabPage
+                        ? null
+                        : () => _enterFullscreen(forVideo: false),
+                    onVideoFullscreen: _showNewTabPage || _video.state == null
+                        ? null
+                        : _toggleVideoFullscreen,
                   ),
 
                   // -- Progress bar --
-                  if (_isLoading)
+                  if (_isLoading && !_immersive)
                     LinearProgressIndicator(
                       value: _progress > 0 ? _progress : null,
                       minHeight: 2,
                     ),
 
                   // -- WebView + NewTabPage (Stack: WebView persists) --
+                  // The key keeps it one and the same as the bars around it
+                  // come and go.
                   Expanded(
+                    key: const ValueKey('page'),
                     child: Stack(
                       children: [
                         // WebView always in tree (texture-based on
@@ -1688,12 +2144,32 @@ class _BrowserScreenState extends State<BrowserScreen>
                             right: 0,
                             child: _buildFindBar(),
                           ),
+
+                        if (!_showNewTabPage)
+                          Positioned.fill(
+                            child: WebVideoHud(
+                                remote: _video, showKeys: _isTv),
+                          ),
+                        if (_immersive)
+                          // The mouse at the top edge brings up the way out.
+                          Positioned(
+                            top: 0,
+                            left: 0,
+                            right: 0,
+                            height: 6,
+                            child: MouseRegion(
+                              opaque: false,
+                              onEnter: (_) => _showExitButton(),
+                            ),
+                          ),
+                        if (_immersive && _exitButtonShown)
+                          Positioned.fill(child: _buildExitButton()),
                       ],
                     ),
                   ),
 
                   // -- Bottom bar --
-                  BrowserBottomBar(
+                  if (!_immersive) BrowserBottomBar(
                     tabCount: _tabManager.tabCount,
                     isFavourited: _isFavourited,
                     onHome: _goHome,
@@ -1705,7 +2181,7 @@ class _BrowserScreenState extends State<BrowserScreen>
               ),
 
               // -- Cast mini bar --
-              if (_castService.activeDevice != null)
+              if (_castService.activeDevice != null && !_immersive)
                 Positioned(
                   bottom: viewPadding.bottom + 56,
                   // overflow-fix: respect horizontal safe insets for notched/curved displays.
@@ -1729,6 +2205,7 @@ class _BrowserScreenState extends State<BrowserScreen>
 
               // -- Extract & Download FAB for difficult sites --
               if (!_showNewTabPage &&
+                  !_immersive &&
                   DownloadService.isDifficultSite(_addressController.text))
                 Positioned(
                   bottom: viewPadding.bottom + 72,
@@ -1744,7 +2221,6 @@ class _BrowserScreenState extends State<BrowserScreen>
             ],
           ),
         ),
-      ),
     );
   }
 
@@ -1752,7 +2228,16 @@ class _BrowserScreenState extends State<BrowserScreen>
     _createWebviewAdapter();
     final controller = _webViewController;
     if (controller == null) return _buildPlatformUnavailable();
-    return KeyedSubtree(key: _webViewBoxKey, child: controller.buildWidget());
+    return Listener(
+      // A touch on the page brings back the way out of full screen.
+      onPointerDown: (event) {
+        if (_immersive && !_isTv && event.kind == PointerDeviceKind.touch) {
+          _showExitButton();
+        }
+      },
+      child:
+          KeyedSubtree(key: _webViewBoxKey, child: controller.buildWidget()),
+    );
   }
 
   /// Where [global] (a point of the app's window, as the TV-remote cursor
@@ -1865,6 +2350,14 @@ class _BrowserScreenState extends State<BrowserScreen>
   }
 
   void _handleMenuAction(String action) async {
+    if (action == 'fullscreen') {
+      _enterFullscreen(forVideo: false);
+      return;
+    }
+    if (action == 'video_fullscreen') {
+      _toggleVideoFullscreen();
+      return;
+    }
     if (action == 'new_tab') {
       _tabManager.addTab();
       setState(() => _showNewTabPage = true);
@@ -2115,14 +2608,6 @@ class _BrowserScreenState extends State<BrowserScreen>
         setState(() => _isTabSwitcherVisible = false);
       }
     });
-  }
-
-  void _handleBackPressed() {
-    // In cursor mode on web pages, back should navigate browser history,
-    // not exit the screen. The cursor is always active on web pages.
-    if (!_showNewTabPage && _webViewController != null) {
-      _webViewController!.goBack();
-    }
   }
 }
 

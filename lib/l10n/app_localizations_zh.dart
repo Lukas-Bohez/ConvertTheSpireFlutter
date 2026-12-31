@@ -1872,6 +1872,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get exitFullscreen => '退出全屏';
 
   @override
+  String get videoFullScreen => '视频全屏';
+
+  @override
+  String get webVideoKeysHint =>
+      '确定：播放或暂停  ·  左 / 右：10 秒  ·  上 / 下：指针  ·  返回：退出全屏';
+
+  @override
+  String get leaveFullScreenHint => '按 Esc 或 F11 退出全屏';
+
+  @override
   String get fullscreen => '全屏';
 
   @override

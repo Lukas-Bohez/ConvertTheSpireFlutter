@@ -1077,6 +1077,9 @@
     }
   },
   "exitFullscreen": "Exit fullscreen",
+  "videoFullScreen": "Video full screen",
+  "webVideoKeysHint": "OK: play or pause  ·  Left / Right: 10 seconds  ·  Up / Down: pointer  ·  Back: leave full screen",
+  "leaveFullScreenHint": "Press Esc or F11 to leave full screen",
   "fullscreen": "Fullscreen",
   "noSongsNeedMetadataFixes": "No songs need metadata fixes",
   "fixingMetadata": "Fixing metadata",

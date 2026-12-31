@@ -199,6 +199,8 @@ class _MyAppState extends State<MyApp>
     if (!(Platform.isWindows || Platform.isLinux || Platform.isMacOS)) {
       return false;
     }
+    // On a web page: the page alone, without the app's bars.
+    if (BrowserScreen.toggleFullScreen()) return true;
     unawaited(
       windowManager.isFullScreen().then((isFs) {
         return windowManager.setFullScreen(!isFs);

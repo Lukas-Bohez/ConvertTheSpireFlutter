@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart'
     show kIsWeb, defaultTargetPlatform, TargetPlatform;
@@ -8,6 +9,46 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
 import 'cursor_style.dart';
+
+/// The keys of a TV remote, or of the PC keyboard standing in for one.
+enum CursorKey {
+  left,
+  right,
+  up,
+  down,
+  ok,
+  pageUp,
+  pageDown,
+  playPause,
+  play,
+  pause,
+  stop,
+  fastForward,
+  rewind,
+  next,
+  previous,
+  menu,
+}
+
+/// What the web page made of a key it was offered first.
+enum CursorKeyUse {
+  /// Nothing: the key moves or clicks the cursor as always.
+  pass,
+
+  /// The page used it.
+  taken,
+
+  /// Bring up the cursor in the middle of the screen.
+  showCursor,
+
+  /// Bring up the cursor at the bottom, where a video's controls are.
+  showCursorLow,
+}
+
+typedef CursorKeyHandler = CursorKeyUse Function(CursorKey key,
+    {required bool isDown,
+    required bool cursorVisible,
+    required Offset position});
 
 /// Global cursor overlay that covers the entire app.
 /// Always active, always visible, handles all D-pad input.
@@ -19,18 +60,42 @@ class GlobalCursorOverlay extends StatefulWidget {
   static Future<void> Function(Offset position)? _webViewTapCallback;
   static Future<bool> Function(double deltaY, Offset position)?
       _webViewScrollCallback;
+  static void Function(Offset position)? _webViewMoveCallback;
+  static CursorKeyHandler? _webViewKeyHandler;
+
+  static const Duration defaultHideDelay = Duration(seconds: 2);
+
+  /// How long the cursor stays after its last use.
+  static Duration hideDelay = defaultHideDelay;
 
   /// Lets a WebView take the cursor's clicks and scrolling. [onScroll]
   /// returns false when the page is not what the cursor is over (the new-tab
   /// page, a dialog), and the scroll then goes to the Flutter widget there.
-  /// Call without arguments to take the callbacks back.
+  /// [onMove] follows the cursor, and [onKey] is offered every key before
+  /// the cursor uses it. Call without arguments to take the callbacks back.
   static void registerWebViewCallbacks({
     Future<void> Function(Offset position)? onTap,
     Future<bool> Function(double deltaY, Offset position)? onScroll,
+    void Function(Offset position)? onMove,
+    CursorKeyHandler? onKey,
   }) {
     _webViewTapCallback = onTap;
     _webViewScrollCallback = onScroll;
+    _webViewMoveCallback = onMove;
+    _webViewKeyHandler = onKey;
   }
+
+  static _GlobalCursorOverlayState? _current;
+
+  /// Clicks where the cursor is, for a page that was offered the OK key
+  /// ([CursorKeyHandler]) and decided on a click after all.
+  static void click() => _current?._fireTap();
+
+  /// Where the cursor is, shown or not.
+  static Offset? get position => _current?._position;
+
+  /// Puts the cursor somewhere without showing it.
+  static void moveTo(Offset position) => _current?._moveTo(position);
 
   static bool Function(LogicalKeyboardKey key, bool isDown)? _remoteKeyHandler;
 
@@ -73,11 +138,45 @@ class _GlobalCursorOverlayState extends State<GlobalCursorOverlay>
   static const double _edgeScrollZone = 80.0;
   static const double _edgeScrollSpeed = 600.0;
 
-  // Remote keys that scroll a screenful, so a long page does not need the
-  // cursor dragged to the edge: page up / down and channel up / down.
-  static const _pageUpKeys = {92, 166};
-  static const _pageDownKeys = {93, 167};
-  static const Duration _hideDelay = Duration(seconds: 2);
+  /// How close to the window's top and bottom edge the cursor gets.
+  static const double _edgeInset = 4.0;
+
+  // Android's key codes. Page and channel up / down scroll a screenful, so
+  // a long page does not need the cursor dragged to the edge.
+  static const _androidKeys = <int, CursorKey>{
+    19: CursorKey.up,
+    20: CursorKey.down,
+    21: CursorKey.left,
+    22: CursorKey.right,
+    23: CursorKey.ok,
+    66: CursorKey.ok,
+    160: CursorKey.ok,
+    92: CursorKey.pageUp,
+    166: CursorKey.pageUp,
+    93: CursorKey.pageDown,
+    167: CursorKey.pageDown,
+    85: CursorKey.playPause,
+    126: CursorKey.play,
+    127: CursorKey.pause,
+    86: CursorKey.stop,
+    90: CursorKey.fastForward,
+    89: CursorKey.rewind,
+    87: CursorKey.next,
+    88: CursorKey.previous,
+    82: CursorKey.menu,
+  };
+
+  static final _keyboardKeys = <LogicalKeyboardKey, CursorKey>{
+    LogicalKeyboardKey.arrowUp: CursorKey.up,
+    LogicalKeyboardKey.arrowDown: CursorKey.down,
+    LogicalKeyboardKey.arrowLeft: CursorKey.left,
+    LogicalKeyboardKey.arrowRight: CursorKey.right,
+    LogicalKeyboardKey.enter: CursorKey.ok,
+    LogicalKeyboardKey.numpadEnter: CursorKey.ok,
+    LogicalKeyboardKey.select: CursorKey.ok,
+    LogicalKeyboardKey.pageUp: CursorKey.pageUp,
+    LogicalKeyboardKey.pageDown: CursorKey.pageDown,
+  };
 
   @override
   void initState() {
@@ -86,6 +185,7 @@ class _GlobalCursorOverlayState extends State<GlobalCursorOverlay>
     // it had the app draw a new frame 60 times a second for as long as it
     // was open, even with nothing on screen changing.
     _ticker = createTicker(_onTick);
+    GlobalCursorOverlay._current = this;
     if (!kIsWeb && _isDesktopPlatform) {
       _isAndroidTV = true;
       HardwareKeyboard.instance.addHandler(_onHardwareKeyEvent);
@@ -118,6 +218,9 @@ class _GlobalCursorOverlayState extends State<GlobalCursorOverlay>
 
   @override
   void dispose() {
+    if (GlobalCursorOverlay._current == this) {
+      GlobalCursorOverlay._current = null;
+    }
     if (!kIsWeb && _isDesktopPlatform) {
       HardwareKeyboard.instance.removeHandler(_onHardwareKeyEvent);
       if (GlobalCursorOverlay._remoteKeyHandler == _onRemoteKey) {
@@ -155,63 +258,113 @@ class _GlobalCursorOverlayState extends State<GlobalCursorOverlay>
   /// where it is, Page Up / Page Down scroll a screenful. [fromPage] keys
   /// come from the web page, which only hands them over while none of its
   /// text fields is focused, so Flutter's focus says nothing about them.
-  bool _handleKey(LogicalKeyboardKey key,
+  bool _handleKey(LogicalKeyboardKey logicalKey,
       {required bool isDown, required bool isUp, bool fromPage = false}) {
-    final isArrow = key == LogicalKeyboardKey.arrowLeft ||
-        key == LogicalKeyboardKey.arrowRight ||
-        key == LogicalKeyboardKey.arrowUp ||
-        key == LogicalKeyboardKey.arrowDown;
-    // Arrow keys in a text field move its caret, not the cursor, which used
-    // to appear and wander off while someone typed.
-    if (isArrow && isDown && !fromPage && _isTextFieldFocused()) {
+    final key = _keyboardKeys[logicalKey];
+    if (key == null) return false;
+    // Keys in a text field are for typing, not for the cursor, which used to
+    // appear and wander off while someone typed.
+    if (!fromPage && _isTextFieldFocused() && (isDown || !_isArrow(key))) {
       return false;
     }
-
-    if (key == LogicalKeyboardKey.arrowLeft) {
-      _direction =
-          Offset(isDown ? -1 : (isUp ? 0 : _direction.dx), _direction.dy);
-    } else if (key == LogicalKeyboardKey.arrowRight) {
-      _direction =
-          Offset(isDown ? 1 : (isUp ? 0 : _direction.dx), _direction.dy);
-    } else if (key == LogicalKeyboardKey.arrowUp) {
-      _direction =
-          Offset(_direction.dx, isDown ? -1 : (isUp ? 0 : _direction.dy));
-    } else if (key == LogicalKeyboardKey.arrowDown) {
-      _direction =
-          Offset(_direction.dx, isDown ? 1 : (isUp ? 0 : _direction.dy));
-    } else if (key == LogicalKeyboardKey.enter ||
-        key == LogicalKeyboardKey.numpadEnter ||
-        key == LogicalKeyboardKey.select) {
-      if (!fromPage && _isTextFieldFocused()) {
-        return false;
-      }
-      if (isDown) {
-        // Only while the cursor shows, so the click goes where it is seen.
-        // Hidden, Enter clicked wherever the cursor was last, maybe long ago,
-        // or at its starting point: pressing Enter on a dialog clicked
-        // whatever was there. Hidden, Enter now just shows it.
-        if (_cursorVisible) {
-          _fireTap();
-        }
-        _resetHideTimer();
-      }
-    } else if (key == LogicalKeyboardKey.pageUp ||
-        key == LogicalKeyboardKey.pageDown) {
-      if (!fromPage && _isTextFieldFocused()) return false;
-      if (isDown) {
-        final sign = key == LogicalKeyboardKey.pageUp ? -1 : 1;
-        _resetHideTimer();
-        unawaited(_injectScroll(sign * _viewportSize.height * 0.85, _position));
-      }
-    } else {
-      return false;
-    }
-
-    if (isDown && isArrow) {
-      _resetHideTimer();
-      _startMoving();
-    }
+    // Only while the cursor shows, so the click goes where it is seen.
+    // Hidden, Enter clicked wherever the cursor was last, maybe long ago,
+    // or at its starting point: pressing Enter on a dialog clicked whatever
+    // was there. Hidden, Enter now just shows it.
+    _useKey(key, isDown: isDown, clickWhileHidden: false);
     return true;
+  }
+
+  void _moveTo(Offset position) {
+    _direction = Offset.zero;
+    _velocity = Offset.zero;
+    setState(() => _position = position);
+  }
+
+  static bool _isArrow(CursorKey key) =>
+      key == CursorKey.left ||
+      key == CursorKey.right ||
+      key == CursorKey.up ||
+      key == CursorKey.down;
+
+  void _useKey(CursorKey key,
+      {required bool isDown, required bool clickWhileHidden}) {
+    final use = GlobalCursorOverlay._webViewKeyHandler?.call(key,
+            isDown: isDown,
+            cursorVisible: _cursorVisible,
+            position: _position) ??
+        CursorKeyUse.pass;
+    switch (use) {
+      case CursorKeyUse.pass:
+        break;
+      case CursorKeyUse.taken:
+        // A released arrow stops the cursor whoever the key was for.
+        if (!isDown && _isArrow(key)) _steer(key, false);
+        return;
+      case CursorKeyUse.showCursor:
+      case CursorKeyUse.showCursorLow:
+        _direction = Offset.zero;
+        _velocity = Offset.zero;
+        _position = Offset(
+            _viewportSize.width / 2,
+            use == CursorKeyUse.showCursorLow
+                ? _viewportSize.height - 36
+                : _viewportSize.height / 2);
+        _resetHideTimer();
+        setState(() {});
+        GlobalCursorOverlay._webViewMoveCallback?.call(_position);
+        return;
+    }
+
+    switch (key) {
+      case CursorKey.left:
+      case CursorKey.right:
+      case CursorKey.up:
+      case CursorKey.down:
+        _steer(key, isDown);
+        if (isDown) {
+          _resetHideTimer();
+          _startMoving();
+        }
+      case CursorKey.ok:
+        if (!isDown) return;
+        if (clickWhileHidden || _cursorVisible) _fireTap();
+        if (!clickWhileHidden) _resetHideTimer();
+      case CursorKey.pageUp:
+      case CursorKey.pageDown:
+        if (!isDown) return;
+        final sign = key == CursorKey.pageUp ? -1 : 1;
+        _resetHideTimer();
+        unawaited(_injectScroll(
+            sign * _viewportSize.height * 0.85, _scrollPoint(_position)));
+      default:
+        // The media keys mean something only to a page with a video.
+        break;
+    }
+  }
+
+  void _steer(CursorKey key, bool isDown) {
+    switch (key) {
+      case CursorKey.left:
+        _direction = Offset(isDown ? -1 : 0, _direction.dy);
+      case CursorKey.right:
+        _direction = Offset(isDown ? 1 : 0, _direction.dy);
+      case CursorKey.up:
+        _direction = Offset(_direction.dx, isDown ? -1 : 0);
+      case CursorKey.down:
+        _direction = Offset(_direction.dx, isDown ? 1 : 0);
+      default:
+        break;
+    }
+  }
+
+  /// A point near [position] that is in the content, not on the bars along
+  /// the window's top and bottom, which do not scroll.
+  Offset _scrollPoint(Offset position) {
+    final height = _viewportSize.height;
+    if (height <= _edgeScrollZone * 2) return position;
+    return Offset(position.dx,
+        position.dy.clamp(_edgeScrollZone, height - _edgeScrollZone));
   }
 
   void _resetHideTimer() {
@@ -219,7 +372,7 @@ class _GlobalCursorOverlayState extends State<GlobalCursorOverlay>
     if (!_cursorVisible) {
       setState(() => _cursorVisible = true);
     }
-    _hideTimer = Timer(_hideDelay, () {
+    _hideTimer = Timer(GlobalCursorOverlay.hideDelay, () {
       if (mounted) setState(() => _cursorVisible = false);
     });
   }
@@ -235,74 +388,18 @@ class _GlobalCursorOverlayState extends State<GlobalCursorOverlay>
     final action = arguments['action'] as String?;
     if (keyCode == null || action == null) return;
 
+    final key = _androidKeys[keyCode];
+    if (key == null) return;
     final isDown = action == 'down';
-    final isUp = action == 'up';
-
-    // Debug: log native key events to help verify interception and Flutter handling
-    try {
-      debugPrint('GlobalCursorOverlay: onDpadKey key=$keyCode action=$action');
-    } catch (_) {}
-
-    const dpadUp = 19;
-    const dpadDown = 20;
-    const dpadLeft = 21;
-    const dpadRight = 22;
-    const dpadCenter = 23;
-    const enter = 66;
-    const numEnter = 160;
-
-    switch (keyCode) {
-      case dpadLeft:
-        _direction =
-            Offset(isDown ? -1 : (isUp ? 0 : _direction.dx), _direction.dy);
-        break;
-      case dpadRight:
-        _direction =
-            Offset(isDown ? 1 : (isUp ? 0 : _direction.dx), _direction.dy);
-        break;
-      case dpadUp:
-        _direction =
-            Offset(_direction.dx, isDown ? -1 : (isUp ? 0 : _direction.dy));
-        break;
-      case dpadDown:
-        _direction =
-            Offset(_direction.dx, isDown ? 1 : (isUp ? 0 : _direction.dy));
-        break;
-      case dpadCenter:
-      case enter:
-      case numEnter:
-        if (isDown) {
-          _fireTap();
-        }
-        break;
-      default:
-        if (isDown && _pageUpKeys.contains(keyCode)) {
-          _resetHideTimer();
-          unawaited(_injectScroll(-_viewportSize.height * 0.85, _position));
-        } else if (isDown && _pageDownKeys.contains(keyCode)) {
-          _resetHideTimer();
-          unawaited(_injectScroll(_viewportSize.height * 0.85, _position));
-        }
-        return;
-    }
-
-    if (isDown &&
-        (keyCode == dpadLeft ||
-            keyCode == dpadRight ||
-            keyCode == dpadUp ||
-            keyCode == dpadDown)) {
-      _resetHideTimer();
-      _startMoving();
-    }
+    // Android repeats a held key: a held OK is one click, not twenty.
+    final repeated = ((arguments['repeat'] as int?) ?? 0) > 0;
+    if (key == CursorKey.ok && isDown && repeated) return;
+    _useKey(key, isDown: isDown, clickWhileHidden: true);
   }
 
   void _fireTap() {
     if (!_cursorEnabled) return;
     final position = _position;
-
-    try {
-      debugPrint('GlobalCursorOverlay: _fireTap at=$position');
-    } catch (_) {}
 
     // Inject a touch-style pointer down/up sequence using logical coordinates.
     // Flutter pointer events are handled in logical pixels.
@@ -380,20 +477,26 @@ class _GlobalCursorOverlayState extends State<GlobalCursorOverlay>
       double px = _position.dx;
       double py = _position.dy;
 
-      // Vertical edge scroll
-      if (py >= _viewportSize.height - _edgeScrollZone && _direction.dy > 0) {
-        py = _viewportSize.height - _edgeScrollZone;
-        _injectScroll(_edgeScrollSpeed * dt, _position);
-      } else if (py <= _edgeScrollZone && _direction.dy < 0) {
-        py = _edgeScrollZone;
-        _injectScroll(-_edgeScrollSpeed * dt, _position);
-      } else {
-        py = py.clamp(0, _viewportSize.height);
+      // Pushed against the top or bottom edge, the cursor scrolls. At the
+      // edge itself: it used to stop well before it, so the bars along the
+      // top and bottom could only be reached by letting go in time.
+      final lowest = _viewportSize.height - _edgeInset;
+      if (py >= lowest && _direction.dy > 0) {
+        _injectScroll(
+            _edgeScrollSpeed * dt, _scrollPoint(Offset(px, lowest)));
+      } else if (py <= _edgeInset && _direction.dy < 0) {
+        _injectScroll(
+            -_edgeScrollSpeed * dt, _scrollPoint(Offset(px, _edgeInset)));
       }
+      py = py.clamp(_edgeInset, math.max(_edgeInset, lowest));
 
       px = px.clamp(0, _viewportSize.width);
 
-      _position = Offset(px, py);
+      final moved = Offset(px, py);
+      _position = moved;
+      if (_velocity.distance > 0.5) {
+        GlobalCursorOverlay._webViewMoveCallback?.call(moved);
+      }
     }
 
     if (_direction == Offset.zero && _velocity == Offset.zero) {
@@ -409,8 +512,6 @@ class _GlobalCursorOverlayState extends State<GlobalCursorOverlay>
   Future<void> _injectScroll(double deltaY, Offset cursorPosition) async {
     if (!_cursorEnabled) return;
     try {
-      debugPrint(
-          'GlobalCursorOverlay: _injectScroll deltaY=$deltaY at=$cursorPosition');
       final callback = GlobalCursorOverlay._webViewScrollCallback;
       if (callback != null && await callback(deltaY, cursorPosition)) {
         return;

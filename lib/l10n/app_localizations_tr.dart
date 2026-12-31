@@ -1960,6 +1960,17 @@ class AppLocalizationsTr extends AppLocalizations {
   String get exitFullscreen => 'Tam ekrandan çık';
 
   @override
+  String get videoFullScreen => 'Videoyu tam ekran yap';
+
+  @override
+  String get webVideoKeysHint =>
+      'OK: oynat veya duraklat  ·  Sol / Sağ: 10 saniye  ·  Yukarı / Aşağı: imleç  ·  Geri: tam ekrandan çık';
+
+  @override
+  String get leaveFullScreenHint =>
+      'Tam ekrandan çıkmak için Esc veya F11 tuşuna basın';
+
+  @override
   String get fullscreen => 'Tam ekran';
 
   @override

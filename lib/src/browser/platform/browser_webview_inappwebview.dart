@@ -7,11 +7,16 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 
 import '../js/js_bridge.dart';
+import '../video/web_video_script.dart';
 import 'browser_webview_controller.dart';
 
 /// Android/iOS/macOS implementation backed by `flutter_inappwebview`.
 class BrowserInAppWebViewAdapter
-    implements BrowserWebviewController, NativeTapSupport {
+    implements
+        BrowserWebviewController,
+        NativeTapSupport,
+        NativeHoverSupport,
+        SiteFullscreenSupport {
   BrowserInAppWebViewAdapter({
     FindInteractionController? findInteractionController,
     BrowserWebViewHooks? hooks,
@@ -28,6 +33,9 @@ class BrowserInAppWebViewAdapter
   bool _incognito = false;
   String? _lastUrl;
 
+  /// The address asked for before the web view existed.
+  String? _urlWhenReady;
+
   final _pageEvents = StreamController<BrowserPageEvent>.broadcast();
   final _progressEvents = StreamController<double>.broadcast();
   final _jsMessages = StreamController<BrowserJsMessage>.broadcast();
@@ -37,6 +45,10 @@ class BrowserInAppWebViewAdapter
   final _errorEvents = StreamController<BrowserErrorEvent>.broadcast();
   final _historyEvents = StreamController<BrowserHistoryState>.broadcast();
   final _scrollEvents = StreamController<int>.broadcast();
+  final _fullscreenEvents = StreamController<bool>.broadcast();
+
+  @override
+  Stream<bool> get fullscreenEvents => _fullscreenEvents.stream;
 
   @override
   Stream<BrowserPageEvent> get pageEvents => _pageEvents.stream;
@@ -85,8 +97,10 @@ class BrowserInAppWebViewAdapter
             },
           );
         }
-        if (_blocking != null) unawaited(_applyContentBlocking());
+        unawaited(_start(controller));
       },
+      onEnterFullscreen: (_) => _fullscreenEvents.add(true),
+      onExitFullscreen: (_) => _fullscreenEvents.add(false),
       onLoadStart: _handleLoadStart,
       onLoadStop: _handleLoadStop,
       onProgressChanged: (controller, progress) =>
@@ -125,6 +139,26 @@ class BrowserInAppWebViewAdapter
         return false;
       },
     );
+  }
+
+  /// The scripts every page gets, then the first page.
+  Future<void> _start(InAppWebViewController controller) async {
+    try {
+      await controller.addUserScript(
+        userScript: UserScript(
+          groupName: 'cts-video',
+          source: withJsBridge(webVideoScript()),
+          injectionTime: UserScriptInjectionTime.AT_DOCUMENT_START,
+          forMainFrameOnly: false,
+        ),
+      );
+    } catch (e) {
+      debugPrint('video script failed: $e');
+    }
+    if (_blocking != null) await _applyContentBlocking();
+    final url = _urlWhenReady;
+    _urlWhenReady = null;
+    if (url != null) await loadUrl(url);
   }
 
   InAppWebViewSettings _buildSettings() {
@@ -264,7 +298,14 @@ class BrowserInAppWebViewAdapter
 
   @override
   Future<void> loadUrl(String url) async {
-    await _controller?.loadUrl(urlRequest: URLRequest(url: WebUri(url)));
+    final controller = _controller;
+    if (controller == null) {
+      // Not created yet: the first address after opening the browser used to
+      // be lost here, and the page stayed black.
+      _urlWhenReady = url;
+      return;
+    }
+    await controller.loadUrl(urlRequest: URLRequest(url: WebUri(url)));
   }
 
   @override
@@ -295,6 +336,21 @@ class BrowserInAppWebViewAdapter
 
   static const _webviewInput = MethodChannel('com.yourapp/webview_input');
 
+  static double get _pixelRatio =>
+      WidgetsBinding
+          .instance.platformDispatcher.implicitView?.devicePixelRatio ??
+      1.0;
+
+  @override
+  Future<void> hoverAt(Offset position) async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
+    final ratio = _pixelRatio;
+    await _webviewInput.invokeMethod('injectHover', {
+      'x': position.dx * ratio,
+      'y': position.dy * ratio,
+    });
+  }
+
   /// On Android, a real touch at [position] (MainActivity's injectTap, in
   /// the web view's own physical pixels), so the TV remote's OK is a click
   /// like a finger's. Not on a text field: the page-script path focuses it
@@ -320,9 +376,7 @@ class BrowserInAppWebViewAdapter
         })()
       ''');
       if (typing == true) return false;
-      final ratio = WidgetsBinding
-              .instance.platformDispatcher.implicitView?.devicePixelRatio ??
-          1.0;
+      final ratio = _pixelRatio;
       await _webviewInput.invokeMethod('injectTap', {
         'x': position.dx * ratio,
         'y': position.dy * ratio,
@@ -413,6 +467,7 @@ class BrowserInAppWebViewAdapter
       _errorEvents,
       _historyEvents,
       _scrollEvents,
+      _fullscreenEvents,
     ]) {
       await c.close();
     }

@@ -1952,6 +1952,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get exitFullscreen => 'Thoát toàn màn hình';
 
   @override
+  String get videoFullScreen => 'Video toàn màn hình';
+
+  @override
+  String get webVideoKeysHint =>
+      'OK: phát hoặc tạm dừng  ·  Trái / Phải: 10 giây  ·  Lên / Xuống: con trỏ  ·  Quay lại: thoát toàn màn hình';
+
+  @override
+  String get leaveFullScreenHint => 'Nhấn Esc hoặc F11 để thoát toàn màn hình';
+
+  @override
   String get fullscreen => 'Toàn màn hình';
 
   @override

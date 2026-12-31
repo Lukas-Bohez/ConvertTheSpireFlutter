@@ -1960,6 +1960,17 @@ class AppLocalizationsId extends AppLocalizations {
   String get exitFullscreen => 'Keluar dari layar penuh';
 
   @override
+  String get videoFullScreen => 'Video layar penuh';
+
+  @override
+  String get webVideoKeysHint =>
+      'OK: putar atau jeda  ·  Kiri / Kanan: 10 detik  ·  Atas / Bawah: penunjuk  ·  Kembali: keluar dari layar penuh';
+
+  @override
+  String get leaveFullScreenHint =>
+      'Tekan Esc atau F11 untuk keluar dari layar penuh';
+
+  @override
   String get fullscreen => 'Layar penuh';
 
   @override

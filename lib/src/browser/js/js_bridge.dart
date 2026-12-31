@@ -41,6 +41,7 @@ const List<String> jsBridgeHandlerNames = [
   'remoteKey',
   'onVideoFound',
   'onVideoPlayback',
+  'webVideo',
   'ctsExtStorage',
 ];
 

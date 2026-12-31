@@ -39,6 +39,12 @@ class BrowserToolbar extends StatelessWidget {
   final int tabCount;
   final VoidCallback? onAddressBarTap;
 
+  /// Shows only the page, without the app's bars. Null hides the button.
+  final VoidCallback? onFullscreen;
+
+  /// Has the page's video fill the screen. Null while the page has none.
+  final VoidCallback? onVideoFullscreen;
+
   const BrowserToolbar({
     super.key,
     required this.isLoading,
@@ -68,6 +74,8 @@ class BrowserToolbar extends StatelessWidget {
     required this.onTabs,
     this.tabCount = 1,
     this.onAddressBarTap,
+    this.onFullscreen,
+    this.onVideoFullscreen,
   });
 
   @override
@@ -236,6 +244,23 @@ class BrowserToolbar extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 6),
+                  // On a narrow phone both are in the menu, or nothing would
+                  // be left of the address.
+                  if (width >= 600 && onVideoFullscreen != null)
+                    _ToolbarButton(
+                      icon: Icons.smart_display_rounded,
+                      onPressed: onVideoFullscreen,
+                      tooltip: context.l10n.videoFullScreen,
+                      compact: compact,
+                      iconColor: cs.primary,
+                    ),
+                  if (width >= 600 && onFullscreen != null)
+                    _ToolbarButton(
+                      icon: Icons.fullscreen_rounded,
+                      onPressed: onFullscreen,
+                      tooltip: context.l10n.fullscreen,
+                      compact: compact,
+                    ),
                   // Tabs button
                   _TabsButton(
                     tabCount: tabCount,
@@ -309,6 +334,8 @@ class BrowserToolbar extends StatelessWidget {
                     onMenuAction: onMenuAction,
                     onReleaseWebViewFocus: onReleaseWebViewFocus,
                     isCastConnected: isCastConnected,
+                    canFullscreen: onFullscreen != null,
+                    canVideoFullscreen: onVideoFullscreen != null,
                     compact: compact,
                   ),
                 ],
@@ -563,12 +590,16 @@ class _OverflowMenuButton extends StatelessWidget {
   final ValueChanged<String> onMenuAction;
   final VoidCallback? onReleaseWebViewFocus;
   final bool isCastConnected;
+  final bool canFullscreen;
+  final bool canVideoFullscreen;
   final bool compact;
 
   const _OverflowMenuButton({
     required this.onMenuAction,
     this.onReleaseWebViewFocus,
     this.isCastConnected = false,
+    this.canFullscreen = false,
+    this.canVideoFullscreen = false,
     this.compact = false,
   });
 
@@ -602,6 +633,18 @@ class _OverflowMenuButton extends StatelessWidget {
               Offset.zero & overlay.size,
             ),
             items: [
+              if (canVideoFullscreen)
+                PopupMenuItem(
+                    value: 'video_fullscreen',
+                    child: _MenuRow(
+                        icon: Icons.smart_display_outlined,
+                        label: context.l10n.videoFullScreen)),
+              if (canFullscreen)
+                PopupMenuItem(
+                    value: 'fullscreen',
+                    child: _MenuRow(
+                        icon: Icons.fullscreen,
+                        label: context.l10n.fullscreen)),
               if (!kPlayStoreBuild)
                 PopupMenuItem(
                     value: 'cast',

@@ -1943,6 +1943,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get exitFullscreen => 'الخروج من ملء الشاشة';
 
   @override
+  String get videoFullScreen => 'الفيديو بملء الشاشة';
+
+  @override
+  String get webVideoKeysHint =>
+      'موافق: تشغيل أو إيقاف مؤقت  ·  يسار / يمين: 10 ثوانٍ  ·  أعلى / أسفل: المؤشر  ·  رجوع: الخروج من ملء الشاشة';
+
+  @override
+  String get leaveFullScreenHint => 'اضغط على Esc أو F11 للخروج من ملء الشاشة';
+
+  @override
   String get fullscreen => 'ملء الشاشة';
 
   @override

@@ -61,6 +61,7 @@ import '../utils/share_file.dart';
 import '../utils/snack.dart';
 import '../utils/track_fade.dart';
 import '../vault/platform/desktop_window.dart';
+import '../widgets/immersive.dart';
 import '../widgets/tv_file_browser.dart';
 import 'loop_sections_sheet.dart';
 import 'playback_options.dart';
@@ -5509,15 +5510,7 @@ class PlayerScreen extends StatefulWidget {
 
   /// Whether a video fills the window (large view or full screen): the
   /// app's own bars, side panel and banners make way for it.
-  static final ValueNotifier<bool> immersive = ValueNotifier<bool>(false);
-
-  /// [child], or nothing while a video fills the window.
-  static Widget hiddenWhileImmersive(Widget child) =>
-      ValueListenableBuilder<bool>(
-        valueListenable: immersive,
-        builder: (context, on, child) => on ? const SizedBox.shrink() : child!,
-        child: child,
-      );
+  static ValueNotifier<bool> get immersive => Immersive.player;
 
   @override
   State<PlayerScreen> createState() => _PlayerScreenState();

@@ -3605,6 +3605,24 @@ abstract class AppLocalizations {
   /// **'Exit fullscreen'**
   String get exitFullscreen;
 
+  /// No description provided for @videoFullScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Video full screen'**
+  String get videoFullScreen;
+
+  /// No description provided for @webVideoKeysHint.
+  ///
+  /// In en, this message translates to:
+  /// **'OK: play or pause  ·  Left / Right: 10 seconds  ·  Up / Down: pointer  ·  Back: leave full screen'**
+  String get webVideoKeysHint;
+
+  /// No description provided for @leaveFullScreenHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Press Esc or F11 to leave full screen'**
+  String get leaveFullScreenHint;
+
   /// No description provided for @fullscreen.
   ///
   /// In en, this message translates to:

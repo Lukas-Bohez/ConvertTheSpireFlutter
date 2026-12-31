@@ -7,7 +7,12 @@ import 'package:convert_the_spire_reborn/src/screens/browser/browser_toolbar.dar
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-Widget _toolbar({ValueChanged<String>? onMenuAction}) => MaterialApp(
+Widget _toolbar({
+  ValueChanged<String>? onMenuAction,
+  VoidCallback? onFullscreen,
+  VoidCallback? onVideoFullscreen,
+}) =>
+    MaterialApp(
       home: Material(
         child: BrowserToolbar(
           isLoading: false,
@@ -28,12 +33,50 @@ Widget _toolbar({ValueChanged<String>? onMenuAction}) => MaterialApp(
           onReload: () {},
           onCastTap: () {},
           onMenuAction: onMenuAction ?? (_) {},
+          onFullscreen: onFullscreen,
+          onVideoFullscreen: onVideoFullscreen,
           onTabs: () {},
         ),
       ),
     );
 
 void main() {
+  testWidgets('full screen: a button each on a wide window', (tester) async {
+    final used = <String>[];
+    await tester.pumpWidget(_toolbar(
+      onFullscreen: () => used.add('page'),
+      onVideoFullscreen: () => used.add('video'),
+    ));
+    await tester.tap(find.byIcon(Icons.fullscreen_rounded));
+    await tester.tap(find.byIcon(Icons.smart_display_rounded));
+    expect(used, ['page', 'video']);
+  });
+
+  testWidgets('full screen: in the menu on a phone, none without a page',
+      (tester) async {
+    tester.view.physicalSize = const Size(380, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final used = <String>[];
+    await tester.pumpWidget(_toolbar(
+      onMenuAction: used.add,
+      onFullscreen: () {},
+      onVideoFullscreen: () {},
+    ));
+    expect(find.byIcon(Icons.fullscreen_rounded), findsNothing);
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.smart_display_outlined));
+    await tester.pumpAndSettle();
+    expect(used.last, 'video_fullscreen');
+
+    await tester.pumpWidget(_toolbar());
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.fullscreen), findsNothing);
+    expect(find.byIcon(Icons.smart_display_outlined), findsNothing);
+  });
+
   testWidgets(
       'BrowserToolbar shows download and favourite buttons when enabled',
       (WidgetTester tester) async {

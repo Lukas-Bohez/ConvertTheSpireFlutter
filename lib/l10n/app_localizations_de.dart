@@ -1974,6 +1974,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String get exitFullscreen => 'Vollbild beenden';
 
   @override
+  String get videoFullScreen => 'Video im Vollbild';
+
+  @override
+  String get webVideoKeysHint =>
+      'OK: Wiedergabe oder Pause  ·  Links / Rechts: 10 Sekunden  ·  Hoch / Runter: Zeiger  ·  Zurück: Vollbild verlassen';
+
+  @override
+  String get leaveFullScreenHint =>
+      'Esc oder F11 drücken, um den Vollbildmodus zu verlassen';
+
+  @override
   String get fullscreen => 'Vollbild';
 
   @override

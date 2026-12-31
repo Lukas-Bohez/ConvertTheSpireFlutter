@@ -1977,6 +1977,17 @@ class AppLocalizationsFr extends AppLocalizations {
   String get exitFullscreen => 'Quitter le plein écran';
 
   @override
+  String get videoFullScreen => 'Vidéo en plein écran';
+
+  @override
+  String get webVideoKeysHint =>
+      'OK : lecture ou pause  ·  Gauche / Droite : 10 secondes  ·  Haut / Bas : pointeur  ·  Retour : quitter le plein écran';
+
+  @override
+  String get leaveFullScreenHint =>
+      'Appuyez sur Échap ou F11 pour quitter le plein écran';
+
+  @override
   String get fullscreen => 'Plein écran';
 
   @override

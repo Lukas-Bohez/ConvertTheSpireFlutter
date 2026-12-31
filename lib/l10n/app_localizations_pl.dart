@@ -1965,6 +1965,17 @@ class AppLocalizationsPl extends AppLocalizations {
   String get exitFullscreen => 'Zamknij pełny ekran';
 
   @override
+  String get videoFullScreen => 'Wideo na pełnym ekranie';
+
+  @override
+  String get webVideoKeysHint =>
+      'OK: odtwarzanie lub pauza  ·  Lewo / Prawo: 10 sekund  ·  Góra / Dół: wskaźnik  ·  Wstecz: wyjście z pełnego ekranu';
+
+  @override
+  String get leaveFullScreenHint =>
+      'Naciśnij Esc lub F11, aby wyjść z pełnego ekranu';
+
+  @override
   String get fullscreen => 'Pełny ekran';
 
   @override

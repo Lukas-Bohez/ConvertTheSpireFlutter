@@ -5,6 +5,8 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:webview_cef/webview_cef.dart';
 
+import '../js/js_bridge.dart';
+import '../video/web_video_script.dart';
 import 'browser_webview_controller.dart';
 
 /// Linux implementation, backed by CEF (Chromium) through `webview_cef`.
@@ -24,7 +26,8 @@ import 'browser_webview_controller.dart';
 ///  - One user agent for the whole app (set when CEF starts).
 ///  - Scripts "at document start" run when the load starts, a little after
 ///    the page's first scripts may have.
-class BrowserCefWebViewAdapter implements BrowserWebviewController {
+class BrowserCefWebViewAdapter
+    implements BrowserWebviewController, NativeHoverSupport {
   BrowserCefWebViewAdapter({BrowserWebViewHooks? hooks})
       : _hooks = hooks ?? BrowserWebViewHooks() {
     _controller = WebviewManager().createWebView(
@@ -70,6 +73,11 @@ class BrowserCefWebViewAdapter implements BrowserWebviewController {
   Future<void> _init() async {
     _managerReady ??= WebviewManager().initialize(userAgent: _userAgent);
     await _managerReady;
+    try {
+      await WebviewManager().setFrameScript(withJsBridge(webVideoScript()));
+    } catch (e) {
+      debugPrint('[BROWSER] cef frame script failed: $e');
+    }
     _controller.setWebviewListener(WebviewEventsListener(
       onUrlChanged: (url) {
         _lastUrl = url;
@@ -288,6 +296,12 @@ class BrowserCefWebViewAdapter implements BrowserWebviewController {
     } on TimeoutException {
       return null;
     }
+  }
+
+  @override
+  Future<void> hoverAt(Offset position) async {
+    await _ensureReady();
+    await _controller.hoverAt(position);
   }
 
   @override

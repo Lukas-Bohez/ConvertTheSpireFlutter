@@ -1964,6 +1964,17 @@ class AppLocalizationsUk extends AppLocalizations {
   String get exitFullscreen => 'Вийти з повноекранного режиму';
 
   @override
+  String get videoFullScreen => 'Відео на весь екран';
+
+  @override
+  String get webVideoKeysHint =>
+      'OK: відтворення або пауза  ·  Ліворуч / Праворуч: 10 секунд  ·  Вгору / Вниз: вказівник  ·  Назад: вийти з повноекранного режиму';
+
+  @override
+  String get leaveFullScreenHint =>
+      'Натисніть Esc або F11, щоб вийти з повноекранного режиму';
+
+  @override
   String get fullscreen => 'На весь екран';
 
   @override
