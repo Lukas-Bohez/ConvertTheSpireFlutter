@@ -56,7 +56,7 @@ Disponível em 18 idiomas. Baixe apenas conteúdo que você tem o direito de bai
 ## What's new in this version
 
 ```text
-Corrigido: com a transição suave entre faixas, a próxima música podia começar por um instante no volume máximo. Episódios antigos não são mais baixados de novo quando um podcast muda os links, e os acentos nos títulos de podcasts aparecem corretamente. Músicas com "temp" no nome não aparecem mais como downloads incompletos. Novo desde a 16.4.5: transição entre faixas, busca de arquivos soltos e podcasts que baixam episódios novos com o app aberto.
+Os vídeos das páginas web agora são fáceis de controlar com o controle remoto da TV: OK reproduz ou pausa, Esquerda e Direita pulam 10 segundos, Cima e Baixo mostram o ponteiro, Voltar sai da tela cheia. Novo: páginas em tela cheia, sem as barras (F11 no PC), e um botão para o vídeo ocupar a tela. O próximo episódio continua em tela cheia. Corrigido: a primeira página do navegador podia ficar preta, e Voltar retorna uma página e depois ao Início.
 ```
 
 ## Product features

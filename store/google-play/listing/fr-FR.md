@@ -56,5 +56,5 @@ Ne lisez, partagez et téléchargez que des contenus que vous avez le droit d'ut
 ## Release notes (What's new)
 
 ```text
-Corrigé : avec le fondu entre les titres, le morceau suivant pouvait débuter un instant à plein volume. Les anciens épisodes ne sont plus retéléchargés quand un podcast change ses liens, et les accents des titres de podcasts sont corrects. Les morceaux avec « temp » dans leur nom ne passent plus pour des téléchargements inachevés. Nouveau depuis 16.4.5 : fondu entre les titres, recherche de fichiers isolés, podcasts téléchargés automatiquement quand l'appli est ouverte.
+Les vidéos des pages web se contrôlent facilement avec la télécommande : OK lit ou met en pause, Gauche et Droite sautent 10 secondes, Haut et Bas affichent le pointeur, Retour quitte le plein écran. Nouveau : pages web en plein écran, sans les barres (F11 sur PC), et un bouton pour que la vidéo remplisse l'écran. L'épisode suivant reste en plein écran. Corrigé : la première page du navigateur pouvait rester noire, et Retour revient d'une page, puis à l'accueil.
 ```

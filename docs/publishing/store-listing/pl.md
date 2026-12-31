@@ -56,7 +56,7 @@ Dostępna w 18 językach. Pobieraj tylko treści, do których pobrania masz praw
 ## What's new in this version
 
 ```text
-Naprawiono: przy przenikaniu utworów następny mógł przez chwilę zacząć się z pełną głośnością. Stare odcinki nie są pobierane ponownie, gdy podcast zmieni linki, a polskie znaki w tytułach podcastów są poprawne. Utwory z „temp” w nazwie nie są już uznawane za niedokończone pobrania. Nowości od 16.4.5: przenikanie utworów, wyszukiwanie luźnych plików w Statystykach i podcasty pobierające nowe odcinki, gdy aplikacja jest otwarta.
+Filmami na stronach łatwo sterować pilotem telewizora: OK odtwarza lub wstrzymuje, Lewo i Prawo przeskakują o 10 sekund, Góra i Dół pokazują wskaźnik, Wstecz zamyka pełny ekran. Nowość: strony na pełnym ekranie, bez pasków (F11 na komputerze), oraz przycisk, który wypełnia ekran filmem. Następny odcinek zostaje na pełnym ekranie. Naprawiono: pierwsza strona w przeglądarce mogła pozostać czarna, a Wstecz cofa o stronę, potem do ekranu głównego.
 ```
 
 ## Product features

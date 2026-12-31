@@ -56,7 +56,7 @@ Available in 18 languages. Please only download content you have the right to do
 ## What's new in this version
 
 ```text
-Fixed: with fade between tracks on, the next song could start with a short burst at full volume. Old podcast episodes are no longer downloaded again when a podcast changes its links, and accents in podcast titles are shown correctly. Songs with "temp" in their name are no longer listed as unfinished downloads. New since 16.4.5: fade between tracks, Find loose files in Statistics, and podcasts that download new episodes while the app is open.
+Videos on web pages are now easy to control with a TV remote: OK plays or pauses, Left and Right skip 10 seconds, Up and Down show the pointer, Back leaves full screen. New: full screen for web pages, without the bars (F11 on a PC), and a button that has the page's video fill the screen. The next episode stays full screen. Fixed: the first page opened in the browser could stay black, and Back goes back a page, then to Home.
 ```
 
 ## Product features

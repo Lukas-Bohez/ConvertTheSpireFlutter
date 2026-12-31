@@ -56,7 +56,7 @@ Disponible en 18 idiomas. Descarga solo contenido que tengas derecho a descargar
 ## What's new in this version
 
 ```text
-Corregido: con el fundido entre canciones, la siguiente podía empezar un instante a todo volumen. Los episodios antiguos ya no se descargan de nuevo cuando un pódcast cambia sus enlaces, y los acentos de sus títulos se ven bien. Las canciones con «temp» en el nombre ya no aparecen como descargas sin terminar. Nuevo desde 16.4.5: fundido entre canciones, buscar archivos sueltos en Estadísticas y pódcasts que descargan episodios nuevos con la app abierta.
+Los vídeos de las páginas web se controlan fácilmente con el mando de la tele: OK reproduce o pausa, Izquierda y Derecha saltan 10 segundos, Arriba y Abajo muestran el puntero, Atrás sale de pantalla completa. Nuevo: páginas web a pantalla completa, sin barras (F11 en el PC), y un botón para que el vídeo llene la pantalla. El siguiente episodio sigue así. Corregido: la primera página del navegador podía quedarse en negro, y Atrás vuelve una página y luego al inicio.
 ```
 
 ## Product features

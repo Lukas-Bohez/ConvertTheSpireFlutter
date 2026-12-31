@@ -56,5 +56,5 @@ Harap hanya putar, bagikan, dan unduh konten yang berhak kamu gunakan.
 ## Release notes (What's new)
 
 ```text
-Diperbaiki: dengan transisi halus antar lagu, lagu berikutnya bisa sesaat mulai dengan volume penuh. Episode lama tidak diunduh ulang saat podcast mengganti tautannya, dan huruf khusus di judul podcast tampil benar. Lagu dengan "temp" di namanya tidak lagi dianggap unduhan yang belum selesai. Baru sejak 16.4.5: transisi halus antar lagu, cari file lepas di Statistik, dan podcast yang mengunduh episode baru selama aplikasi terbuka.
+Video di halaman web kini mudah dikendalikan dengan remote TV: OK memutar atau menjeda, Kiri dan Kanan melompat 10 detik, Atas dan Bawah menampilkan penunjuk, Kembali keluar dari layar penuh. Baru: halaman web layar penuh tanpa bilah (F11 di PC), dan tombol agar video memenuhi layar. Episode berikutnya tetap layar penuh. Diperbaiki: halaman pertama di browser bisa tetap hitam, dan Kembali mundur satu halaman, lalu ke Beranda.
 ```

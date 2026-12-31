@@ -56,7 +56,7 @@ In 18 Sprachen verfügbar. Bitte lade nur Inhalte herunter, zu deren Download du
 ## What's new in this version
 
 ```text
-Behoben: Beim Überblenden zwischen Titeln konnte der nächste Song kurz mit voller Lautstärke beginnen. Alte Podcast-Folgen werden nicht erneut geladen, wenn ein Podcast seine Links ändert, und Umlaute in Podcast-Titeln stimmen. Songs mit „temp“ im Namen gelten nicht mehr als unfertige Downloads. Neu seit 16.4.5: Überblenden zwischen Titeln, lose Dateien finden (Statistik) und Podcasts, die neue Folgen laden, solange die App offen ist.
+Videos auf Webseiten lassen sich jetzt bequem mit der TV-Fernbedienung steuern: OK spielt ab oder pausiert, Links und Rechts springen 10 Sekunden, Hoch und Runter zeigen den Zeiger, Zurück verlässt das Vollbild. Neu: Webseiten im Vollbild ohne Leisten (F11 am PC) und eine Taste, mit der das Video den Bildschirm füllt. Die nächste Folge bleibt im Vollbild. Behoben: Die erste Seite im Browser konnte schwarz bleiben, und Zurück geht eine Seite zurück, dann zur Startseite.
 ```
 
 ## Product features

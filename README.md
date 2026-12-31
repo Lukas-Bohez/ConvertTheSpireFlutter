@@ -127,7 +127,7 @@ The Android app is the full app, not a cut-down companion: downloads, Compare, t
 
 * **Folders:** pick a download folder once in Settings and the app keeps it. Without one, downloads go to your phone's Downloads folder, where every music player can find them.
 * **Extensions:** Android's web view has no extension engine, so the app runs the part of a Chrome or Firefox extension that changes web pages (its scripts and styles) itself, settings included. Toolbar popups, background pages and network blocking do not run on Android; the built-in ad blocker covers the last.
-* **Android TV:** the same APK, laid out for a TV and its remote, with a file browser made for the D-pad.
+* **Android TV:** the same APK, laid out for a TV and its remote, with a file browser made for the D-pad. In the browser, videos listen to the remote: OK plays or pauses, Left and Right skip.
 
 ## Privacy
 

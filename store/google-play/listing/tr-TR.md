@@ -56,5 +56,5 @@ Lütfen yalnızca kullanma hakkına sahip olduğun içerikleri oynat, paylaş ve
 ## Release notes (What's new)
 
 ```text
-Düzeltildi: parçalar arası geçiş açıkken sonraki şarkı bir an tam sesle başlayabiliyordu. Podcast bağlantılarını değiştirince eski bölümler yeniden indirilmiyor ve podcast başlıklarındaki özel harfler doğru görünüyor. Adında "temp" geçen şarkılar artık yarım kalmış indirme sayılmıyor. 16.4.5'ten beri yeni: parçalar arası yumuşak geçiş, İstatistikler'de dağınık dosyaları bulma ve uygulama açıkken yeni bölümleri indiren podcast'ler.
+Web sayfalarındaki videolar artık TV kumandasıyla kolayca yönetiliyor: OK oynatır veya duraklatır, Sol ve Sağ 10 saniye atlar, Yukarı ve Aşağı imleci gösterir, Geri tam ekrandan çıkar. Yeni: çubuklar olmadan tam ekran web sayfaları (PC'de F11) ve videoyu ekrana yayan bir düğme. Sonraki bölüm tam ekran kalır. Düzeltildi: tarayıcıda açılan ilk sayfa siyah kalabiliyordu; Geri önce bir sayfa geri, sonra ana sayfaya gider.
 ```

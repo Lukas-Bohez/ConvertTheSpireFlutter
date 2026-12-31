@@ -1,12 +1,22 @@
-# Release Notes - v16.4.6
+# Release Notes - v16.5.0
 
-## A Linux crash fixed, steadier podcasts and fades
+## Web videos with the remote, and full screen for pages
+
+### New
+
+- **Videos on web pages listen to your TV remote.** While a video fills the screen, OK plays or pauses, Left and Right skip 10 seconds (hold to go faster), Page or Channel up and down skip 85 seconds, Up and Down bring up the pointer for the site's own controls, and Back leaves full screen. A bar shows the time and where a skip will land. The remote's media keys work too, also while the video is still small on the page.
+- **Have the video fill the screen, whatever the site.** When a page has a video, the browser's toolbar gets a button for it; on a TV, holding OK on the video or pressing Menu does the same. The next episode on the same site fills the screen again by itself.
+- **Full screen for web pages.** A button in the browser's toolbar, or F11 on a computer, shows the page alone, without the bars above and below it: on a TV or a small screen those took up to 40% of the height. Esc, F11 or Back brings them back. On a phone both are in the browser's menu, and a wide video turns the screen.
 
 ### Fixed
 
-- **Linux: the app no longer closes by itself after using the in-app browser.** Once the app used more than 2 GB of memory, a memory check inside the browser's engine stopped the whole app without a message, and playback and downloads with it. That check now gets a number it can handle. Reported in [#69](https://github.com/Lukas-Bohez/ConvertTheSpireFlutter/issues/69).
-- **Linux: browser tabs give their memory back when you close them.** Before, every closed tab kept some. Closing a tab while it is loading can no longer crash the app either.
-- **Windows and Linux: a browser tab closed while it was still opening is really closed.** It could stay running in the background, out of sight.
-- **Fade between tracks:** the next song could start with a short burst at full volume before its fade. It now fades in from the first moment.
-- **Podcasts:** old episodes are no longer seen as new, and downloaded again, when a podcast changes the links to its audio. Accents in titles and file names are right for feeds that do not say how their text is written ("Café" came out as "CafÃ©"). Switching automatic download off just as the app was checking a feed now always sticks.
-- **Songs with "temp" in their name** ("Room.Temp.Sessions.mp3") are no longer listed as unfinished downloads, in *Find loose files* and when comparing a playlist with a folder.
+- **Android TV: a video that went full screen took the remote with it.** It covered the app's pointer, and only Back still did something. The pointer and the controls now stay on top of it.
+- **Android: the first page opened after starting the app could stay black**, and reloading did not help.
+- **Back goes back.** In the browser it leaves full screen, then goes back a page, and only then to Home. Going to Home with Back did not work: the app returned to the tab it came from.
+- **Android, from GitHub: no more offer to update to the version you already have.**
+- The browser's home button shows the page and its address again when you press it a second time; the address used to stay empty.
+
+### Improved
+
+- The remote's pointer reaches the bars at the top and bottom of the window, and moves over a page as a mouse does, so players show their controls.
+- Android: the screen stays on while a video on a web page plays.

@@ -56,5 +56,5 @@ Vui lòng chỉ phát, chia sẻ và tải nội dung bạn có quyền sử d�
 ## Release notes (What's new)
 
 ```text
-Đã sửa: khi bật chuyển tiếp mượt giữa các bài, bài tiếp theo có thể bắt đầu với âm lượng tối đa trong chốc lát. Tập cũ không bị tải lại khi podcast đổi liên kết, và dấu trong tiêu đề podcast hiển thị đúng. Bài hát có "temp" trong tên không còn bị coi là tải dở. Mới từ 16.4.5: chuyển tiếp mượt giữa các bài, tìm tệp rời trong Thống kê, và podcast tự tải tập mới khi ứng dụng đang mở.
+Video trên trang web giờ dễ điều khiển bằng điều khiển TV: OK phát hoặc tạm dừng, Trái và Phải tua 10 giây, Lên và Xuống hiện con trỏ, Quay lại thoát toàn màn hình. Mới: trang web toàn màn hình, không có thanh công cụ (F11 trên PC), và nút cho video lấp đầy màn hình. Tập tiếp theo vẫn toàn màn hình. Đã sửa: trang đầu tiên mở trong trình duyệt có thể bị đen, và Quay lại sẽ lùi một trang rồi về Trang chủ.
 ```

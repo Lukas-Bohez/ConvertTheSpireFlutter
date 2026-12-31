@@ -70,6 +70,15 @@
   </provides>
 
   <releases>
+    <release version="16.5.0" date="2026-12-31">
+      <description>
+        <p>
+          Full screen for web pages with F11, and a button that has the video on
+          a page fill the screen; the next episode does so by itself. On a TV,
+          the remote plays, pauses and skips web videos.
+        </p>
+      </description>
+    </release>
     <release version="16.4.6" date="2026-12-23">
       <description>
         <p>

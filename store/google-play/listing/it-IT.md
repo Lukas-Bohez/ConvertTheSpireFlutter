@@ -56,5 +56,5 @@ Riproduci, condividi e scarica solo contenuti che hai il diritto di usare.
 ## Release notes (What's new)
 
 ```text
-Risolto: con la dissolvenza tra i brani, quello successivo poteva iniziare per un attimo a volume pieno. I vecchi episodi non vengono più riscaricati quando un podcast cambia i link, e gli accenti nei titoli dei podcast sono corretti. I brani con "temp" nel nome non risultano più download incompleti. Novità dalla 16.4.5: dissolvenza tra i brani, ricerca dei file sparsi in Statistiche e podcast che scaricano i nuovi episodi mentre l'app è aperta.
+I video delle pagine web si controllano facilmente con il telecomando: OK riproduce o mette in pausa, Sinistra e Destra saltano 10 secondi, Su e Giù mostrano il puntatore, Indietro esce da schermo intero. Novità: pagine web a schermo intero, senza barre (F11 su PC), e un pulsante per far riempire lo schermo al video. L'episodio successivo resta a schermo intero. Risolto: la prima pagina del browser poteva restare nera, e Indietro torna di una pagina, poi alla Home.
 ```

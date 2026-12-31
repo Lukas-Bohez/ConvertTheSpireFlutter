@@ -56,5 +56,5 @@ Speel, deel en download alleen inhoud die je mag gebruiken.
 ## Release notes (What's new)
 
 ```text
-Opgelost: met overvloeien tussen nummers kon het volgende nummer even op vol volume beginnen. Oude podcastafleveringen worden niet opnieuw gedownload als een podcast zijn links verandert, en accenten in podcasttitels kloppen. Nummers met "temp" in de naam staan niet meer bij de onvoltooide downloads. Nieuw sinds 16.4.5: overvloeien tussen nummers, losse bestanden zoeken in Statistieken, en podcasts die nieuwe afleveringen downloaden zolang de app open is.
+Video's op webpagina's bedien je nu makkelijk met de afstandsbediening van je tv: OK speelt af of pauzeert, Links en Rechts springen 10 seconden, Omhoog en Omlaag tonen de aanwijzer, Terug verlaat volledig scherm. Nieuw: webpagina's op volledig scherm, zonder balken (F11 op een pc), en een knop die de video het scherm laat vullen. De volgende aflevering blijft op volledig scherm. Opgelost: de eerste pagina in de browser kon zwart blijven, en Terug gaat een pagina terug, daarna naar Home.
 ```
